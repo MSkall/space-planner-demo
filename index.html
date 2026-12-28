@@ -2615,9 +2615,12 @@ function aim(c, w, h, z, dx = 0, dy = 0) {
   c.updateProjectionMatrix();
 }
 const usable = (w, h, z = insets()) => ({ w: Math.max(80, w - z.l - z.r), h: Math.max(80, h - z.t - z.b) });
+// the point the room turns around: the middle of the floor plan, closet included, at waist height
+const pivot = () => ({ x: R().lip / 2, y: 30, z: -R().cd / 2 });
 // what the camera sees from angle a, tilt b and distance D, in slopes from the middle of the picture
 function seenFrom(a, b, D) {
   const q = R(),
+    pv = pivot(),
     l = L() + q.lip,
     ox = L() / 2,
     oz = q.W / 2,
@@ -2628,9 +2631,9 @@ function seenFrom(a, b, D) {
     cb = Math.cos(b),
     o = { l: 9, r: -9, t: -9, b: 9 };
   const add = (x, y, z) => {
-    const X = x - ox,
-      Z = y - oz + 6,
-      Y = z - 30,
+    const X = x - ox - pv.x,
+      Z = y - oz - pv.z,
+      Y = z - pv.y,
       f = X * sa + Z * ca,
       dep = Math.max(30, D - f * cb - Y * sb),
       u = (X * ca - Z * sa) / dep,
@@ -2658,24 +2661,43 @@ function seenFrom(a, b, D) {
   }
   return o;
 }
-// the distance that fits the room whichever way it is turned, so it doesn't pulse as you spin it
-function fitDistance(b, asp) {
-  const t = Math.tan(Math.PI / 10);
-  let D = 330;
-  for (let n = 0; n < 5; n++) {
-    let k = 0;
-    for (let i = 0; i < 16; i++) {
-      const s = seenFrom((i * Math.PI) / 8 + 0.01, b, D);
-      k = Math.max(k, (s.t - s.b) / (2 * t), (s.r - s.l) / (2 * t * asp));
+// One distance and one screen position that suit the room whichever way it is turned. They must not depend
+// on the current angle or tilt: the pivot has to stay put on the screen or the room lurches as you drag.
+let framed = {};
+function framing(asp) {
+  const q = R(),
+    key = [asp.toFixed(3), L(), q.lip, q.W, q.H, q.cd, q.ci].join();
+  if (framed.key === key) return framed;
+  const t = 2 * Math.tan(Math.PI / 10);
+  let D = 330,
+    dy = 0;
+  for (let n = 0; n < 6; n++) {
+    let wide = 0,
+      top = -9,
+      low = 9;
+    for (let i = 0; i < 24; i++) {
+      const s = seenFrom((i * Math.PI) / 12 + 0.01, CAM.b, D);
+      wide = Math.max(wide, s.r, -s.l);
+      top = Math.max(top, s.t);
+      low = Math.min(low, s.b);
     }
-    D *= k / 0.96;
+    D *= Math.max((top - low) / t, (2 * wide) / (t * asp)) / 0.97;
+    dy = -(top + low) / 2 / t;
   }
-  return D;
+  return (framed = { key, D, dy });
 }
 // Loads three.js, sets up the 3D scene and picks what to draw in it.
 
 let g3 = null;
-const cam = { a: -0.62, b: 0.72, d: 1 };
+const CAM = { a: -0.62, b: 0.72, d: 1 },
+  cam = { ...CAM };
+// resizing clears and rebuilds the picture, so only do it when the size really changed
+function size3(w, h) {
+  if (g3.w === w && g3.h === h) return;
+  g3.r.setSize(w, h, false);
+  g3.w = w;
+  g3.h = h;
+}
 function load3() {
   return window.THREE
     ? Promise.resolve()
@@ -2849,8 +2871,12 @@ function drawLabs() {
   const w = cv.clientWidth,
     h = cv.clientHeight,
     k = Math.min(devicePixelRatio || 1, 2);
-  v.width = w * k;
-  v.height = h * k;
+  const pw = Math.round(w * k),
+    ph = Math.round(h * k);
+  if (v.width !== pw || v.height !== ph) {
+    v.width = pw;
+    v.height = ph;
+  }
   Object.assign(v.style, {
     top: cv.offsetTop + "px",
     left: cv.offsetLeft + "px",
@@ -2862,7 +2888,8 @@ function drawLabs() {
     bh = fs + 7,
     P = new THREE.Vector3(),
     eye = g3.c.position;
-  x.scale(k, k);
+  x.setTransform(k, 0, 0, k, 0, 0);
+  x.clearRect(0, 0, w, h);
   x.font = `600 ${fs}px Barlow,Arial`;
   x.textBaseline = "middle";
   // from far away, one label with a count stands for each kind; closer in, everything gets its own
@@ -3115,7 +3142,7 @@ function renFloor() {
     h = cv.clientHeight,
     p = g3.fp;
   if (!w || !p) return;
-  g3.r.setSize(w, h, false);
+  size3(w, h);
   const c = g3.c,
     z = insets(),
     u = usable(w, h, z),
@@ -3451,23 +3478,32 @@ function ren() {
     w = cv.clientWidth,
     h = cv.clientHeight;
   if (!w) return;
-  g3.r.setSize(w, h, false);
+  size3(w, h);
   const c = g3.c,
     z = insets(),
     u = usable(w, h, z),
-    t = 2 * Math.tan(Math.PI / 10),
-    fit = fitDistance(cam.b, u.w / u.h),
-    D = cam.d * fit,
-    s = seenFrom(cam.a, cam.b, fit);
+    f = framing(u.w / u.h),
+    D = cam.d * f.D,
+    v = pivot();
   c.position.set(
-    D * Math.sin(cam.a) * Math.cos(cam.b),
-    30 + D * Math.sin(cam.b),
-    D * Math.cos(cam.a) * Math.cos(cam.b) - 6,
+    v.x + D * Math.sin(cam.a) * Math.cos(cam.b),
+    v.y + D * Math.sin(cam.b),
+    v.z + D * Math.cos(cam.a) * Math.cos(cam.b),
   );
-  c.lookAt(0, 30, -6);
-  aim(c, w, h, z, (s.l + s.r) / 2 / t / cam.d, -(s.t + s.b) / 2 / t / cam.d);
+  c.lookAt(v.x, v.y, v.z);
+  aim(c, w, h, z, 0, f.dy);
   g3.r.render(g3.s, c);
   drawLabs();
+}
+// at most one redraw per screen refresh, however many finger movements arrive
+let due = false;
+function renSoon() {
+  if (due) return;
+  due = true;
+  requestAnimationFrame(() => {
+    due = false;
+    ren();
+  });
 }
 {
   const pt = new Map(),
@@ -3493,7 +3529,7 @@ function ren() {
       cam.d = cl((cam.d * a) / (b || 1), zmin(), 1.8);
     }
     pt.set(e.pointerId, n);
-    requestAnimationFrame(ren);
+    renSoon();
   });
   // a tap that doesn't turn the view selects what's under it
   cv.addEventListener("pointerup", (e) => {
