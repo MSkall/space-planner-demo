@@ -12,7 +12,8 @@
   --ink: #15171c;
   --soft: #5a5d66;
   --line: #d5d6da;
-  --fill: #f2f2f0;
+  --fill: #ececee;
+  --edge: #c4c6cc;
   --hue: #f5df3d;
   --blue: #2b3cc4;
   --red: #b8152a;
@@ -30,7 +31,8 @@
     --ink: #f3f2ec;
     --soft: #b0b3bb;
     --line: #3a3e48;
-    --fill: #21242c;
+    --fill: #2b2f38;
+    --edge: #4b505c;
     --hue: #f5df3d;
     --blue: #97a4ff;
     --red: #ff8a92;
@@ -51,7 +53,8 @@
   --ink: #f3f2ec;
   --soft: #b0b3bb;
   --line: #3a3e48;
-  --fill: #21242c;
+  --fill: #2b2f38;
+  --edge: #4b505c;
   --hue: #f5df3d;
   --blue: #97a4ff;
   --red: #ff8a92;
@@ -104,9 +107,9 @@ select {
 button {
   min-height: 44px;
   padding: 0 14px;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--edge);
   background: var(--bg);
-  border-radius: 4px;
+  border-radius: 9px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -117,14 +120,15 @@ button.on,
 button.main {
   background: var(--ink);
   color: var(--bg);
+  border-color: var(--ink);
 }
 input,
 select {
   width: 100%;
   min-height: 44px;
   padding: 0 10px;
-  border: 1.5px solid var(--soft);
-  border-radius: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
   background: var(--bg);
 }
 :focus-visible {
@@ -156,52 +160,54 @@ small {
 }
 </style></head><body>
 <style>
-header {
-  background: var(--hue);
-  color: #15171c;
-  padding: 18px max(4vw, 16px, env(safe-area-inset-right)) 0 max(4vw, 16px, env(safe-area-inset-left));
+/* the room fills the screen; everything else floats over it */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
-header h1 {
-  font-size: 34px;
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-nav {
-  display: flex;
-  gap: 4px;
-  margin-top: 12px;
+#left {
+  --l: max(16px, env(safe-area-inset-left));
+  --r: max(16px, env(safe-area-inset-right));
+  --t: max(16px, env(safe-area-inset-top));
+  --b: max(18px, env(safe-area-inset-bottom));
+  position: fixed;
+  inset: 0;
 }
-nav button {
-  border: 0;
-  background: none;
-  border-radius: 6px 6px 0 0;
-  font-size: 17px;
-  color: #15171c;
-  flex: 0 1 auto;
-}
-nav button.on {
-  background: var(--bg);
-  color: var(--ink);
-}
-main {
-  max-width: 1240px;
-  margin: auto;
-  padding: 16px max(4vw, 16px, env(safe-area-inset-right)) 64px max(4vw, 16px, env(safe-area-inset-left));
-}
-#work {
-  display: grid;
-  gap: 20px;
+#stage,
+#three {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 #stage {
-  border: 1.5px solid var(--ink);
-  border-radius: 6px;
-  overflow: hidden;
-  position: relative;
   background: var(--bg);
 }
-#plan {
+#three {
   display: block;
-  width: 100%;
-  max-width: 760px;
-  margin: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#labs {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+}
+#plan {
+  position: absolute;
+  left: var(--in-l, 0px);
+  top: var(--in-t, 0px);
+  width: calc(100% - var(--in-l, 0px) - var(--in-r, 0px));
+  height: calc(100% - var(--in-t, 0px) - var(--in-b, 0px));
   user-select: none;
   -webkit-user-select: none;
 }
@@ -221,75 +227,267 @@ main {
   touch-action: none;
   outline: none;
 }
-#three {
-  display: block;
-  width: 100%;
-  height: min(110vw, 520px);
-  touch-action: none;
-  cursor: grab;
-}
-#bar {
-  margin-bottom: 10px;
-}
-#full,
-#fold {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-#fold {
-  margin-left: auto;
-}
-@media (max-width: 819px), (max-height: 520px) {
-  #fold {
-    display: none;
-  }
-  #full {
-    margin-left: auto;
-  }
-}
-#left.big #fold {
-  display: none;
-}
-#left.big #full {
-  margin-left: auto;
-}
-#stage {
-  position: relative;
-}
-#wf {
-  position: absolute;
-  right: 8px;
-  white-space: nowrap;
-  line-height: 1.25;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--bg);
-  border: 1.5px solid var(--soft);
-  border-radius: 4px;
-  padding: 6px 10px;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-}
-#wf[hidden] {
-  display: none;
-}
-#wf input {
-  width: 20px;
-  height: 20px;
-  min-height: 0;
-  margin: 0;
-  flex: none;
-  accent-color: var(--blue);
-}
 #plan .wf {
   cursor: pointer;
   touch-action: none;
 }
+.float {
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  box-shadow: 0 2px 10px #0000001f;
+}
+.float:not(button) {
+  box-shadow: 0 6px 24px #0000002e;
+}
+.ic {
+  width: 48px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+#lname {
+  position: absolute;
+  z-index: 2;
+  left: var(--l);
+  top: var(--t);
+  max-width: min(320px, calc(100% - 190px));
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+#lname span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#lname svg {
+  flex: none;
+}
+#tools {
+  position: absolute;
+  z-index: 2;
+  right: var(--r);
+  top: var(--t);
+  display: flex;
+  gap: 8px;
+}
+#tools button {
+  min-height: 48px;
+}
+#chk {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+#chk i {
+  font-style: normal;
+}
+#dock {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: var(--b);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+}
+#dock button {
+  border: 0;
+  min-height: 48px;
+  white-space: nowrap;
+}
+#dock > button {
+  background: none;
+}
+#dock > button[aria-expanded="true"] {
+  background: var(--fill);
+}
+#dock > button.write {
+  background: #f5df3d;
+  padding: 0 20px;
+}
+.seg {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+#dock .seg button {
+  min-width: 60px;
+  min-height: 44px;
+  background: none;
+  border-radius: 8px;
+}
+#dock .seg button.on {
+  background: var(--bg);
+  color: var(--ink);
+}
+button.write {
+  background: #f5df3d;
+  color: #15171c;
+  border-color: #f5df3d;
+  font-weight: 700;
+}
+#vchip {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--t) + 60px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#toast {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: #15171c;
+  color: #fff;
+}
+#toast:empty {
+  display: none;
+}
+/* panels and the card for the selected item share one spot */
+#right,
+#sel {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  right: var(--r);
+  top: calc(var(--t) + 60px);
+  width: 360px;
+  max-height: calc(100% - var(--t) - var(--b) - 60px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 18px 18px;
+  border-radius: 14px;
+}
+#right:focus {
+  outline: none;
+}
+#right[data-on="lay"] {
+  left: var(--l);
+  right: auto;
+  width: 330px;
+}
+#right[data-on="stuff"],
+#right[data-on="sheet"],
+#right[data-on="room"] {
+  width: 400px;
+}
+#sel {
+  padding: 16px 18px;
+}
+#left.open #sel {
+  display: none;
+}
+#phead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -18px 6px;
+  padding: 10px 10px 8px 18px;
+  background: var(--bg);
+}
+#phead h2 {
+  font-size: 20px;
+}
+#phead button {
+  border: 0;
+  width: 44px;
+}
+#right section > h2 {
+  font-size: 18px;
+  margin-top: 22px;
+}
+#right h3 {
+  font-size: 16px;
+  margin-top: 18px;
+}
+#right details {
+  border-top: 1px solid var(--line);
+}
+#right details summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px -8px;
+}
+.menu button {
+  border: 0;
+  text-align: left;
+  background: none;
+  padding: 6px 10px;
+}
+.menu button:hover {
+  background: var(--fill);
+}
+.menu button.on {
+  background: var(--fill);
+  color: var(--ink);
+}
+.menu.links {
+  margin: 14px -8px 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+/* the main action stays in reach however long the list is */
+.foot {
+  position: sticky;
+  bottom: -18px;
+  display: flex;
+  gap: 8px;
+  margin: 12px -18px -18px;
+  padding: 12px 18px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.foot .write {
+  flex: 1;
+}
+#wf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#wf input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--ink);
+}
 #wfk {
-  max-width: none;
   font-size: 15px;
   margin: 10px 0;
 }
@@ -304,352 +502,153 @@ main {
   border-radius: 2px;
   margin-right: 4px;
 }
-@media (min-width: 820px) and (min-height: 521px) {
-  #work.solo {
-    grid-template-columns: minmax(0, 1fr);
+/* smaller windows: the toolbar moves aside for an open panel */
+@media (min-width: 820px) and (max-width: 1240px) and (min-height: 521px) {
+  #left.open #dock {
+    left: calc((100% - 400px) / 2);
   }
-  #work.solo #right {
-    display: none;
-  }
-  #work.solo #left {
-    position: relative;
+  #left.open:has(#right[data-on="lay"]) #dock {
+    left: calc(50% + 165px);
   }
 }
-#left.big {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
-}
-#left.big #hint {
-  display: none;
-}
-#left.big #stage {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-#left.big #plan,
-#left.big #three {
-  flex: 1 1 0;
-  height: 0;
-  min-height: 0;
-  max-width: none;
-}
-#left.float #sel {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  width: min(290px, calc(100% - 40px));
-  max-height: min(440px, 70%);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin: 0;
-  background: var(--bg);
-  z-index: 2;
-  box-shadow: 0 6px 24px #0006;
-}
-@media (max-width: 819px), (max-height: 520px) {
-  #left.float #sel {
-    right: 18px;
-    left: 18px;
-    bottom: max(18px, env(safe-area-inset-bottom));
-    width: auto;
-    max-height: 36%;
-    padding: 10px 12px;
-  }
-  #left.float #sel h3 + p {
-    display: none;
-  }
-}
-@media (max-width: 480px) {
-  #bar .lg {
-    display: none;
-  }
-  #bar button {
-    padding: 0 11px;
-  }
-}
-#mode {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 12px;
-  background: var(--fill);
-  border-bottom: 1.5px solid var(--ink);
-}
-#stage.edit {
-  border: 3px solid var(--blue);
-}
-#stage.edit #mode {
-  background: var(--blue);
-  color: var(--bg);
-  border-color: var(--blue);
-}
-#modet {
-  flex: 1 1 170px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#mode button {
-  color: var(--ink);
-  border-color: transparent;
-}
-/* wide: two fixed panels, settings scroll inside theirs; narrow: one column that scrolls with the page */
-@media (min-width: 820px) and (min-height: 521px) {
-  #work {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    height: clamp(560px, calc(100dvh - 150px), 900px);
-  }
+/* phone, upright: a full-width toolbar, and panels that slide over the bottom */
+@media (max-width: 819px) {
   #left {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+    --l: max(10px, env(safe-area-inset-left));
+    --r: max(10px, env(safe-area-inset-right));
+    --t: max(12px, env(safe-area-inset-top));
   }
-  #stage {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
+  #chk i {
+    display: none;
   }
-  #plan,
-  #three {
-    flex: 1 1 0;
-    min-height: 0;
-    height: 0;
-    max-width: none;
+  #chk b:empty::after {
+    content: "OK";
   }
-  #hint {
-    margin-bottom: 0;
+  #dock {
+    left: var(--l);
+    right: var(--r);
+    transform: none;
+    justify-content: space-between;
+    gap: 0;
   }
-  #right {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    padding: 16px;
+  #dock > button {
+    padding: 0 9px;
+    font-size: 15px;
   }
-}
-/* full screen on a phone: the room fills the screen and small controls float over its edges */
-#vopt {
-  display: none;
-}
-#left.slim {
-  --edge-l: max(10px, env(safe-area-inset-left));
-  --edge-r: max(10px, env(safe-area-inset-right));
-  --edge-t: max(8px, env(safe-area-inset-top));
-  --edge-b: max(8px, env(safe-area-inset-bottom));
-  padding: 0;
-}
-#left.slim #stage,
-#left.slim #three {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-}
-#left.slim #plan {
-  position: absolute;
-  left: var(--in-l, 0px);
-  top: var(--in-t, 0px);
-  width: calc(100% - var(--in-l, 0px) - var(--in-r, 0px));
-  height: calc(100% - var(--in-t, 0px) - var(--in-b, 0px));
-  max-width: none;
-}
-#left.slim #bar {
-  position: absolute;
-  z-index: 3;
-  margin: 0;
-  gap: 6px;
-  flex-wrap: nowrap;
-  top: var(--edge-t);
-  left: var(--edge-l);
-  right: var(--edge-r);
-}
-#left.slim button {
-  min-height: 40px;
-  padding: 0 11px;
-  font-size: 15px;
-}
-#left.slim #vopt:not([hidden]) {
-  display: block;
-}
-#left.slim #full svg,
-#left.slim #full .lg,
-#left.slim #toedit {
-  display: none;
-}
-/* the bar's parts float on their own */
-#left.slim #mode:not([hidden]) {
-  display: contents;
-}
-#left.slim #modet {
-  position: absolute;
-  z-index: 1;
-  left: var(--edge-l);
-  top: calc(var(--edge-t) + 48px);
-  max-width: 48%;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 13px;
-  color: var(--ink);
-  background: var(--bg);
-  opacity: 0.85;
-  pointer-events: none;
-}
-#left.slim #hist {
-  position: absolute;
-  z-index: 2;
-  right: var(--edge-r);
-  top: calc(var(--edge-t) + 46px);
-  gap: 6px;
-  flex-wrap: nowrap;
-}
-#left.slim #hist button {
-  border-color: var(--ink);
-}
-#left.slim #tstrip {
-  position: absolute;
-  z-index: 2;
-  left: var(--edge-l);
-  right: var(--edge-r);
-  bottom: var(--edge-b);
-  height: 48px;
-  border: 1.5px solid var(--ink);
-  border-radius: 6px;
-}
-#left.slim #tstrip button {
-  min-height: 36px;
-}
-#left.slim #astrip,
-#left.slim #wf {
-  display: none;
-}
-#left.slim.opts #astrip:not([hidden]),
-#left.slim.opts #wf:not([hidden]) {
-  display: flex;
-  position: absolute;
-  z-index: 4;
-  top: calc(var(--edge-t) + 48px) !important;
-  left: var(--edge-l);
-  right: var(--edge-r);
-  width: auto;
-  background: var(--bg);
-  border: 1.5px solid var(--ink);
-  border-radius: 6px;
-  box-shadow: 0 6px 24px #0006;
-  padding: 10px 12px;
-}
-#left.slim #sel {
-  z-index: 5;
-  left: var(--edge-l);
-  right: var(--edge-r);
-  bottom: var(--edge-b);
-}
-/* sideways: slim rails left and right, so the room gets the full height */
-@media (max-height: 520px) and (orientation: landscape) {
-  #left.slim #bar {
-    flex-direction: column;
-    align-items: stretch;
-    right: auto;
-    width: 82px;
+  #dock > button.write {
+    padding: 0 13px;
   }
-  #left.slim #bar button {
+  #dock .seg button {
+    min-width: 46px;
     padding: 0 6px;
-    margin: 0;
+    font-size: 15px;
   }
-  #left.slim #bar #full {
-    position: fixed;
-    top: var(--edge-t);
-    right: var(--edge-r);
-    width: 82px;
-    justify-content: center;
+  #vchip {
+    left: var(--l);
+    right: var(--r);
+    transform: none;
+    padding-left: 12px;
   }
-  #left.slim #modet {
-    top: auto;
-    bottom: var(--edge-b);
-    max-width: 30%;
-  }
-  #left.slim #hist {
-    flex-direction: column;
-    align-items: stretch;
-    width: 82px;
-  }
-  #left.slim #hist button {
-    min-height: 36px;
-  }
-  #left.slim #tstrip {
-    left: auto;
-    width: 104px;
-    height: auto;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    padding: 4px;
-  }
-  #left.slim #tstat {
-    flex: none;
-    font-size: 13px;
-    line-height: 1.2;
-    padding: 2px;
-    gap: 5px;
-  }
-  #left.slim #tstat span {
+  #vname {
+    flex: 1;
     white-space: normal;
+    line-height: 1.2;
+    font-size: 15px;
   }
-  #left.slim.opts #astrip:not([hidden]),
-  #left.slim.opts #wf:not([hidden]) {
-    top: var(--edge-t) !important;
-    left: calc(var(--edge-l) + 90px);
-    right: auto;
-    width: min(320px, 45%);
+  #right,
+  #right[data-on] {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    max-height: 60%;
+    border-radius: 16px 16px 0 0;
+    border-width: 1px 0 0;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
   }
-  #left.slim #sel {
-    left: auto;
-    top: var(--edge-t);
-    width: 236px;
-    max-height: none;
+  #right[data-on="stuff"],
+  #right[data-on="sheet"],
+  #right[data-on="room"] {
+    max-height: 72%;
+  }
+  #sel {
+    left: var(--l);
+    right: var(--r);
+    top: auto;
+    bottom: var(--b);
+    width: auto;
+    max-height: 50%;
+    padding: 14px;
   }
 }
-/* not full screen, but still a phone held sideways */
-@media (max-height: 520px) {
-  header {
-    padding-top: 8px;
+/* phone, sideways: the toolbar stands on the right so the room gets the full height */
+@media (max-height: 520px) and (orientation: landscape) {
+  #left {
+    --l: max(10px, env(safe-area-inset-left));
+    --r: max(10px, env(safe-area-inset-right));
+    --t: max(10px, env(safe-area-inset-top));
+    --b: max(10px, env(safe-area-inset-bottom));
   }
-  header h1 {
-    font-size: 22px;
+  #lname {
+    max-width: 200px;
   }
-  nav {
-    margin-top: 4px;
+  #lname,
+  #tools button {
+    min-height: 44px;
   }
-  #three {
-    height: max(240px, calc(100vh - 90px));
+  #chk i {
+    display: none;
   }
-  #plan {
-    max-width: 440px;
+  #chk b:empty::after {
+    content: "OK";
+  }
+  #dock {
+    left: auto;
+    right: var(--r);
+    transform: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    width: 116px;
+  }
+  #dock > button,
+  #dock > button.write {
+    min-height: 42px;
+    padding: 0;
+  }
+  #dock .seg button {
+    flex: 1;
+    min-width: 0;
+    min-height: 38px;
+    padding: 0;
+  }
+  #vchip {
+    left: var(--l);
+    right: auto;
+    top: auto;
+    bottom: var(--b);
+    transform: none;
+  }
+  #right,
+  #right[data-on],
+  #sel {
+    left: auto;
+    right: var(--r);
+    top: var(--t);
+    bottom: auto;
+    width: 330px;
+    max-height: calc(100% - var(--t) - var(--b));
+    border-radius: 14px;
+    border-width: 1px;
+  }
+  #right[data-on="lay"] {
+    right: auto;
+    left: var(--l);
+    width: 310px;
   }
 }
 </style>
-<header><h1>Mud room planner</h1>
-<nav aria-label="Views"><button id="t-room">Room</button><button id="t-layout">Layout editor</button><button id="t-items">Inventory</button></nav></header>
-<main>
-<div id="work">
-<div id="left">
- <div class="row" id="bar"><button id="v-plan">Top-down</button><button id="v-3d">3D</button><button id="v-inv">All items</button><button id="vopt" aria-expanded="false" hidden>Options</button><button id="fold" aria-expanded="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M15 4v16"/></svg><span id="foldt">Hide settings</span></button><button id="full" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span id="fullt"><span class="lg">Full screen</span></span></button></div>
- <div id="stage"><div id="mode"><b id="modet"></b><div class="row" id="hist"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset</button></div><button id="toedit">Back to editing</button></div><div id="astrip" hidden><div class="seg" role="group" aria-label="Arrangement"><button data-m="room">In the room</button><button data-m="floor">Laid out</button></div><label><input type="checkbox" id="abig">Large items</label><label><input type="checkbox" id="ainv">Inventory items</label><select id="aout" aria-label="How large items are drawn"><option value="1">Large items: outlines</option><option value="">Large items: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div><div id="tstrip"><button id="tstat"></button><button id="tbar">Run test</button></div><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas><label id="wf" hidden><input type="checkbox" id="wfc"><span>Show inventory wireframes</span></label></div>
- <p class="soft" id="hint"></p>
-</div>
-<div id="right" tabindex="-1" role="region" aria-label="Settings">
 <style>
 .fields {
   display: grid;
@@ -707,11 +706,26 @@ th {
   text-underline-offset: 3px;
   background: none;
 }
-#sel {
-  border: 2px solid var(--blue);
-  border-radius: 6px;
-  padding: 14px;
-  margin-bottom: 20px;
+.hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.acts {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.acts button {
+  flex: 1;
+  padding: 0;
+}
+#sel details summary {
+  min-height: 40px;
+  padding: 9px 0 0;
+  font-weight: 600;
+  cursor: pointer;
 }
 .nudge {
   display: grid;
@@ -757,45 +771,18 @@ th {
   flex: 1 1 130px;
 }
 </style>
-<section id="p-room">
- <h2>Room measurements</h2>
- <p>Change any number and the plan redraws. Type inches (42), feet and inches (3' 6") or centimeters (90 cm).</p>
- <div class="fields" id="roomf"></div>
- <h2>Still to confirm</h2>
- <ol class="ask">
- <li><b>East window position.</b> I drew it 4" from wall A, at the same height as south window. You said it can be blocked, so this only affects the drawing.</li>
- <li><b>South window height.</b> Its bottom edge works out to 52¼" (94" ceiling, less the 8½" drop, less the 33¼" window).</li>
- <li><b>Outlet positions.</b> I drew one under the light switch and one centered under each window. Measure the wall D one first, since the fridges depend on it.</li>
- <li><b>Room door hinge.</b> I drew it 6" from wall A. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from wall A, under the switch.</li>
- <li><b>Wall B ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
- </ol>
- <h2>Large item sizes, in inches</h2>
- <p class="soft">Tap a name to correct its size.</p>
- <table id="sizes"></table>
-</section>
 <style>
-#tabs button span:not(:empty) {
-  display: inline-block;
-  margin-left: 6px;
-  vertical-align: -4px;
-}
 .ti {
   width: 20px;
   height: 20px;
   display: block;
-} /* always present and always the same height, so the room never changes size */
+}
 #astrip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  padding: 8px 12px;
-  border-bottom: 1.5px solid var(--line);
-  flex: none;
-}
-#astrip[hidden],
-#labs[hidden] {
-  display: none;
+  padding: 10px 0;
 }
 #astrip label {
   display: flex;
@@ -810,7 +797,7 @@ th {
   height: 20px;
   min-height: 0;
   margin: 0;
-  accent-color: var(--blue);
+  accent-color: var(--ink);
 }
 #astrip select {
   width: auto;
@@ -818,118 +805,12 @@ th {
   min-height: 40px;
   font-size: 15px;
 }
-.seg {
-  display: flex;
-}
-.seg button {
-  min-height: 40px;
-  border-radius: 0;
-}
-.seg button:first-child {
-  border-radius: 4px 0 0 4px;
-}
-.seg button:last-child {
-  border-radius: 0 4px 4px 0;
-  margin-left: -1.5px;
-}
-#labs {
-  position: absolute;
-  left: 0;
-  pointer-events: none;
-}
-@media (max-width: 480px) {
-  #astrip {
-    gap: 6px 12px;
-    padding: 6px 8px;
-  }
-  #astrip select {
-    flex: 1 1 40%;
-    min-width: 0;
-    font-size: 14px;
-    padding: 0 6px;
-  }
-  #astrip label {
-    font-size: 15px;
-  }
-  .seg {
-    width: 100%;
-  }
-  .seg button {
-    flex: 1;
-  }
-}
-#tstrip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 52px;
-  flex: none;
-  padding: 0 8px 0 4px;
-  border-bottom: 1.5px solid var(--line);
-  background: var(--bg);
-}
-#tstat {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  background: none;
-  padding: 0 8px;
-  text-align: left;
-  overflow: hidden;
-}
-@media (max-width: 480px) {
-  #tstat {
-    font-size: 15px;
-    gap: 6px;
-    padding: 0 4px;
-  }
-  #tbar {
-    padding: 0 10px;
-  }
-}
-#tstat span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#tstat .ti {
-  flex: none;
-}
-#tbar {
-  flex: none;
-  min-height: 40px;
-}
-#tstrip.stale {
-  background: #f5df3d;
-  color: #15171c;
-}
-#tstrip.stale #tbar {
-  background: #15171c;
-  color: #fff;
-  border-color: #15171c;
-}
 .note {
   background: #f5df3d;
   color: #15171c;
   padding: 10px 12px;
   border-radius: 4px;
   margin: 12px 0;
-}
-#tres h3 {
-  margin: 20px 0 4px;
-}
-#tres .sum {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 20px;
-  font-weight: 700;
-}
-#tres .sum .ti {
-  width: 34px;
-  height: 34px;
 }
 .tl {
   list-style: none;
@@ -951,87 +832,17 @@ th {
   font-size: 15px;
   color: var(--soft);
 }
-.old .sum .ti,
-.old .tl .ti {
-  opacity: 0.45;
-}
-button.write {
-  background: #f5df3d;
-  color: #15171c;
-  border: 2px solid #15171c;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 0 0 1.5px #f5df3d;
-}
-button.write svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-button.write.alt {
-  background: repeating-linear-gradient(135deg, #f5df3d 0 7px, #fff3a0 7px 14px);
-}
-#tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1.5px solid var(--ink);
-  margin-bottom: 16px;
-}
-#tabs button {
-  border: 1.5px solid transparent;
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-  background: none;
-  color: var(--soft);
-}
-#tabs button[aria-selected="true"] {
-  background: var(--ink);
-  color: var(--bg);
-}
-#pick {
-  margin-bottom: 26px;
-}
-#pick .row,
-#pick form {
-  margin-top: 12px;
-}
-#pick h3 {
-  margin-top: 16px;
-  font-size: 16px;
-}
-#pick #chips {
-  margin-top: 8px;
-}
 #res summary {
   cursor: pointer;
   font-weight: 600;
   min-height: 32px;
   padding-top: 4px;
 }
-#add {
-  background: var(--fill);
-  border-radius: 6px;
-  padding: 16px;
-  margin-bottom: 26px;
-}
 #add .fields {
   margin: 12px 0;
 }
 #add label.wide {
   grid-column: 1/-1;
-}
-#opts {
-  border: 1.5px solid var(--line);
-  border-radius: 6px;
-  padding: 16px;
-  margin-bottom: 26px;
-}
-#opts h3 {
-  margin-top: 16px;
-}
-#locks {
-  margin: 14px 0;
 }
 .use {
   display: block;
@@ -1048,14 +859,6 @@ button.write.alt {
 .set .pad {
   margin: 0;
 }
-#locks summary {
-  font-size: 18px;
-  font-weight: 700;
-  min-height: 44px;
-  display: list-item;
-  padding: 9px 0;
-  cursor: pointer;
-}
 .set {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) auto;
@@ -1070,7 +873,7 @@ button.write.alt {
   min-height: 22px;
   height: 22px;
   margin: 1px 0 0;
-  accent-color: var(--blue);
+  accent-color: var(--ink);
 }
 .set small {
   display: block;
@@ -1088,8 +891,8 @@ button.write.alt {
 }
 #res {
   margin: 14px 0 4px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
+  background: var(--fill);
+  border-radius: 10px;
   padding: 14px;
 }
 #res:empty {
@@ -1106,64 +909,27 @@ button.write.alt {
 #res.no b {
   color: var(--red);
 }
-</style>
-<section id="p-layout">
- <div id="sel" hidden></div>
- <div id="tabs" role="tablist" aria-label="Panel"><button role="tab" id="pt-view" aria-controls="tab-view">Layouts</button><button role="tab" id="pt-test" aria-controls="tab-test">Validate<span id="ticon"></span></button><button role="tab" id="pt-add" aria-controls="tab-add">Add item</button></div>
- <div id="tab-view" role="tabpanel" aria-labelledby="pt-view">
- <section id="pick"><h2>View a layout</h2>
- <div class="row" id="presets"></div><div id="chipw"><h3>Your saved layouts</h3><div class="row" id="chips"></div></div>
- <p id="pnote" class="soft"></p><p id="wfk" hidden></p>
- <div class="row"><button type="button" class="write" id="relay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5L3.5 9M3.5 4v5h5M4 13a8 8 0 0 0 14 4.5l2.5-2.5M20.5 20v-5h-5"/></svg>Update layout</button><button type="button" class="write alt" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5L3.5 9M3.5 4v5h5M4 13a8 8 0 0 0 14 4.5l2.5-2.5M20.5 20v-5h-5"/></svg>Try another</button></div>
- <p class="soft"><small>Yellow buttons rearrange your layout. Undo brings it back.</small></p>
- <div id="slot-view"><div id="res" role="status"></div></div>
- <form class="row" id="savef"><input id="sname" aria-label="Layout name" placeholder="Name this layout" style="flex:1 1 150px;width:auto"><button>Save</button></form>
- <p id="msg" role="status" class="soft"></p></section>
- <section id="opts"><h2>Layout settings</h2><p class="soft">These apply when you tap Update layout or add an item. Uncheck what doesn’t matter to you.</p>
- <h3>Goals</h3><div id="ogoals"></div><h3>Options</h3><div id="oopts"></div>
- <p class="soft"><small><b>Always on:</b> no blocked doors, drawers or shelves; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the Whirlpool can go on the short cabinet; the chair keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p>
- <details id="locks"><summary></summary><p class="soft">Checked things stay put when you load a layout, reset or tap Update layout.</p><div></div></details>
- <button type="button" class="write" id="relay2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5L3.5 9M3.5 4v5h5M4 13a8 8 0 0 0 14 4.5l2.5-2.5M20.5 20v-5h-5"/></svg>Update layout</button></section>
- <h2>Manage saved layouts</h2><ul class="saved" id="saved"></ul>
- <h2>Backup file</h2><p class="soft">Holds your measurements, layouts, settings and inventory. Use it to move them to another copy of this planner.</p>
- <div class="row" style="margin-top:10px"><button type="button" id="bksave">Save backup</button><button type="button" id="bkopen">Open backup</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p id="bkmsg" role="status" class="soft"></p>
- </div>
- <div id="tab-test" role="tabpanel" aria-labelledby="pt-test" hidden>
- <h2>Test this layout</h2><p class="soft">Checks where everything stands now against the rules and your checked goals. It doesn’t move anything.</p>
- <div class="row" style="margin:12px 0"><button type="button" class="main" id="trun">Run test</button><button type="button" id="tclear">Clear results</button></div>
- <div id="tres" role="status"></div></div>
- <div id="tab-add" role="tabpanel" aria-labelledby="pt-add" hidden>
- <form id="add"><h2>Add an item</h2>
- <div class="fields" id="addf"></div><p class="soft" id="addn"></p>
- <div class="row"><button class="write" type="submit" id="addgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5L3.5 9M3.5 4v5h5M4 13a8 8 0 0 0 14 4.5l2.5-2.5M20.5 20v-5h-5"/></svg>Add and update layout</button></div>
-
-</form>
- <div id="slot-add"></div>
- <h2>Not in the room</h2><p class="soft">Tap to put one on the floor, then drag it or tap Update layout.</p><div class="row tray" id="tray"></div>
- </div>
-</section>
-</div></div>
-<style>
-#sheet {
-  border-top: 3px solid var(--ink);
-  margin-top: 34px;
-  padding-top: 18px;
+.tl button {
+  min-height: 40px;
+  margin-top: 6px;
 }
-#sheet .cols {
+</style>
+<style>
+[data-pane="sheet"] .cols {
   columns: 300px;
   column-gap: 32px;
   margin-top: 12px;
 }
-#sheet article {
+[data-pane="sheet"] article {
   break-inside: avoid;
   padding: 10px 0 14px;
   border-bottom: 1px solid var(--line);
 }
-#sheet ul {
+[data-pane="sheet"] ul {
   margin: 6px 0 0;
   padding-left: 18px;
 }
-#sheet p {
+[data-pane="sheet"] p {
   margin: 3px 0;
 }
 #del {
@@ -1192,7 +958,7 @@ button.write.alt {
 }
 #list h2 {
   margin: 0 0 6px;
-  font-size: 24px;
+  font-size: 20px;
 }
 #list h2 i {
   display: inline-block;
@@ -1211,7 +977,7 @@ button.write.alt {
 }
 #list h3 {
   padding: 8px 0;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
   display: flex;
   justify-content: space-between;
 }
@@ -1234,8 +1000,8 @@ button.write.alt {
   font-weight: 400;
 }
 dialog {
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
   background: var(--bg);
   color: var(--ink);
   width: min(440px, 92vw);
@@ -1254,15 +1020,74 @@ dialog label {
   font-size: 15px;
 }
 </style>
-<section id="sheet"><div class="row" style="justify-content:space-between"><h2>Placement sheet</h2><button id="copy">Copy as text</button></div>
-<p class="soft">Follows the layout above. Distances are along the wall, measured to the nearest edge.</p><div class="cols" id="sheetb"></div></section>
-<section id="p-items">
- <h2 id="cnt">Inventory</h2>
+<main id="left">
+<h1 class="vh">Mud room planner</h1>
+<div id="stage"><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas></div>
+<p id="toast" role="status"></p>
+<button id="lname" class="float" data-open="lay" aria-expanded="false" aria-label="Layouts"><span id="modet"></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+<div id="tools"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button><button id="chk" class="float" data-open="chk" aria-expanded="false"></button></div>
+<div id="vchip" class="float" hidden><span id="vname"></span><button id="vopt">Options</button><button id="vdone" class="main">Done</button></div>
+<div id="dock" class="float"><div class="seg" role="group" aria-label="View"><button id="v-plan">Plan</button><button id="v-3d">3D</button></div><button data-open="add" aria-expanded="false">Add</button><button data-open="stuff" aria-expanded="false">My stuff</button><button data-open="arr" aria-expanded="false" class="write">Rearrange</button></div>
+<div id="sel" class="float" hidden></div>
+<div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
+<div id="phead"><h2 id="ptitle"></h2><button id="pclose" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<section data-pane="lay">
+ <div class="menu" id="presets"></div><div id="chipw"><h3>Saved</h3><div class="menu" id="chips"></div></div>
+ <div class="slot"><div id="res" role="status"></div></div>
+ <form class="row" id="savef"><input id="sname" aria-label="Layout name" placeholder="Name this layout" style="flex:1 1 120px;width:auto"><button>Save</button></form>
+ <p id="msg" role="status" class="soft"></p>
+ <div class="menu links"><button type="button" id="reset">Go back to how it was loaded</button><button type="button" data-open="sheet">What goes where</button><button type="button" data-open="room">Room measurements</button></div>
+ <details><summary>About this layout</summary><p id="pnote" class="soft"></p></details>
+ <details><summary>Delete saved layouts</summary><ul class="saved" id="saved"></ul></details>
+ <details><summary>Backup file</summary><p class="soft">Holds your measurements, layouts, settings and inventory. Use it to move them to another copy of this planner.</p>
+ <div class="row" style="margin-top:10px"><button type="button" id="bksave">Save backup</button><button type="button" id="bkopen">Open backup</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p id="bkmsg" role="status" class="soft"></p></details>
+ <details><summary>Tips</summary><p class="soft" id="hint"></p></details>
+</section>
+<section data-pane="chk"><div id="tres"></div><div class="slot"></div><div class="foot" id="fixrow"><button class="write" id="fix"></button></div></section>
+<section data-pane="arr"><p class="soft">Check what you care about. Everything that isn’t locked may move, and Undo brings it back.</p>
+ <h3>What matters to you</h3><div id="ogoals"></div><h3>Options</h3><div id="oopts"></div>
+<details id="locks"><summary></summary><p class="soft">Checked things stay put when you load a layout, reset or rearrange.</p><div></div></details>
+
+  <details><summary>Always on</summary><p class="soft"><small> no blocked doors, drawers or shelves; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the Whirlpool can go on the short cabinet; the chair keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
+ 
+ <div class="slot"></div>
+ <div class="foot"><button type="button" class="write" id="relay">Rearrange the room</button><button type="button" id="again">Try another</button></div></section>
+<section data-pane="add">
+ <form id="add"> <div class="fields" id="addf"></div><p class="soft" id="addn"></p>
+ <div class="row"><button class="write" type="submit" id="addgo">Add to the room</button></div>
+
+</form>
+ <div class="slot"></div>
+ <h3>Not in the room</h3><p class="soft">Tap one to put it back.</p><div class="row tray" id="tray"></div></section>
+<section data-pane="stuff">
+ <div class="row"><button data-m="room">Show it in the room</button><button data-m="floor">Lay it all out</button></div>
+ <div id="astrip" hidden><label><input type="checkbox" id="abig">Large items</label><label><input type="checkbox" id="ainv">Inventory items</label><select id="aout" aria-label="How large items are drawn"><option value="1">Large items: outlines</option><option value="">Large items: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
+ <label id="wf" hidden><input type="checkbox" id="wfc"><span>Show my stuff on the plan and in 3D</span></label>
+ <p id="wfk" hidden></p>
+ <h3 id="cnt">Inventory</h3>
  <p>A sample inventory. Tap anything to rename it or change where it lives. Contents of closed or cloudy bins are marked, since I can’t see inside.</p>
  <div id="filters"><input id="q" type="search" placeholder="Search" aria-label="Search inventory"><select id="fc" aria-label="Category"></select><select id="fs" aria-label="Season"></select><select id="fg" aria-label="Arrange by"><option value="g">Arrange by category</option><option value="h">Arrange by where it goes</option></select><button id="addi" class="main">Add an item</button></div>
  <details id="del" hidden><summary></summary><div class="row"></div></details>
  <div id="list"></div>
 </section>
+<section data-pane="sheet"><div class="row"><button id="copy">Copy as text</button></div>
+<p class="soft">Follows the current layout. Distances are along the wall, measured to the nearest edge.</p><div class="cols" id="sheetb"></div></section>
+<section data-pane="room">
+ <p>Change any number and the plan redraws. Type inches (42), feet and inches (3' 6") or centimeters (90 cm).</p>
+ <div class="fields" id="roomf"></div>
+ <h2>Still to confirm</h2>
+ <ol class="ask">
+ <li><b>East window position.</b> I drew it 4" from wall A, at the same height as south window. You said it can be blocked, so this only affects the drawing.</li>
+ <li><b>South window height.</b> Its bottom edge works out to 52¼" (94" ceiling, less the 8½" drop, less the 33¼" window).</li>
+ <li><b>Outlet positions.</b> I drew one under the light switch and one centered under each window. Measure the wall D one first, since the fridges depend on it.</li>
+ <li><b>Room door hinge.</b> I drew it 6" from wall A. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from wall A, under the switch.</li>
+ <li><b>Wall B ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
+ </ol>
+ <h2>Large item sizes, in inches</h2>
+ <p class="soft">Tap a name to correct its size.</p>
+ <table id="sizes"></table>
+</section>
+</div>
 </main>
 <dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
 
@@ -1953,11 +1778,11 @@ const upgrade = (s) => {
   if (typeof s.start === "string") s.start = s.start.replace('"n":"As it is today', '"n":"' + PRE.now.n);
   return s;
 };
-// What is open right now: the draft (S), the tab, the view and the selected item.
+// What is open right now: the draft (S), the view and the selected item.
 
 let S = LS.get("mudroom-draft");
 S = S && S.v === 1 ? upgrade(S) : fresh();
-let tab = ["room", "layout", "items"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "room",
+let tab = "layout",
   view = "plan",
   sel = null,
   past = [],
@@ -2262,7 +2087,7 @@ function check() {
         add(
           "bad",
           x.name + " no longer fits on the " + (u ? u.name.toLowerCase() : "shelf"),
-          "Tap Update layout to find it another spot.",
+          "Tap Rearrange to find it another spot.",
           u?.on ? [u.id] : [],
         );
       }
@@ -2410,7 +2235,6 @@ function furniture(i, b) {
 const FILL = Object.fromEntries(
   ["chair", "metal", "file", "fridge", "black", "drawer", "shoe", "bins"].map((k) => [k, "--bg"]),
 );
-const big = () => $("left").classList.contains("big");
 let bad = new Set();
 const STAR =
   Array.from({ length: 10 }, (_, k) => {
@@ -2432,10 +2256,7 @@ function draw() {
     y0 = -cd - WALL - 3,
     vw = lx + 34,
     vh = W + 17 - y0,
-    k = Math.min(
-      (svg.clientWidth || 360) / vw,
-      (big() || wide.matches) && svg.clientHeight ? svg.clientHeight / vh : 99,
-    ),
+    k = Math.min((svg.clientWidth || 360) / vw, svg.clientHeight ? svg.clientHeight / vh : 99),
     fs = cl(12.5 / k, 3.6, 6);
   svg.setAttribute("preserveAspectRatio", "xMidYMid");
   svg.setAttribute("viewBox", `${x0} ${y0} ${vw} ${vh}`);
@@ -2683,31 +2504,40 @@ function draw() {
 // Fits the room to the part of the view that buttons and cards don't cover.
 
 const small = matchMedia("(max-width:819px),(max-height:520px)"),
-  short = matchMedia("(max-height:520px) and (orientation:landscape)"),
-  slim = () => big() && small.matches;
-// in full screen on a phone the controls float over the view; this is how much of each edge they take
+  short = matchMedia("(max-height:520px) and (orientation:landscape)");
+// the controls float over the view; this is how much of each edge they take
 function insets() {
-  const z = { l: 0, r: 0, t: 0, b: 0 };
-  if (!slim()) return z;
   const s = $("stage").getBoundingClientRect(),
     at = (id) => {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
     },
-    bar = at("bar"),
-    card = at("sel");
-  if (short.matches) {
-    const right = ["full", "hist", "tstrip", "sel"].map(at).filter(Boolean);
-    z.l = bar.right - s.left + 8;
-    z.r = s.right - Math.min(...right.map((r) => r.left)) + 8;
-    z.t = 6;
-    z.b = 8;
-  } else {
-    const foot = card || at("tstrip");
-    z.t = Math.max(bar.bottom, at("hist")?.bottom || 0) - s.top + 8;
-    z.b = foot ? s.bottom - foot.top + 8 : 16;
-  }
-  return z;
+    card = at("right") || at("sel"),
+    dock = at("dock"),
+    top = at("lname");
+  if (short.matches)
+    return card && card.left < s.width / 3
+      ? { l: card.right - s.left + 10, r: s.right - dock.left + 10, t: 8, b: 12 }
+      : {
+          l: card && view === "plan" ? top.right - s.left - 10 : 24,
+          r: s.right - Math.min(card?.left ?? 1e4, dock?.left ?? 1e4) + 10,
+          t: 8,
+          b: at("vchip") ? s.bottom - at("vchip").top + 6 : 12,
+        };
+  if (small.matches)
+    return {
+      l: 0,
+      r: 0,
+      t: (at("vchip") || top).bottom - s.top + 6,
+      b: s.bottom - Math.min(card?.top ?? 1e4, dock?.top ?? 1e4) + 8,
+    };
+  const left = card && card.left < s.width / 3;
+  return {
+    l: left ? card.right - s.left + 16 : 24,
+    r: card && !left ? s.right - card.left + 16 : 24,
+    t: at("vchip") ? at("vchip").bottom - s.top + 8 : card && !left && view === "plan" ? 72 : 28,
+    b: s.bottom - dock.top + 14,
+  };
 }
 // draw into the uncovered part, and let the picture run on behind the controls
 function aim(c, w, h, z, dx = 0, dy = 0) {
@@ -2814,14 +2644,14 @@ function load3() {
 }
 function scene3() {
   if (!window.THREE) {
-    $("hint").textContent = "Loading the 3D view…";
+    $("toast").textContent = "Loading the 3D view…";
     load3().then(
       () => {
-        hint();
+        $("toast").textContent = "";
         draw3();
       },
       () => {
-        $("hint").textContent = "The 3D view didn’t load. Check your connection and tap 3D again.";
+        $("toast").textContent = "The 3D view didn’t load. Check your connection and tap 3D again.";
       },
     );
     return null;
@@ -2835,7 +2665,7 @@ function scene3() {
         c: new T.PerspectiveCamera(36, 1, 5, 9000),
       };
     } catch {
-      $("hint").textContent = "This device can’t show 3D. The top-down view has everything.";
+      $("toast").textContent = "This device can’t show 3D. The top-down view has everything.";
       return null;
     }
     g3.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -2856,13 +2686,18 @@ function scene3() {
   g3.dark = dark;
   const s = (g3.s = new T.Scene());
   s.background = new T.Color(dark ? 0x15171c : 0xffffff);
-  // flat color with thin outlines: no lights, shading or shadows
+  // furniture has black outlines and gentle shading, so it stands out. The room itself is flat color.
+  s.add(new T.HemisphereLight(0xffffff, 0x9a8f86, 0.85));
+  const sun = new T.DirectionalLight(0xffffff, 0.45);
+  sun.position.set(-60, 200, 120);
+  s.add(sun);
   const mat = (c, o = {}) => new T.MeshBasicMaterial({ color: c, ...o }),
-    ed = new T.LineBasicMaterial({ color: 0x4a443c }),
+    ed = new T.LineBasicMaterial({ color: 0x15171c }),
+    faint = new T.LineBasicMaterial({ color: 0x8b8985 }),
     gl = new T.LineBasicMaterial({ color: dark ? 0xaab3c4 : 0x4d5563 });
   const bx = (p, w, h, d, x, y, z, c, e = 1) => {
     const g = new T.BoxGeometry(w, h, d),
-      m = new T.Mesh(g, mat(c));
+      m = new T.Mesh(g, new T.MeshLambertMaterial({ color: c }));
     m.position.set(x, y, z);
     if (e) m.add(new T.LineSegments(new T.EdgesGeometry(g), ed));
     p.add(m);
@@ -2885,7 +2720,7 @@ function scene3() {
     p.add(m);
     return m;
   };
-  return { T, s, dark, mat, bx, gh, ed };
+  return { T, s, dark, mat, bx, gh, faint };
 }
 function draw3() {
   if (view === "plan") return;
@@ -2911,27 +2746,31 @@ function unitBody(bx, g, i) {
       for (const e of [-1, 1])
         bx(g, 1, e < 0 ? h : 17, 1, a * (w / 2 - 0.5), (e < 0 ? h : 17) / 2, e * (d / 2 - 0.5), c, 0);
   } else if (isShelf(i) || i.kind === "shoe") {
-    const c = { metal: 0xc3c9cf, black: 0x3a3c42, shoe: 0xb98352, unit: 0xf5df3d }[i.kind];
+    const c = { metal: 0xb9c1cb, black: 0x33363f, shoe: 0xdca06c, unit: 0xf5df3d }[i.kind];
     posts(c);
     if (i.kind === "shoe") for (let k = 0; k < 4; k++) bx(g, w, 1, d, 0, 4 + ((h - 4.5) * k) / 3, 0, c);
     else for (let l = 1; l <= spec(i).n; l++) bx(g, w, 1, d, 0, levZ(i, l) - 0.5, 0, c);
   } else {
-    // a plain box, with a few lines on the front for doors, drawers or stacked bins
     const c =
-        { fridge: 0xa9adb2, file: 0xd9cba6, drawer: 0xfbfaf7, bins: 0xc9a27a, box: 0xf5df3d }[i.kind] ||
-        0xf5df3d,
-      cuts =
-        i.kind === "fridge"
-          ? [0.66]
-          : Array.from(
-              {
-                length: ({ file: Math.max(2, Math.round(h / 13)), drawer: 3, bins: 4 }[i.kind] || 1) - 1,
-              },
-              (_, k, n = { file: Math.max(2, Math.round(h / 13)), drawer: 3, bins: 4 }[i.kind]) =>
-                (k + 1) / n,
-            );
+      { fridge: 0x8b9098, file: 0xf0e8cf, drawer: 0xffffff, bins: 0xc79a6b, box: 0xf5df3d }[i.kind] ||
+      0xf5df3d;
     bx(g, w, h, d, 0, h / 2, 0, c);
-    for (const y of cuts) bx(g, w, 0.5, 0.2, 0, h * y, d / 2 + 0.1, 0x4a443c, 0);
+    if (i.kind === "fridge") {
+      bx(g, w, 0.7, 0.6, 0, h * 0.66, d / 2 + 0.2, 0x15171c, 0);
+    } else {
+      const n =
+        i.kind === "file"
+          ? Math.max(2, Math.round(h / 13))
+          : i.kind === "drawer"
+            ? 3
+            : i.kind === "bins"
+              ? 4
+              : 0;
+      for (let k = 0; k < n; k++) {
+        if (k) bx(g, w, 0.4, 0.4, 0, (h * k) / n, d / 2 + 0.1, 0x15171c, 0);
+        if (i.kind !== "bins") bx(g, 5, 0.8, 0.9, 0, (h * (k + 0.72)) / n, d / 2 + 0.4, 0x55585f, 0);
+      }
+    }
   }
   for (const x of S.boxes)
     if (x.u === i.id) {
@@ -3318,18 +3157,18 @@ function invNote() {
 // The empty room in 3D: floor, thick cutaway walls, windows, doors and trim.
 
 const tones = {
-  wall: 0xebe5da,
-  side: 0xe0d9cc,
+  wall: 0xd3d5d6,
+  side: 0xc7cacc,
   cap: 0xffffff,
   trim: 0xffffff,
   glass: 0xcfe2ee,
   door: 0xf6f3ec,
   knob: 0x8c8371,
-  floor: 0xd6cfc3,
-  edge: 0xb9b1a3,
+  floor: 0xa3a19c,
+  edge: 0x85837f,
 };
 // X and Z turn plan inches into scene positions
-function buildRoom({ T, s, dark, mat, ed }, X, Z) {
+function buildRoom({ T, s, dark, mat, faint }, X, Z) {
   const q = R(),
     l = L(),
     lx = l + q.lip,
@@ -3342,11 +3181,11 @@ function buildRoom({ T, s, dark, mat, ed }, X, Z) {
     still = () => {},
     lowH = Math.max(5, q.lip ? q.lipH : 0),
     edges = (g) => {
-      const e = new T.LineSegments(new T.EdgesGeometry(g, 20), ed);
+      const e = new T.LineSegments(new T.EdgesGeometry(g, 20), faint);
       e.raycast = still;
       return e;
     };
-  s.background = new T.Color(dark ? 0x23252a : 0xb9b6b0);
+  s.background = new T.Color(dark ? 0x23252a : 0xf0f0ee);
   const put = (p, w, h, d, x, y, z, c, line = true) => {
     const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c));
     if (line) m.add(edges(m.geometry));
@@ -4191,7 +4030,7 @@ const LK =
 function drawBoardSel(e) {
   const b = S.board;
   e.hidden = false;
-  e.innerHTML = `<h3>Bulletin board${b.lock ? LK : ""}</h3><p class="soft">${esc(boardWhere())}</p><div class="row"><button data-a="l" class="main">${b.lock ? "Unlock" : "Lock in place"}</button><button data-a="s">Edit size and position</button><button data-a="d">Done</button></div><p class="soft">${b.lock ? "Locked: it stays put and nothing can stand in front of it." : "Unlocked: drag it along any wall. Update layout may move it if something covers it."}</p>`;
+  e.innerHTML = `<h3>Bulletin board${b.lock ? LK : ""}</h3><p class="soft">${esc(boardWhere())}</p><div class="row"><button data-a="l" class="main">${b.lock ? "Unlock" : "Lock in place"}</button><button data-a="s">Edit size and position</button><button data-a="d">Done</button></div><p class="soft">${b.lock ? "Locked: it stays put and nothing can stand in front of it." : "Unlocked: drag it along any wall. Rearrange may move it if something covers it."}</p>`;
   e.onclick = (v) => {
     const k = v.target.closest("button")?.dataset.a;
     if (k === "d") {
@@ -4281,8 +4120,11 @@ function drawSel() {
     e = $("sel");
   e.hidden = !i;
   if (!i) return;
-  e.innerHTML = `<h3>${esc(i.id === "dA" && stacked() ? "White drawers A and B (stacked)" : i.name)}${i.lock ? LK : ""}</h3><p class="soft">${esc(where(i))}</p><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div>
- <div class="row"><button data-a="t" class="main" ${i.lock ? "disabled" : ""}>Turn 90°</button><button data-a="s">Edit size</button><button data-a="l">${i.lock ? "Unlock" : "Lock in place"}</button><button data-a="x">Take out</button><button data-a="d">Done</button></div><label class="use">How often it’s used<select id="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and layouts won’t move it.</p>' : ""}${S.boxes
+  const kept = e.dataset.for === i.id && e.querySelector("details")?.open;
+  e.dataset.for = i.id;
+  e.innerHTML = `<div class="hd"><h3>${esc(i.id === "dA" && stacked() ? "White drawers A and B (stacked)" : i.name)}${i.lock ? LK : ""}</h3><button data-a="d" class="main">Done</button></div><p class="soft">${esc(where(i))}</p>
+ <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Turn</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x">Take out</button></div>
+ <details ${kept ? "open" : ""}><summary>More</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div><button data-a="s">Edit size</button><label class="use">How often it’s used<select id="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Rearrange won’t move it.</p>' : ""}${S.boxes
    .filter((x) => x.u === i.id)
    .map(
      (x) => `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
@@ -4644,7 +4486,7 @@ const OPTS = [
 ];
 const DEF = {
     fr2: true,
-    frf: true,
+    frf: false,
     out: true,
     met: true,
     win4: true,
@@ -5200,7 +5042,7 @@ function tell(ok, h, li = [], p = "") {
 }
 const busyUI = (on) => {
   running = on;
-  for (const k of ["addgo", "relay", "relay2", "again", "tbar", "trun"]) $(k).disabled = on;
+  for (const k of ["addgo", "relay", "again", "fix"]) if ($(k)) $(k).disabled = on;
   $("stage").style.opacity = on ? 0.55 : 1;
 };
 // Runs the solver on the current room and applies the result.
@@ -5375,7 +5217,6 @@ const more = (m) => {
   if (m.length)
     $("res").insertAdjacentHTML("beforeend", "<ul>" + m.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>");
 };
-$("relay2").onclick = () => $("relay").click();
 $("again").onclick = async () => {
   if (running) return;
   push();
@@ -5383,8 +5224,8 @@ $("again").onclick = async () => {
   more(settle());
   if (S.nm?.n === "New arrangement") named("New arrangement");
   save();
+  lastSel = sel;
   all();
-  runTest();
 };
 $("relay").onclick = async () => {
   if (running) return;
@@ -5393,8 +5234,8 @@ $("relay").onclick = async () => {
   more(settle());
   if (S.nm?.n === "New arrangement") named("New arrangement");
   save();
+  lastSel = sel;
   all();
-  runTest();
 };
 // What happens when an item is added.
 
@@ -5527,8 +5368,8 @@ $("add").onsubmit = async (e) => {
   }
   if (S.nm?.n === "New arrangement") named("New arrangement");
   save();
+  lastSel = sel;
   all();
-  runTest();
   const keep = TYPES[ty] ? ty : "box";
   drawAdd(keep);
 };
@@ -5589,7 +5430,8 @@ $("presets").onclick = async (e) => {
   named(PRE[k].n);
   S.start = snapS();
   save();
-  all();
+  if (small.matches) setPane("");
+  else all();
   // a locked thing can clash with a ready-made layout, so shift the rest around it
   if (had && k !== "now" && k !== "bare" && check().some((x) => x.lv === "bad")) {
     const nm = PRE[k].n;
@@ -5631,6 +5473,7 @@ $("presets").onclick = async (e) => {
       S.set[k] = e.target.checked;
       save();
       drawIss();
+      drawTest();
     };
 }
 function drawLocks() {
@@ -5683,15 +5526,10 @@ function drawGoals() {
   }
   for (const [k] of OPTS) $("s-" + k).checked = cfg(k);
 }
-// The name, wireframe toggle and test note around the view.
+// The layout name, the inventory toggle, and trouble spots.
 
-const wfTop = () => {
-  $("wf").style.top = $("tstrip").offsetTop + $("tstrip").offsetHeight + 8 + "px";
-};
 function drawWf() {
-  wfTop();
   $("wf").hidden = !(tab === "layout" && S.today && view !== "inv");
-  $("vopt").hidden = tab !== "layout" || !(view === "inv" || S.today);
   if (tab === "layout" && view === "inv") {
     $("wfk").hidden = false;
     $("wfk").innerHTML = invNote();
@@ -5722,21 +5560,11 @@ $("wfc").onchange = (e) => {
   saveUI();
   all();
 };
-// long names shorten with an ellipsis, so the bar keeps its height
 function drawName() {
-  const e = $("modet");
-  e.textContent = slim()
-    ? view === "inv"
-      ? isFloor()
-        ? "Laid out, 2 feet apart"
-        : "Starting layout"
-      : layName()
-    : view === "inv"
-      ? "All items: " + (isFloor() ? "laid out, 2 feet apart" : "in the starting layout")
-      : (view === "plan" ? "Editing: " : "3D preview: ") + layName();
-  e.title = layName();
+  $("modet").textContent = layName();
+  $("lname").title = layName();
 }
-// marks trouble on the plan as you drag; the full breakdown is the test's job
+// marks trouble on the plan as you drag; the Checks panel has the details
 function drawIss() {
   drawName();
   drawWf();
@@ -5747,7 +5575,7 @@ function drawIss() {
       .flatMap((x) => x.ids),
   );
 }
-// The Validate tab: runs every check and explains the results.
+// The Checks panel. Checks run by themselves after every change.
 
 const RULES = [
   ["Nothing overlaps", / overlap$/],
@@ -5769,8 +5597,8 @@ const sig = () =>
     S.set,
     S.room,
   ]);
+// works out the results without saving, so just opening the planner never counts as a change
 function runTest() {
-  sync();
   const c = check(),
     g = goalState(S.items),
     on = S.items.filter((i) => i.on),
@@ -5785,6 +5613,7 @@ function runTest() {
   }));
   const goals = GOALS.filter(([k]) => cfg(k) && g[k] !== null).map(([k, n]) => ({
     n,
+    k,
     f: g[k] === false && !(k === "out" && cfg("ext")) ? [[GWHY[k]?.() || "Not met.", ""]] : [],
     x: k === "out" && g[k] === false && cfg("ext") ? "Met with an extender." : "",
   }));
@@ -5794,7 +5623,6 @@ function runTest() {
     return n;
   })();
   S.test = {
-    t: Date.now(),
     sig: sig(),
     none: !on.length,
     rules,
@@ -5806,8 +5634,6 @@ function runTest() {
       ...c.filter((x) => x.lv === "warn" && !/ blocks the bulletin board$/.test(x.h)).map((x) => [x.h, x.t]),
     ],
   };
-  save();
-  drawTest();
 }
 const GWHY = {
   loose: () =>
@@ -5853,110 +5679,47 @@ const GWHY = {
   coat: () => "Only " + inch(Math.max(0, rodLeft(S.items))) + " is free.",
 };
 const TI = (k) =>
-  '<svg class="ti" viewBox="0 0 24 24" role="img" aria-label="' +
-  (k === "ok" ? "Passed" : k === "no" ? "Failed" : "Out of date") +
-  '"><circle cx="12" cy="12" r="11" fill="' +
-  (k === "ok" ? "#1f8f4d" : k === "no" ? "#d32438" : "#f5df3d") +
-  (k === "old" ? '" stroke="#15171c" stroke-width="1.8' : "") +
-  '"/><path d="' +
-  (k === "ok"
-    ? "M6.5 12.5l3.6 3.6 7.4-8"
-    : k === "no"
-      ? "M7.8 7.8l8.4 8.4M16.2 7.8l-8.4 8.4"
-      : "M12 6.5v6.2l3.6 2.3") +
-  '" fill="none" stroke="' +
-  (k === "old" ? "#15171c" : "#fff") +
-  '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  `<svg class="ti" viewBox="0 0 24 24" role="img" aria-label="${k ? "Passed" : "Needs fixing"}"><circle cx="12" cy="12" r="11" fill="${k ? "#1f8f4d" : "#c81e33"}"/><path d="${k ? "M6.5 12.5l3.6 3.6 7.4-8" : "M12 6v7M12 17.2v.3"}" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// the room is as the last rearranging left it, so the same request would give the same answer
+const tried = () => S.nm?.n === "New arrangement" && S.nm.s === core();
 function drawTest() {
+  if (running) return;
+  if (S.test?.sig !== sig() || !S.test.goals.every((x) => x.k)) runTest();
   const t = S.test,
-    e = $("tres"),
-    b = $("tstat");
-  $("tclear").disabled = !t;
-  if (!t) {
-    e.innerHTML = "<p>No test results yet.</p>";
-    e.className = "";
-    $("ticon").innerHTML = "";
-    $("tstrip").className = "";
-    b.innerHTML = '<span class="soft">Not tested yet</span>';
-    return;
-  }
-  const all = [...t.rules, ...t.goals],
-    bad = all.filter((x) => x.f.length).length,
-    old = t.sig !== sig(),
-    k = old ? "old" : bad ? "no" : "ok",
-    sum = t.none
-      ? "The room is empty"
-      : bad
-        ? bad + " of " + all.length + " checks failed"
-        : "All " + all.length + " checks passed";
-  const list = (l) =>
-    '<ul class="tl">' +
-    [...l]
-      .sort((a, b) => !!b.f.length - !!a.f.length)
-      .map(
-        (x) =>
-          "<li>" +
-          TI(x.f.length ? "no" : "ok") +
-          "<div><b>" +
-          esc(x.n) +
-          "</b>" +
-          (x.x ? "<p>" + esc(x.x) + "</p>" : "") +
-          x.f.map((f) => "<p>" + esc(f[0] + (/[.]$/.test(f[0]) ? " " : ". ") + f[1]) + "</p>").join("") +
-          "</div></li>",
-      )
-      .join("") +
-    "</ul>";
-  e.className = old ? "old" : "";
-  e.innerHTML =
-    '<div class="sum">' +
-    TI(bad ? "no" : "ok") +
-    esc(sum) +
-    "</div>" +
-    (old
-      ? '<p class="note">The layout or settings have been updated since this test. Run it again for an up-to-date result.</p>'
-      : "") +
-    '<p class="soft">Tested ' +
-    esc(new Date(t.t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })) +
-    ".</p>" +
-    (t.none
-      ? ""
-      : "<h3>Rules</h3>" +
-        list(t.rules) +
-        (t.goals.length ? "<h3>Your goals</h3>" + list(t.goals) : "") +
-        (t.tips.length
-          ? '<h3>Good to know</h3><ul class="iss">' +
-            t.tips.map((x) => "<li><b>" + esc(x[0]) + "</b>" + esc(x[1]) + "</li>").join("") +
-            "</ul>"
-          : ""));
-  $("ticon").innerHTML = TI(k);
-  $("tstrip").className = old ? "stale" : "";
-  b.innerHTML =
-    TI(k) +
-    "<span>" +
-    (old
-      ? "Layout updated. Test again."
-      : bad
-        ? bad + " of " + all.length + " checks failed. See why"
-        : "All " + all.length + " checks passed") +
-    "</span>";
+    all = [...t.rules, ...t.goals],
+    bad = all.filter((x) => x.f.length),
+    ok = all.filter((x) => !x.f.length),
+    n = bad.length,
+    sum = t.none ? "The room is empty" : n ? n + (n > 1 ? " things" : " thing") + " to fix" : "All good";
+  $("chk").innerHTML =
+    TI(!n) +
+    `<span><b>${n || ""}</b><i>${t.none ? "Empty room" : n ? (n > 1 ? " things" : " thing") + " to fix" : "All good"}</i></span>`;
+  $("chk").setAttribute("aria-label", sum);
+  const why = (x) =>
+    x.f.map((f) => "<p>" + esc(f[0] + (/[.]$/.test(f[0]) ? " " : ". ") + f[1]) + "</p>").join("");
+  $("fixrow").hidden = !n;
+  $("fix").textContent = tried() ? "Try another way" : n > 1 ? "Fix them for me" : "Fix it for me";
+  $("tres").innerHTML = t.none
+    ? "<p>The room is empty, so there’s nothing to check.</p>"
+    : (n
+        ? `<ul class="tl">${bad.map((x) => `<li>${TI()}<div><b>${esc(x.n)}</b>${why(x)}${x.k ? `<button data-off="${x.k}">I don’t mind this</button>` : ""}</div></li>`).join("")}</ul>`
+        : `<p>Everything can be reached and nothing is in the way.</p>`) +
+      `<details ${n ? "" : "open"}><summary>${ok.length} passed</summary><ul class="tl">${ok.map((x) => `<li>${TI(1)}<div><b>${esc(x.n)}</b>${x.x ? "<p>" + esc(x.x) + "</p>" : ""}</div></li>`).join("")}</ul></details>` +
+      (t.tips.length
+        ? `<details><summary>Good to know</summary><ul class="iss">${t.tips.map((x) => "<li><b>" + esc(x[0]) + "</b>" + esc(x[1]) + "</li>").join("")}</ul></details>`
+        : "");
 }
-$("trun").onclick = $("tbar").onclick = () => {
-  if (!running) runTest();
+$("tres").onclick = (e) => {
+  if (running) return;
+  const k = e.target.dataset.off;
+  if (k) {
+    S.set[k] = false;
+    save();
+    all();
+  }
 };
-$("tclear").onclick = () => {
-  S.test = null;
-  save();
-  drawTest();
-};
-$("tstat").onclick = () => {
-  setBig(false);
-  if (UI.fold) setFold(false);
-  ptab("test");
-  sel = null;
-  all();
-  $("right").scrollTop = 0;
-  $("tab-test").scrollIntoView({ block: "nearest" });
-};
+// fixing means rearranging everything that isn't locked
+$("fix").onclick = () => $(tried() ? "again" : "relay").click();
 // Units that are not in the room.
 
 function drawTray() {
@@ -6189,28 +5952,6 @@ async function flush() {
     flush();
   }
 }
-// The tabs in the side panel.
-
-const PT = ["view", "test", "add"];
-function ptab(k) {
-  for (const t of PT) {
-    $("pt-" + t).setAttribute("aria-selected", t === k);
-    $("pt-" + t).tabIndex = t === k ? 0 : -1;
-    $("tab-" + t).hidden = t !== k;
-  }
-  if (k !== "test") $("slot-" + k).append($("res"));
-}
-for (const t of PT) {
-  $("pt-" + t).onclick = () => ptab(t);
-  $("pt-" + t).onkeydown = (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      const n = PT[(PT.indexOf(t) + (e.key === "ArrowRight" ? 1 : PT.length - 1)) % PT.length];
-      ptab(n);
-      $("pt-" + n).focus();
-    }
-  };
-}
-ptab("view");
 // Names, lists and saves layouts.
 
 let loaded = null;
@@ -6443,13 +6184,18 @@ function hint() {
         "Zoom in to see more labels. Tap an item for details."
       : view === "3d"
         ? "Tap a unit for options. Drag to turn the view, pinch to zoom. Yellow plugs are outlets, shown even behind furniture. " +
-          (tab === "room" ? "" : "Switch to Edit to move things.")
+          (tab === "room" ? "" : "Switch to Plan to drag things.")
         : tab === "room"
           ? "Thick lines are walls, and gaps with thin lines are windows. Arcs show how doors swing. Dashed lines are overhead: the closet rod and where the ceiling starts to slope. Hatching is the ledge, S is the light switch, plugs are outlets."
           : "Drag units to move them, or tap one for options. Grid squares are 1 foot. A heavier edge is a front, an X is open shelves or stacked bins, S is the light switch, plugs are outlets. Ovals are 4 loose shoes. A dashed outline means stacked on something; a yellow number counts added boxes. A padlock means locked, a star means used often.";
 }
 function all() {
   sync();
+  // picking something in the room closes the panel, so its card can show
+  if (sel !== lastSel) {
+    lastSel = sel;
+    if (sel && pane) return setPane("");
+  }
   drawIss();
   if (tab !== "items") {
     view === "plan" ? draw() : draw3();
@@ -6460,10 +6206,11 @@ function all() {
   drawSizes();
   drawSaved();
   drawSheet();
-  // the selected item's card and the test result change how much of the view is free
-  if (slim() && tab !== "items") view === "plan" ? draw() : ren();
+  // the selected item's card and the open panel change how much of the view is free
+  if (tab !== "items") view === "plan" ? draw() : ren();
   $("undo").disabled = !past.length;
   $("redo").disabled = !fut.length;
+  $("redo").hidden = !fut.length;
   for (const b of $("presets").children) b.classList.toggle("on", b.dataset.p === S.pre);
   $("pnote").textContent = S.pre
     ? PRE[S.pre].t
@@ -6471,145 +6218,117 @@ function all() {
       ? "This is your saved layout “" + (saved.find((x) => x.id === loaded.id)?.name || "") + "”."
       : "This isn’t one of the ready-made layouts. Save it to keep it.";
 }
-// Room, Layout editor and Inventory tabs.
+// Opens and closes the panels: layouts, checks, rearrange, add, my stuff, placement sheet and room.
+
+const PANES = {
+  lay: "Layouts",
+  chk: "Checks",
+  arr: "Rearrange",
+  add: "Add",
+  stuff: "My stuff",
+  sheet: "What goes where",
+  room: "Room measurements",
+};
+let pane = "",
+  lastSel = null,
+  opener = null;
+function setPane(k, from) {
+  if (k) {
+    opener = from || opener;
+    sel = lastSel = null;
+  }
+  pane = k;
+  tab = k === "room" ? "room" : "layout";
+  if (k === "room" && view === "inv") view = "plan";
+  $("right").hidden = !k;
+  $("right").dataset.on = k;
+  $("left").classList.toggle("open", !!k);
+  for (const e of $("right").querySelectorAll("[data-pane]")) e.hidden = e.dataset.pane !== k;
+  for (const e of document.querySelectorAll("[data-open][aria-expanded]"))
+    e.setAttribute("aria-expanded", e.dataset.open === k);
+  if (k) {
+    $("ptitle").textContent = PANES[k];
+    // what the solver has to say shows in the panel it was started from
+    const slot = $("right").querySelector(`[data-pane="${k}"] .slot`);
+    if (slot && slot !== $("res").parentNode) {
+      $("res").innerHTML = "";
+      slot.append($("res"));
+    }
+    if (k === "stuff") drawInv();
+    $("right").scrollTop = 0;
+    $("right").focus({ preventScroll: true });
+  } else if (opener) {
+    opener.focus({ preventScroll: true });
+    opener = null;
+  }
+  show();
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-open]");
+  if (b && !running) setPane(pane === b.dataset.open ? "" : b.dataset.open, b);
+});
+$("pclose").onclick = () => setPane("");
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || $("dlg").open) return;
+  if (pane) setPane("");
+  else if (sel) {
+    sel = null;
+    all();
+  }
+});
+// Shows the current view, and marks which buttons are on.
 
 function show() {
-  const it = tab === "items",
-    r = tab === "room";
-  if (r && view === "inv") {
-    view = "plan";
-    sel = null;
-  }
-  for (const k of ["room", "layout", "items"]) {
-    $("t-" + k).classList.toggle("on", tab === k);
-    $("t-" + k).setAttribute("aria-pressed", tab === k);
-  }
-  $("work").hidden = it;
-  $("p-items").hidden = !it;
-  $("p-room").hidden = !r;
-  $("p-layout").hidden = $("sheet").hidden = tab !== "layout";
-  $("mode").hidden = $("tstrip").hidden = r;
-  const ed = !r && view === "plan";
-  $("stage").classList.toggle("edit", ed);
-  $("hist").hidden = !ed;
-  $("toedit").hidden = ed || view === "inv";
-  drawName();
-  $("v-plan").innerHTML = r ? "Top-down" : "Edit";
-  $("v-3d").innerHTML = r ? "3D" : "3D";
+  const v = view === "inv";
   $("plan").style.display = view === "plan" ? "" : "none";
   $("three").hidden = view === "plan";
-  $("three").setAttribute("aria-label", view === "inv" ? "3D view of every item" : "3D view of the room");
-  const v = view === "inv";
-  $("v-inv").hidden = r;
-  $("v-inv").classList.toggle("on", v);
+  $("three").setAttribute("aria-label", v ? "3D view of every item" : "3D view of the room");
   $("labs").hidden = !v;
+  $("left").classList.toggle("flat", view === "plan");
+  for (const [id, on] of [
+    ["v-plan", view === "plan"],
+    ["v-3d", view === "3d"],
+  ]) {
+    $(id).classList.toggle("on", on);
+    $(id).setAttribute("aria-pressed", on);
+  }
+  $("vchip").hidden = !v;
+  $("vname").textContent = isFloor() ? "All my stuff, 2 feet apart" : "All my stuff, where it started";
   $("astrip").hidden = !v;
-  $("tstrip").hidden = r || v;
-  for (const b of $("astrip").querySelectorAll("[data-m]")) {
-    b.classList.toggle("on", b.dataset.m === UI.iv.m);
-    b.setAttribute("aria-pressed", b.dataset.m === UI.iv.m);
+  for (const b of $("right").querySelectorAll("[data-m]")) {
+    const on = v && b.dataset.m === UI.iv.m;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
   }
   $("abig").checked = UI.iv.big;
   $("ainv").checked = UI.iv.inv;
   $("aout").value = UI.iv.out ? "1" : "";
   $("aout").disabled = !UI.iv.big;
   $("alab").value = UI.iv.lab;
-  $("v-plan").classList.toggle("on", view === "plan");
-  $("v-3d").classList.toggle("on", view === "3d");
   hint();
-  if (it) drawInv();
   all();
 }
-for (const k of ["room", "layout", "items"])
-  $("t-" + k).onclick = () => {
-    tab = k;
-    try {
-      history.replaceState(null, "", "#" + k);
-    } catch {}
-    show();
-  };
-// Full screen, and hiding the side panel.
-
-// full screen: the panel fills the page, and the page fills the display where the browser allows it
-// with the settings out of sight, a unit's options float over the view instead
-const wide = matchMedia("(min-width:820px) and (min-height:521px)");
-// on a phone in full screen, the All items choices and the wireframe toggle wait behind Options
-function options(on) {
-  $("left").classList.toggle("opts", on);
-  $("vopt").classList.toggle("on", on);
-  $("vopt").setAttribute("aria-expanded", on);
-}
-$("vopt").onclick = () => options(!$("left").classList.contains("opts"));
-$("stage").addEventListener("pointerdown", (e) => {
-  if (!e.target.closest("#astrip,#wf")) options(false);
-});
-function dock() {
-  const solo = UI.fold && wide.matches,
-    f = big() || solo;
-  $("work").classList.toggle("solo", solo && !big());
-  $("left").classList.toggle("float", f);
-  $("left").classList.toggle("slim", slim());
-  if (!slim()) options(false);
-  if (f) $("left").append($("sel"));
-  else $("p-layout").prepend($("sel"));
-  $("foldt").textContent = UI.fold ? "Settings" : "Hide settings";
-  $("fold").setAttribute("aria-expanded", !UI.fold);
-}
-const setFold = (v) => {
-  UI.fold = v;
-  saveUI();
-  dock();
-  view === "plan" ? draw() : ren();
-};
-$("fold").onclick = () => setFold(!UI.fold);
-for (const m of [wide, small, short])
-  m.addEventListener("change", () => {
-    dock();
-    all();
-  });
-function setBig(on) {
-  if (on === big()) return;
-  $("left").classList.toggle("big", on);
-  document.documentElement.style.overflow = on ? "hidden" : "";
-  $("full").setAttribute("aria-pressed", on);
-  $("fullt").innerHTML = on
-    ? 'Exit<span class="lg"> full screen</span>'
-    : '<span class="lg">Full screen</span>';
-  $("full").setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
-  dock();
-  try {
-    if (on) document.documentElement.requestFullscreen?.()?.catch?.(() => {});
-    else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  } catch {}
-  drawName();
-  view === "plan" ? draw() : ren();
-}
-$("full").onclick = () => setBig(!big());
-document.addEventListener("fullscreenchange", () => {
-  if (!document.fullscreenElement) setBig(false);
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && big() && !$("dlg").open) setBig(false);
-});
-// Edit, 3D and All items buttons.
+// Plan and 3D buttons, and the two ways to see everything you own.
 
 const go = (v) => {
   if ((view === "inv") !== (v === "inv")) sel = null;
   view = v;
   show();
 };
-$("toedit").onclick = $("v-plan").onclick = () => go("plan");
+$("v-plan").onclick = () => go("plan");
 $("v-3d").onclick = () => go("3d");
-$("v-inv").onclick = () => go("inv");
-$("astrip").onclick = (e) => {
+$("vdone").onclick = () => go("3d");
+$("vopt").onclick = () => setPane("stuff", $("vopt"));
+$("right").addEventListener("click", (e) => {
   const m = e.target.dataset.m;
   if (!m) return;
   UI.iv.m = m;
   saveUI();
   Object.assign(camF, CAMF);
-  sel = null;
-  show();
-};
+  // on a phone the panel would cover what they asked to see
+  if (small.matches) setPane("");
+  go("inv");
+});
 $("astrip").onchange = () => {
   Object.assign(UI.iv, {
     big: $("abig").checked,
@@ -6621,15 +6340,12 @@ $("astrip").onchange = () => {
   Object.assign(camF, { x: 0, z: 0 });
   show();
 };
-// choosing, updating or testing a layout is about the layout, so go back to it first
+// choosing or changing a layout is about the layout, so go back to it first
 document.addEventListener(
   "click",
   (e) => {
-    if (
-      view === "inv" &&
-      e.target.closest("#presets button,#chips button,#saved [data-l],#relay,#relay2,#again,#trun,#addgo")
-    )
-      go("plan");
+    if (view === "inv" && e.target.closest("#presets button,#chips button,#reset,#relay,#again,#fix,#addgo"))
+      go("3d");
   },
   true,
 );
@@ -6637,13 +6353,12 @@ document.addEventListener(
 
 drawAdd();
 drawRoomForm();
-dock();
-show();
+setPane("");
 const ro = new ResizeObserver(() => {
-  wfTop();
-  if (tab !== "items") view === "plan" ? draw() : ren();
+  view === "plan" ? draw() : ren();
 });
 ro.observe($("stage"));
+for (const m of [small, short]) m.addEventListener("change", all);
 const mo = new MutationObserver(() => draw3());
 mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 }
