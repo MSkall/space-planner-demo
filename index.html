@@ -3322,7 +3322,6 @@ const tones = {
   side: 0xe0d9cc,
   cap: 0xffffff,
   trim: 0xffffff,
-  sash: 0x3a3d42,
   glass: 0xcfe2ee,
   door: 0xf6f3ec,
   knob: 0x8c8371,
@@ -3425,31 +3424,21 @@ function buildRoom({ T, s, dark, mat, ed }, X, Z) {
     g3.walls.push({ full, low, x: X(ax), z: Z(ay), nx, nz: ny });
   };
   const wt = Math.min(q.sill + q.winH, cH - 1.5),
-    // casing, sill, dark sashes with a grid of panes, and glass
+    // plain glass, one thin frame and a center line
     windowIn = (g, u, w) => {
-      const v = q.sill,
-        h = wt - v,
+      const h = wt - q.sill,
         mid = u + w / 2,
-        cy = v + h / 2;
-      for (const a of [-1, 1]) put(g, 2.6, h + 2.6, 0.9, mid + a * (w / 2 + 1.3), cy + 1.3, 0.45, tones.trim);
-      put(g, w + 5.2, 1.4, 0.9, mid, v + h + 0.7, 0.45, tones.trim);
-      put(g, w + 8, 1.4, 3, mid, v - 0.7, 1.5, tones.trim);
-      put(g, w + 5.2, 2.6, 0.8, mid, v - 2.7, 0.4, tones.trim);
-      const glass = new T.Mesh(new T.PlaneGeometry(w, h), mat(tones.glass));
-      glass.position.set(mid, cy, -t * 0.62);
+        cy = q.sill + h / 2,
+        glass = new T.Mesh(new T.PlaneGeometry(w, h), mat(tones.glass)),
+        bar = (bw, bh, x, y) => put(g, bw, bh, 1, x, y, -t * 0.5, tones.trim);
+      glass.position.set(mid, cy, -t * 0.6);
       glass.raycast = still;
       g.add(glass);
-      const bar = (bw, bh, x, y, d = 1.4) => put(g, bw, bh, d, x, y, -t * 0.5, tones.sash, false);
       for (const a of [-1, 1]) {
-        const sw = w / 2,
-          sx = mid + (a * sw) / 2;
-        bar(1.7, h, sx - sw / 2 + 0.85, cy);
-        bar(1.7, h, sx + sw / 2 - 0.85, cy);
-        bar(sw, 1.7, sx, v + 0.85);
-        bar(sw, 1.7, sx, v + h - 0.85);
-        bar(0.6, h, sx, cy, 0.8);
-        for (const k of [1, 2]) bar(sw, 0.6, sx, v + (h * k) / 3, 0.8);
+        bar(1.4, h, mid + a * (w / 2 - 0.7), cy);
+        bar(w, 1.4, mid, cy + a * (h / 2 - 0.7));
       }
+      bar(1.2, h, mid, cy);
     },
     frame = (g, u, w) => {
       for (const a of [-1, 1])
