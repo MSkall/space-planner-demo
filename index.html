@@ -209,6 +209,13 @@ main {
   font-family: Barlow, Arial, sans-serif;
   fill: var(--ink);
 }
+/* item names stay readable over the furniture lines */
+#plan .nm {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
 #plan .it {
   cursor: grab;
   touch-action: none;
@@ -253,7 +260,7 @@ main {
 #wf {
   position: absolute;
   right: 8px;
-  width: min(214px, 52%);
+  white-space: nowrap;
   line-height: 1.25;
   display: flex;
   align-items: center;
@@ -639,7 +646,7 @@ main {
 <div id="work">
 <div id="left">
  <div class="row" id="bar"><button id="v-plan">Top-down</button><button id="v-3d">3D</button><button id="v-inv">All items</button><button id="vopt" aria-expanded="false" hidden>Options</button><button id="fold" aria-expanded="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M15 4v16"/></svg><span id="foldt">Hide settings</span></button><button id="full" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span id="fullt"><span class="lg">Full screen</span></span></button></div>
- <div id="stage"><div id="mode"><b id="modet"></b><div class="row" id="hist"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset</button></div><button id="toedit">Back to editing</button></div><div id="astrip" hidden><div class="seg" role="group" aria-label="Arrangement"><button data-m="room">In the room</button><button data-m="floor">Laid out</button></div><label><input type="checkbox" id="abig">Large items</label><label><input type="checkbox" id="ainv">Inventory items</label><select id="aout" aria-label="How large items are drawn"><option value="1">Large items: outlines</option><option value="">Large items: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div><div id="tstrip"><button id="tstat"></button><button id="tbar">Run test</button></div><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas><label id="wf" hidden><input type="checkbox" id="wfc"><span>Show additional inventory item wireframes</span></label></div>
+ <div id="stage"><div id="mode"><b id="modet"></b><div class="row" id="hist"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset</button></div><button id="toedit">Back to editing</button></div><div id="astrip" hidden><div class="seg" role="group" aria-label="Arrangement"><button data-m="room">In the room</button><button data-m="floor">Laid out</button></div><label><input type="checkbox" id="abig">Large items</label><label><input type="checkbox" id="ainv">Inventory items</label><select id="aout" aria-label="How large items are drawn"><option value="1">Large items: outlines</option><option value="">Large items: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div><div id="tstrip"><button id="tstat"></button><button id="tbar">Run test</button></div><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas><label id="wf" hidden><input type="checkbox" id="wfc"><span>Show inventory wireframes</span></label></div>
  <p class="soft" id="hint"></p>
 </div>
 <div id="right" tabindex="-1" role="region" aria-label="Settings">
@@ -2323,19 +2330,86 @@ function wireBox({ s }) {
     }[u.r];
   return { ...o, x: q.x + o.x, y: q.y + o.y, z: z + (base(u)?.h || 0), t: h };
 }
+// Drafting symbols for the top-down plan: solid walls, windows, door swings, dimensions and furniture.
+//
+// The plan follows the usual rule for floor plans: picture the room cut about 4 feet up, looking down. What is
+// cut (walls) is solid and heaviest, doors and windows are medium, furniture is thin, and anything overhead
+// (closet rod, ceiling slope) is dashed.
+
+const WALL = 4.5, // how thick walls are drawn
+  ftd = (v) => Math.floor(v / 12 + 0.001) + "'-" + inch(Math.max(0, v - 12 * Math.floor(v / 12 + 0.001)));
+// solid walls, broken wherever there is a door or window
+function wallPath() {
+  const q = R(),
+    lx = L() + q.lip,
+    t = WALL,
+    hg = Math.max(0, q.closet / 2 - q.cdw),
+    r = (x, y, w, h) => (w > 0 && h > 0 ? `M${x} ${y}h${w}v${h}h${-w}Z` : ""),
+    oe = q.closet - hg;
+  return (
+    r(0, -t, hg, t) +
+    r(oe, -t, lx + t - oe, t) +
+    r(-t, -q.cd - t, q.ci + 2 * t, t) +
+    r(-t, -q.cd - 0.1, t, q.cd + q.dh + 0.1) +
+    r(q.ci, -q.cd - 0.1, t, q.cd + 0.1) +
+    r(-t, q.dh + q.dw, t, q.W + t - q.dh - q.dw) +
+    r(-0.1, q.W, q.w1 + 0.1, t) +
+    r(q.w1 + q.w1w, q.W, lx + t - q.w1 - q.w1w, t) +
+    r(lx, -0.1, t, q.w2 + 0.1) +
+    r(lx, q.w2 + q.w2w, t, q.W + 0.1 - q.w2 - q.w2w)
+  );
+}
+// a break in the wall with the frame and glass as thin parallel lines, and a line for the middle of the window
+function windowSym(x, y, len, up) {
+  const t = WALL,
+    [w, h] = up ? [t, len] : [len, t],
+    m = len / 2,
+    par = [0.38, 0.62].map((f) => (up ? `M${x + t * f} ${y}v${len}` : `M${x} ${y + t * f}h${len}`)).join("");
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bg)" stroke="var(--ink)" stroke-width=".6"/><path d="${par}${up ? `M${x + t * 0.25} ${y + m}h${t * 0.5}` : `M${x + m} ${y + t * 0.25}v${t * 0.5}`}" fill="none" stroke="var(--ink)" stroke-width=".4"/>`;
+}
+// a door standing open, with a thin arc for the floor it sweeps
+function doorSym(hx, hy, ax, ay, bx, by, sweep) {
+  const r = Math.hypot(ax - hx, ay - hy),
+    [nx, ny] = [(bx - hx) / r, (by - hy) / r],
+    o = 1.4;
+  return `<path d="M${hx} ${hy}L${ax} ${ay}A${r} ${r} 0 0 ${sweep} ${bx} ${by}Z" fill="var(--ink)" fill-opacity=".04"/><path d="M${ax} ${ay}A${r} ${r} 0 0 ${sweep} ${bx} ${by}" fill="none" stroke="var(--ink)" stroke-width=".4"/><path d="M${hx} ${hy}L${ax} ${ay}l${nx * o} ${ny * o}L${hx + nx * o} ${hy + ny * o}Z" fill="var(--bg)" stroke="var(--ink)" stroke-width=".7"/>`;
+}
+// a dimension: thin line, extension lines, slanted ticks, and the figure above the line
+function dimension(T, a, b, at, from, up, size, text) {
+  const tick = (u) => (up ? `M${at - 1.5} ${u + 1.5}l3 -3` : `M${u - 1.5} ${at + 1.5}l3 -3`),
+    line = up
+      ? `M${at} ${a}V${b}M${from} ${a}H${at + 1.5}M${from} ${b}H${at + 1.5}`
+      : `M${a} ${at}H${b}M${a} ${from}V${at + 1.5}M${b} ${from}V${at + 1.5}`,
+    m = (a + b) / 2;
+  return (
+    `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width=".3"/><path d="${tick(a)}${tick(b)}" stroke="var(--ink)" stroke-width=".9"/>` +
+    (up ? T(at - size * 0.75, m, text, "middle", -90, size) : T(m, at - size * 0.75, text, "middle", 0, size))
+  );
+}
+// thin linework that says what a unit is, drawn as if its front faces down the page and then turned
+function furniture(i, b) {
+  const { w, d } = i,
+    x0 = -w / 2,
+    y0 = -d / 2,
+    y1 = d / 2;
+  let s = "";
+  if (i.kind === "chair")
+    s = `<rect x="${x0 + 0.8}" y="${y0 + 0.8}" width="${w - 1.6}" height="2.2" rx="1.1"/><rect x="${x0 + 1.2}" y="${y0 + 3.6}" width="${w - 2.4}" height="${d - 4.8}" rx="2.2"/>`;
+  else if (i.kind === "fridge") s = `<path d="M${x0} ${y1 - 2.4}h${w}M${x0 + 2} ${y1 - 1.2}h${w * 0.3}"/>`;
+  else if (i.kind === "file" || i.kind === "drawer")
+    s = `<path d="M${x0} ${y1 - 1.6}h${w}M${-w * 0.12} ${y1 - 0.8}h${w * 0.24}"/>`;
+  else if (i.kind === "shoe") for (let k = 1; k < 4; k++) s += `<path d="M${x0} ${y0 + (d * k) / 4}h${w}"/>`;
+  else if (isShelf(i))
+    s = `<path d="M${x0} ${y0}L${-x0} ${y1}M${-x0} ${y0}L${x0} ${y1}" stroke-dasharray="2.4 1.4"/><path d="M${x0 + 1.2} ${y0 + 1.2}h${w - 2.4}v${d - 2.4}h${2.4 - w}Z"/>`;
+  else if (i.kind === "bins") s = `<path d="M${x0} ${y0}L${-x0} ${y1}M${-x0} ${y0}L${x0} ${y1}"/>`;
+  return `<g transform="translate(${b.x + b.w / 2} ${b.y + b.h / 2}) rotate(${i.r})" fill="none" stroke="var(--soft)" stroke-width=".35" stroke-opacity=".75">${s}</g>`;
+}
 // Draws the top-down plan.
 
-const FILL = {
-  chair: "--dark",
-  metal: "--steel",
-  file: "--pale",
-  fridge: "--dark",
-  black: "--dark",
-  drawer: "--white",
-  shoe: "--wood",
-  bins: "--fill",
-  box: "--hue",
-};
+// furniture is drawn like the rest of the plan, in thin lines on plain paper; units people add stay yellow
+const FILL = Object.fromEntries(
+  ["chair", "metal", "file", "fridge", "black", "drawer", "shoe", "bins"].map((k) => [k, "--bg"]),
+);
 const big = () => $("left").classList.contains("big");
 let bad = new Set();
 const STAR =
@@ -2352,24 +2426,21 @@ function draw() {
     l = L(),
     W = R().W,
     cd = R().cd,
-    p = 12,
     lw = R().lip,
     lx = l + lw,
-    x0 = -p - 1,
-    vw = lx + 2 * p + 1,
-    vh = W + cd + 2 * p + 4,
+    x0 = -16,
+    y0 = -cd - WALL - 3,
+    vw = lx + 34,
+    vh = W + 17 - y0,
     k = Math.min(
       (svg.clientWidth || 360) / vw,
       (big() || wide.matches) && svg.clientHeight ? svg.clientHeight / vh : 99,
     ),
     fs = cl(12.5 / k, 3.6, 6);
   svg.setAttribute("preserveAspectRatio", "xMidYMid");
-  svg.setAttribute("viewBox", `${x0} ${-cd - p - 2} ${vw} ${vh}`);
+  svg.setAttribute("viewBox", `${x0} ${y0} ${vw} ${vh}`);
   const T = (x, y, t, a = "middle", r = 0, z = fs, c = "") =>
     `<text x="${x}" y="${y}" font-size="${z}" text-anchor="${a}" dominant-baseline="central" font-weight="600" ${r ? `transform="rotate(${r} ${x} ${y})"` : ""} ${c}>${esc(t)}</text>`;
-  const ln = (a, b, c, d, s = "") =>
-      `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--ink)" stroke-width="2" ${s}/>`,
-    thin = 'style="stroke-width:.5"';
   const q = R(),
     half = q.cdw;
   let outs = "";
@@ -2378,66 +2449,92 @@ function draw() {
   const lockIcon = (x, y) =>
       `<g class="lk" pointer-events="none"><circle cx="${x}" cy="${y}" r="3.7" fill="#15171c" stroke="#fff" stroke-width=".7"/><path d="M${x - 1.2} ${y - 0.2}v-1a1.2 1.2 0 0 1 2.4 0v1" fill="none" stroke="#f5df3d" stroke-width=".75"/><rect x="${x - 1.9}" y="${y - 0.4}" width="3.8" height="2.7" rx=".5" fill="#f5df3d"/></g>`,
     hg = Math.max(0, q.closet / 2 - half);
-  let h = `<defs><pattern id="hx" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="var(--red)" stroke-width=".7"/></pattern><pattern id="gr" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="var(--soft)" stroke-opacity=".45" stroke-width=".35"/></pattern></defs>
- <rect x="0" y="0" width="${lx}" height="${W}" fill="var(--floor)"/><rect x="0" y="${-cd}" width="${q.ci}" height="${cd}" fill="var(--floor)"/>
- <rect x="0" y="${W - q.sd}" width="${lx}" height="${q.sd}" fill="var(--hue)" fill-opacity=".28"/><line x1="0" x2="${lx}" y1="${W - q.sd}" y2="${W - q.sd}" stroke="var(--soft)" stroke-width=".5" stroke-dasharray="3 2"/><rect x="0" y="0" width="${lx}" height="${W}" fill="url(#gr)"/><rect x="${l}" y="0" stroke="var(--red)" stroke-width=".4" width="${lw}" height="${W}" fill="url(#hx)"/>
- <path d="M0 ${-cd}H${q.ci}V0H${hg + 2 * half}M${hg + 2 * half} 0H${lx}V${W}H0V${q.dh + q.dw}M0 ${q.dh}V${-cd}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
-  // closet rod, doors, room door
-  h += `<line x1="1" x2="${q.ci - 1}" y1="${-cd / 2}" y2="${-cd / 2}" stroke="var(--soft)" stroke-width=".9" stroke-dasharray="3 2"/>`;
-  const sw =
-    'fill="var(--blue)" fill-opacity=".10" stroke="var(--blue)" stroke-width=".5" stroke-dasharray="2 1.5"';
-  h += `<path d="M${hg} 0V${half}A${half} ${half} 0 0 0 ${hg + half} 0Z" ${sw}/><path d="M${q.closet - hg} 0V${half}A${half} ${half} 0 0 1 ${q.closet - hg - half} 0Z" ${sw}/><path d="M0 ${q.dh}H${q.dw}A${q.dw} ${q.dw} 0 0 1 0 ${q.dh + q.dw}Z" ${sw}/>`;
-  h += `<line x1="${hg}" x2="${q.closet - hg}" y1="0" y2="0" stroke="var(--blue)" stroke-width="1.4"/><line x1="0" x2="0" y1="${q.dh}" y2="${q.dh + q.dw}" stroke="var(--blue)" stroke-width="1.8"/><rect x="-1" y="${q.entry - 5}" width="2" height="4" fill="var(--red)"/>`;
-  h += `<rect x="${q.w1}" y="${W - 0.9}" width="${q.w1w}" height="1.8" fill="var(--bg)" stroke="var(--ink)" stroke-width=".5"/><rect x="${lx - 0.9}" y="${q.w2}" width="1.8" height="${q.w2w}" fill="var(--bg)" stroke="var(--ink)" stroke-width=".5"/>`;
-  h += T(q.ci / 2, -cd + 5, "Closet");
+  const oe = q.closet - hg,
+    room = tab === "room",
+    note = (x, y, t, a = "start", r = 0) => T(x, y, t, a, r, fs * 0.82, 'style="fill:var(--soft)"');
+  let h = `<defs><pattern id="hx" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2.4" stroke="var(--soft)" stroke-width=".4"/></pattern><pattern id="gr" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="var(--soft)" stroke-opacity=".28" stroke-width=".25"/></pattern></defs>
+ <rect x="0" y="0" width="${lx}" height="${W}" fill="var(--bg)"/><rect x="0" y="0" width="${lx}" height="${W}" fill="url(#gr)"/>
+ <rect x="${l}" y="0" width="${lw}" height="${W}" fill="url(#hx)" stroke="var(--ink)" stroke-width=".35"/>
+ <path class="walls" d="${wallPath()}" fill="var(--ink)" stroke="var(--ink)" stroke-width=".2"/>`;
+  // overhead, so dashed: the closet shelf and rod, and where the ceiling starts to slope
+  h += `<path d="M0 ${-cd + 12}H${q.ci}M0 ${-cd / 2}H${q.ci}M0 ${W - q.sd}H${lx}" fill="none" stroke="var(--ink)" stroke-width=".45" stroke-dasharray="4 2"/>`;
+  h += windowSym(q.w1, W, q.w1w, false) + windowSym(lx, q.w2, q.w2w, true);
+  h +=
+    doorSym(hg, 0, hg, half, hg + half, 0, 0) +
+    doorSym(oe, 0, oe, half, oe - half, 0, 1) +
+    doorSym(0, q.dh, q.dw, q.dh, 0, q.dh + q.dw, 1);
+  h += T(-WALL / 2, q.entry - 3, "S", "middle", 0, 4.2, 'style="fill:var(--bg)"');
+  h += T(q.ci / 2, -cd + 6, "CLOSET");
+  if (!room) {
+    // title and north arrow, in the space beside the closet
+    const tx = (q.ci + WALL + 18 + lx) / 2,
+      tz = fs * 1.2,
+      ty = -WALL - fs * 2.4,
+      tw = tz * 5.2,
+      nx = q.ci + WALL + 13;
+    h +=
+      T(tx, ty, "MUD ROOM", "middle", 0, tz) +
+      `<path d="M${tx - tw / 2} ${ty + tz * 0.62}h${tw}" stroke="var(--ink)" stroke-width=".5"/>` +
+      T(tx, ty + tz * 1.35, ftd(lx) + " x " + ftd(W), "middle", 0, fs * 0.9) +
+      `<g transform="translate(${nx} ${-WALL - 7.5})" stroke="var(--ink)" stroke-width=".5"><circle r="4.6" fill="none"/><path d="M0 -4.6L2 2.8L0 1.5L-2 2.8Z" fill="var(--ink)"/></g>` +
+      T(nx - 7.4, -WALL - 7.5, "N", "middle", 0, 4.6);
+  }
   for (const [ox, oy] of [
-    [-4, q.oD],
-    [lx + 4, q.oB],
-    [q.oC, W + 4],
+    [-WALL - 3.6, q.oD],
+    [lx + WALL + 3.6, q.oB],
+    [q.oC, W + WALL + 3.6],
   ])
     outs += `<g pointer-events="none"><circle cx="${ox}" cy="${oy}" r="2.7" fill="#f5df3d" stroke="#15171c" stroke-width=".6"/><path d="M${ox - 0.9} ${oy - 1.1}v2.2M${ox + 0.9} ${oy - 1.1}v2.2" stroke="#15171c" stroke-width=".6"/></g>`;
   {
     const b = S.board,
       v = b.wall === "W" || b.wall === "E",
       c = sel === "bb" ? "var(--blue)" : "var(--ink)",
-      o = { W: -3.6, E: lx + 1.2, N: -3.6, S: W + 1.2 }[b.wall],
+      o = { W: -WALL - 3, E: lx + WALL + 0.6, N: -WALL - 3, S: W + WALL + 0.6 }[b.wall],
       m = b.p + b.w / 2,
-      t = { W: -7.5, E: lx + 7, N: -7, S: W + 7 }[b.wall],
-      hit = { W: -11, E: lx, N: -10, S: W }[b.wall];
+      t = { W: -WALL - 6.6, E: lx + WALL + 6, N: -WALL - 6, S: W + WALL + 6 }[b.wall],
+      hit = { W: -WALL - 9, E: lx + WALL, N: -WALL - 9, S: W + WALL }[b.wall];
     outs +=
       `<g class="it" data-i="bb" tabindex="0" role="button" aria-label="Bulletin board">` +
       (v
-        ? `<rect x="${hit}" y="${b.p}" width="11" height="${b.w}" fill="transparent"/><rect x="${o}" y="${b.p}" width="2.4" height="${b.w}" fill="var(--wood)" stroke="${c}" stroke-width=".7"/>`
-        : `<rect x="${b.p}" y="${hit}" width="${b.w}" height="10" fill="transparent"/><rect x="${b.p}" y="${o}" width="${b.w}" height="2.4" fill="var(--wood)" stroke="${c}" stroke-width=".7"/>`) +
-      T(v ? t : m, v ? m : t, "Board " + inch(b.w), "middle", v ? -90 : 0, Math.min(fs, 4.6)) +
+        ? `<rect x="${hit}" y="${b.p}" width="11" height="${b.w}" fill="transparent"/><rect x="${o}" y="${b.p}" width="2.4" height="${b.w}" fill="var(--bg)" stroke="${c}" stroke-width=".7"/>`
+        : `<rect x="${b.p}" y="${hit}" width="${b.w}" height="10" fill="transparent"/><rect x="${b.p}" y="${o}" width="${b.w}" height="2.4" fill="var(--bg)" stroke="${c}" stroke-width=".7"/>`) +
+      T(v ? t : m, v ? m : t, "BOARD " + inch(b.w), "middle", v ? -90 : 0, Math.min(fs, 4.6)) +
       (b.lock ? lockIcon(v ? o + 1.2 : b.p + b.w - 2, v ? b.p + b.w - 2 : o + 1.2) : "") +
       "</g>";
   }
   // dimensions
   h +=
-    T(lx / 2, W + 8, ft(lx) + (tab === "room" && lw ? " (" + ft(l) + " at the floor)" : "")) +
-    T(lx + 7, W / 2, ft(W), "middle", 90);
-  if (tab === "room") {
+    dimension(T, 0, lx, W + 13.5, W + WALL + 1, false, fs, ftd(lx)) +
+    dimension(T, 0, W, lx + 14.5, lx + WALL + 1, true, fs, ftd(W));
+  if (room) {
     h +=
-      T(q.ci + 6, -cd / 2, "Rod " + inch(q.rod) + " high", "start") +
-      T(l, -cd / 2 - 0, "Ceiling " + ft(q.H), "end", 0, fs, `transform="translate(0 ${fs * 1.3})"`);
+      dimension(T, 0, q.closet, half + 9, half + 2, false, fs * 0.9, ftd(q.closet)) +
+      dimension(T, 0, q.entry, -10, -WALL - 1, true, fs * 0.8, ftd(q.entry)) +
+      dimension(T, q.w1, q.w1 + q.w1w, W - 4, W - 1, false, fs * 0.8, ftd(q.w1w)) +
+      note(q.ci + WALL + 3, -cd / 2 - 4, "ROD " + inch(q.rod) + " HIGH") +
+      note(q.ci + WALL + 3, -cd / 2 + 3, "CEILING " + ftd(q.H) + " HIGH") +
+      note(3, W - q.sd - 3.5, "CEILING SLOPES DOWN") +
+      note(l - 3, q.w2 + q.w2w / 2, "EAST WINDOW", "middle", -90) +
+      note(q.w1 + q.w1w + 4, W - 5, "SOUTH WINDOW") +
+      note(l - 3, W * 0.68, inch(lw) + " LEDGE", "middle", -90) +
+      note(5, q.oD, "SWITCH, OUTLET");
+    for (const [x, y, t] of [
+      [q.closet + (l - q.closet) / 2, 8, "A"],
+      [l - 14, W * 0.6, "B"],
+      [l * 0.72, W - 9, "C"],
+      [8, W * 0.66, "D"],
+    ])
+      h +=
+        `<circle cx="${x}" cy="${y}" r="4.6" fill="var(--bg)" stroke="var(--ink)" stroke-width=".5"/>` +
+        T(x, y + 0.2, t);
+    const cx = l / 2 + 8,
+      cy = W * 0.5,
+      tz = fs * 1.35;
     h +=
-      `<path d="M0 ${half + 5}H${q.closet}M0 ${half + 3.5}v3M${q.closet} ${half + 3.5}v3" stroke="var(--ink)" stroke-width=".5"/>` +
-      T(q.closet + 2, half + 5, "Closet doorway " + ft(q.closet), "start");
-    h +=
-      T(-7, q.entry / 2, ft(q.entry), "middle", -90) +
-      T(4, q.oD, "Switch, outlet", "start") +
-      T(q.w1 + q.w1w / 2, W - 6, "South window") +
-      T(l - 6, q.w2 + q.w2w / 2, "East window", "middle", 90) +
-      T(l - 4, W - q.sd / 2, "Ceiling slants", "end") +
-      T(q.closet + (l - q.closet) / 2, 7, "A") +
-      T(l - 7, W * 0.62, "B") +
-      T(l / 2, W - q.sd - 6, "C") +
-      T(7, W * 0.66, "D") +
-      T(l - 14, W * 0.72, inch(lw) + " ledge →", "end");
-    h +=
-      T(l / 2 + 4, W * 0.46, "Open floor", undefined, 0, fs * 1.3) +
-      T(l / 2 + 4, W * 0.46 + fs * 1.6, Math.round((l * W) / 144) + " sq ft");
+      T(cx, cy, "MUD ROOM", "middle", 0, tz) +
+      `<path d="M${cx - tz * 2.6} ${cy + tz * 0.62}h${tz * 5.2}" stroke="var(--ink)" stroke-width=".5"/>` +
+      T(cx, cy + tz * 1.4, ftd(lx) + " x " + ftd(W), "middle", 0, fs * 0.9) +
+      T(cx, cy + tz * 2.5, Math.round((l * W) / 144) + " SQ FT OPEN FLOOR", "middle", 0, fs * 0.8);
   } else
     for (const i of [...S.items]
       .filter((i) => i.on && !(i.id === "dB" && stacked()))
@@ -2447,7 +2544,7 @@ function draw() {
         me = sel === i.id,
         c = bad.has(i.id) ? "var(--red)" : me ? "var(--blue)" : "var(--ink)",
         top = S.items.find((o) => o.on && o.id === "wp" && base(o) === i),
-        nam = i.id === "dA" && stacked() ? "Drawers A+B" : i.lab;
+        nam = (i.id === "dA" && stacked() ? "Drawers A+B" : i.lab).toUpperCase();
       let lx = b.x,
         lw2 = b.w,
         ly = b.y,
@@ -2480,7 +2577,7 @@ function draw() {
         fit = (w) =>
           Math.min(
             fs,
-            (len - 2.5) / (Math.max(...w.map((k) => k.length)) * 0.6),
+            (len - 2.5) / (Math.max(...w.map((k) => k.length)) * 0.66),
             (thk - 3) / w.length / 1.05,
           );
       let ws = [
@@ -2490,18 +2587,18 @@ function draw() {
       const z = fit(ws),
         cx = lx + lw2 / 2,
         cy = ly + lh / 2;
-      h += `<g class="it" data-i="${i.id}" tabindex="0" role="button" aria-label="${esc(i.name)}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="var(${FILL[i.kind] || "--hue"})" ${on ? 'fill-opacity=".55" stroke-dasharray="2.5 1.5"' : ""} stroke="${c}" stroke-width="${me || bad.has(i.id) ? 1.6 : on ? 1 : 0.6}"/>
-  <line x1="${f.x}" y1="${f.y}" x2="${f.x + f.w}" y2="${f.y + f.h}" stroke="${c}" stroke-width="${on ? 0 : 1.8}"/>${ws
+      h += `<g class="it" data-i="${i.id}" tabindex="0" role="button" aria-label="${esc(i.name)}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="var(${FILL[i.kind] || "--hue"})" ${on ? 'fill-opacity=".8" stroke-dasharray="2.5 1.5"' : ""} stroke="${c}" stroke-width="${me || bad.has(i.id) ? 1.5 : on ? 0.8 : 0.55}"/>${furniture(i, b)}
+  <line x1="${f.x}" y1="${f.y}" x2="${f.x + f.w}" y2="${f.y + f.h}" stroke="${c}" stroke-width="${on ? 0 : me || bad.has(i.id) ? 1.8 : 1}"/>${ws
     .map((w, n) => {
       const o = (n - (ws.length - 1) / 2) * z * 1.02;
       return T(
         rot ? cx + o : cx,
         rot ? cy : cy + o,
-        w + (i.lab.includes("-") && !n && w !== "Whirlpool" ? "-" : ""),
+        w + (i.lab.includes("-") && !n && w !== "WHIRLPOOL" ? "-" : ""),
         "middle",
         rot ? -90 : 0,
         z,
-        FILL[i.kind] && i.kind !== "box" ? "" : 'style="fill:#15171c"',
+        FILL[i.kind] ? 'class="nm"' : 'style="fill:#15171c"',
       );
     })
     .join("")}</g>`;
@@ -2529,9 +2626,15 @@ function draw() {
           `<g pointer-events="none"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="none" stroke="${sel === on.id ? "var(--blue)" : "var(--ink)"}" stroke-width="1.1"/>` +
           (v
             ? `<path d="M${e.x + g} ${a.y}V${a.y + a.h}M${e.x + g - 1.5} ${a.y}h3M${e.x + g - 1.5} ${a.y + a.h}h3" stroke="var(--ink)" stroke-width=".6" fill="none"/>` +
-              T(e.x + g + m * (fs * 0.8), a.y + a.h / 2, on.lab + " " + inch(on.w), "middle", -90)
+              T(
+                e.x + g + m * (fs * 0.8),
+                a.y + a.h / 2,
+                on.lab.toUpperCase() + " " + inch(on.w),
+                "middle",
+                -90,
+              )
             : `<path d="M${a.x} ${e.y + g}H${a.x + a.w}M${a.x} ${e.y + g - 1.5}v3M${a.x + a.w} ${e.y + g - 1.5}v3" stroke="var(--ink)" stroke-width=".6" fill="none"/>` +
-              T(a.x + a.w / 2, e.y + g + m * (fs * 0.8), on.lab + " " + inch(on.w))) +
+              T(a.x + a.w / 2, e.y + g + m * (fs * 0.8), on.lab.toUpperCase() + " " + inch(on.w))) +
           "</g>";
       }
     }
@@ -2549,7 +2652,7 @@ function draw() {
         .map(([a, b, t]) => {
           const x = v ? z.x + z.w * b : z.x + z.w * a,
             y = v ? z.y + z.h * a : z.y + z.h * b;
-          return `<ellipse cx="${x}" cy="${y}" rx="${v ? 5.2 : 2}" ry="${v ? 2 : 5.2}" transform="rotate(${t} ${x} ${y})" fill="var(--wood)" fill-opacity=".75" stroke="var(--ink)" stroke-width=".5"/>`;
+          return `<ellipse cx="${x}" cy="${y}" rx="${v ? 5.2 : 2}" ry="${v ? 2 : 5.2}" transform="rotate(${t} ${x} ${y})" fill="var(--bg)" stroke="var(--ink)" stroke-width=".45"/>`;
         })
         .join("") +
       "</g>";
@@ -2649,12 +2752,12 @@ function seenFrom(a, b, D) {
     N = ca > 0,
     S = ca < 0;
   for (const [x, y, tall] of [
-    [0, 0, N || W],
-    [l, 0, N || E],
-    [l, q.W, S || E],
-    [0, q.W, S || W],
-    [0, -q.cd, N || W],
-    [q.ci, -q.cd, N || E],
+    [-WALL, 0, N || W],
+    [l + WALL, -WALL, N || E],
+    [l + WALL, q.W + WALL, S || E],
+    [-WALL, q.W + WALL, S || W],
+    [-WALL, -q.cd - WALL, N || W],
+    [q.ci + WALL, -q.cd - WALL, N || E],
   ]) {
     add(x, y, 0);
     if (tall) add(x, y, H);
@@ -2736,30 +2839,39 @@ function scene3() {
       return null;
     }
     g3.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    // shadows are worked out once per change to the room, not on every frame
+    g3.r.shadowMap.enabled = true;
+    g3.r.shadowMap.type = T.PCFSoftShadowMap;
+    g3.r.shadowMap.autoUpdate = false;
   }
   const dark =
     getComputedStyle(document.documentElement).colorScheme === "dark" ||
     (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches);
   g3.s?.traverse((o) => {
     o.geometry?.dispose();
-    o.material?.map?.dispose();
-    o.material?.dispose?.();
+    for (const m of [o.material].flat())
+      if (m) {
+        if (m.map && !m.map.keep) m.map.dispose();
+        m.dispose();
+      }
   });
   g3.labs = [];
+  g3.walls = [];
   g3.dark = dark;
   const s = (g3.s = new T.Scene());
   s.background = new T.Color(dark ? 0x15171c : 0xffffff);
-  s.add(new T.HemisphereLight(0xffffff, 0x9a8f86, 0.85));
+  s.add(new T.HemisphereLight(0xfffaf2, 0xa89a8c, 0.82));
   const dl = new T.DirectionalLight(0xffffff, 0.45);
   dl.position.set(-60, 200, 120);
   s.add(dl);
   const mat = (c, o = {}) => new T.MeshLambertMaterial({ color: c, ...o }),
-    ed = new T.LineBasicMaterial({ color: 0x15171c }),
+    ed = new T.LineBasicMaterial({ color: 0x3a3129, transparent: true, opacity: 0.45 }),
     gl = new T.LineBasicMaterial({ color: dark ? 0xaab3c4 : 0x4d5563 });
   const bx = (p, w, h, d, x, y, z, c, e = 1) => {
     const g = new T.BoxGeometry(w, h, d),
       m = new T.Mesh(g, mat(c));
     m.position.set(x, y, z);
+    m.castShadow = m.receiveShadow = true;
     if (e) m.add(new T.LineSegments(new T.EdgesGeometry(g), ed));
     p.add(m);
     return m;
@@ -2781,7 +2893,7 @@ function scene3() {
     p.add(m);
     return m;
   };
-  return { T, s, dark, mat, bx, gh };
+  return { T, s, dark, mat, bx, gh, dl };
 }
 function draw3() {
   if (view === "plan") return;
@@ -2807,30 +2919,37 @@ function unitBody(bx, g, i) {
       for (const e of [-1, 1])
         bx(g, 1, e < 0 ? h : 17, 1, a * (w / 2 - 0.5), (e < 0 ? h : 17) / 2, e * (d / 2 - 0.5), c, 0);
   } else if (isShelf(i) || i.kind === "shoe") {
-    const c = { metal: 0xb9c1cb, black: 0x33363f, shoe: 0xdca06c, unit: 0xf5df3d }[i.kind];
+    const c = { metal: 0xc3c9cf, black: 0x3a3c42, shoe: 0xb98352, unit: 0xf5df3d }[i.kind];
     posts(c);
     if (i.kind === "shoe") for (let k = 0; k < 4; k++) bx(g, w, 1, d, 0, 4 + ((h - 4.5) * k) / 3, 0, c);
     else for (let l = 1; l <= spec(i).n; l++) bx(g, w, 1, d, 0, levZ(i, l) - 0.5, 0, c);
+  } else if (i.kind === "bins") {
+    // a pile of mixed boxes and bins with lids
+    const cs = [0xb98a5c, 0x8fa3ad, 0xc79a6b, 0xa7b59a];
+    cs.forEach((c, k) => {
+      const e = k % 2 ? 1.6 : 0.4,
+        bh = h / cs.length;
+      bx(g, w - e, bh - 1.4, d - e, 0, bh * k + (bh - 1.4) / 2, 0, c);
+      bx(g, w - e + 0.4, 1.3, d - e + 0.4, 0, bh * (k + 1) - 0.7, 0, k % 2 ? 0xe9eef0 : 0xa87a4f, 0);
+    });
   } else {
-    const c =
-      { fridge: 0x8b9098, file: 0xf0e8cf, drawer: 0xffffff, bins: 0xc79a6b, box: 0xf5df3d }[i.kind] ||
-      0xf5df3d;
-    bx(g, w, h, d, 0, h / 2, 0, c);
+    const c = { fridge: 0x9aa0a6, file: 0xe6dcc3, drawer: 0xfaf8f4, box: 0xf5df3d }[i.kind] || 0xf5df3d;
+    bx(g, w, h, d - 0.8, 0, h / 2, -0.4, c);
+    // a door or drawer front standing slightly proud, with a gap around it
+    const face = (y0, y1, handle) => {
+      bx(g, w - 1, y1 - y0 - 0.8, 0.8, 0, (y0 + y1) / 2, d / 2 - 0.4, c);
+      handle((y0 + y1) / 2, y0, y1);
+    };
     if (i.kind === "fridge") {
-      bx(g, w, 0.7, 0.6, 0, h * 0.66, d / 2 + 0.2, 0x15171c, 0);
-    } else {
-      const n =
-        i.kind === "file"
-          ? Math.max(2, Math.round(h / 13))
-          : i.kind === "drawer"
-            ? 3
-            : i.kind === "bins"
-              ? 4
-              : 0;
-      for (let k = 0; k < n; k++) {
-        if (k) bx(g, w, 0.4, 0.4, 0, (h * k) / n, d / 2 + 0.1, 0x15171c, 0);
-        if (i.kind !== "bins") bx(g, 5, 0.8, 0.9, 0, (h * (k + 0.72)) / n, d / 2 + 0.4, 0x55585f, 0);
-      }
+      const bar = (m, y0, y1) => bx(g, 0.8, (y1 - y0) * 0.55, 1, -w / 2 + 2.4, m, d / 2 + 0.5, 0x5b6066, 0);
+      face(1, h * 0.66, bar);
+      face(h * 0.66, h, bar);
+    } else if (i.kind === "file" || i.kind === "drawer") {
+      const n = i.kind === "file" ? Math.max(2, Math.round(h / 13)) : 3;
+      for (let k = 0; k < n; k++)
+        face(0.6 + ((h - 0.6) * k) / n, 0.6 + ((h - 0.6) * (k + 1)) / n, (m, y0, y1) =>
+          bx(g, Math.min(6, w * 0.3), 0.9, 0.9, 0, m + (y1 - y0) * 0.22, d / 2 + 0.4, 0x777468, 0),
+        );
     }
   }
   for (const x of S.boxes)
@@ -3215,12 +3334,341 @@ function invNote() {
       .join(" ")
   );
 }
+// The empty room in 3D: floor, thick cutaway walls, windows, doors and trim.
+
+const tones = {
+  wall: 0xeae2d4,
+  cap: 0xfbfaf7,
+  trim: 0xffffff,
+  sash: 0x2d3035,
+  door: 0xf5f1e9,
+  knob: 0x8c7a5c,
+};
+let planks = null;
+// oak boards, painted once and reused
+function woodFloor(T) {
+  if (planks) return planks;
+  const c = document.createElement("canvas"),
+    x = c.getContext("2d");
+  c.width = c.height = 512;
+  let n = 7;
+  const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let r = 0; r < 8; r++) {
+    let at = -rnd() * 200;
+    while (at < 512) {
+      const len = 190 + rnd() * 150,
+        y = r * 64;
+      x.fillStyle = `hsl(${28 + rnd() * 5},${27 + rnd() * 7}%,${50 + rnd() * 8}%)`;
+      x.fillRect(at, y, len, 64);
+      x.lineWidth = 1;
+      for (let k = 0; k < 7; k++) {
+        const g = y + 4 + rnd() * 56;
+        x.strokeStyle = `rgba(96,56,24,${0.05 + rnd() * 0.1})`;
+        x.beginPath();
+        x.moveTo(at, g);
+        x.bezierCurveTo(at + len * 0.3, g + rnd() * 6 - 3, at + len * 0.6, g + rnd() * 6 - 3, at + len, g);
+        x.stroke();
+      }
+      x.fillStyle = "rgba(70,40,18,.35)";
+      x.fillRect(at + len - 1.5, y, 1.5, 64);
+      at += len;
+    }
+    x.fillStyle = "rgba(70,40,18,.35)";
+    x.fillRect(0, r * 64 + 62.5, 512, 1.5);
+  }
+  planks = new T.CanvasTexture(c);
+  planks.wrapS = planks.wrapT = T.RepeatWrapping;
+  planks.anisotropy = 4;
+  planks.keep = true;
+  return planks;
+}
+let outdoors = null;
+// what shows through the glass: pale sky over blurred greenery
+function windowView(T) {
+  if (outdoors) return outdoors;
+  const c = document.createElement("canvas"),
+    x = c.getContext("2d");
+  c.width = 128;
+  c.height = 96;
+  const g = x.createLinearGradient(0, 0, 0, 96);
+  g.addColorStop(0, "#cfe3f2");
+  g.addColorStop(0.5, "#dfe9e4");
+  g.addColorStop(0.62, "#a9bf98");
+  g.addColorStop(1, "#7f9a6d");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 96);
+  let n = 11;
+  const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 40; k++) {
+    x.fillStyle = `hsla(${92 + rnd() * 26},${20 + rnd() * 14}%,${42 + rnd() * 22}%,.35)`;
+    x.beginPath();
+    x.arc(rnd() * 128, 52 + rnd() * 34, 5 + rnd() * 9, 0, 7);
+    x.fill();
+  }
+  outdoors = new T.CanvasTexture(c);
+  outdoors.keep = true;
+  return outdoors;
+}
+// X and Z turn plan inches into scene positions
+function buildRoom({ T, s, dark, mat }, X, Z) {
+  const q = R(),
+    l = L(),
+    lx = l + q.lip,
+    W = q.W,
+    H = q.H,
+    t = WALL,
+    dH = Math.min(80, H - 4),
+    cH = H - q.sh,
+    o = Math.min(q.closet, q.ci),
+    still = () => {};
+  s.background = new T.Color(dark ? 0x2b2622 : 0xcfc4b7);
+  const put = (p, w, h, d, x, y, z, c, basic) => {
+    const m = new T.Mesh(new T.BoxGeometry(w, h, d), basic || mat(c));
+    m.position.set(x, y, z);
+    m.receiveShadow = true;
+    m.raycast = still;
+    p.add(m);
+    return m;
+  };
+  // floors
+  const floor = (x, y, w, d) => {
+    const map = woodFloor(T).clone();
+    map.needsUpdate = true;
+    map.repeat.set(w / 44, d / 44);
+    map.offset.set(x / 44, -(y + d) / 44);
+    const m = new T.Mesh(new T.PlaneGeometry(w, d), mat(0xffffff, { map }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(X(x + w / 2), 0, Z(y + d / 2));
+    m.receiveShadow = true;
+    m.raycast = still;
+    s.add(m);
+    put(
+      s,
+      w + (y < 0 ? 2 * t : 2 * t),
+      2,
+      d + t + (y < 0 ? 0 : t),
+      X(x + w / 2),
+      -1.2,
+      Z(y + d / 2 + (y < 0 ? -t / 2 : 0)),
+      0xa98563,
+    );
+  };
+  floor(0, 0, lx, W);
+  floor(0, -q.cd, q.ci, q.cd);
+  if (q.lip && q.lipH) put(s, q.lip, q.lipH, W, X(l + q.lip / 2), q.lipH / 2, 0, tones.trim);
+
+  // One wall. Seen from inside, u runs along it and v goes up. outline = its shape, holes = windows.
+  // (ax, ay) is where u = 0 on the inside face, (dx, dy) the direction of u, and (nx, ny) points into the room.
+  const wall = (outline, holes, ax, ay, dx, dy, nx, ny, gaps, len, dress) => {
+    const sh = new T.Shape(outline.map(([u, v]) => new T.Vector2(u, v)));
+    for (const [u, v, w, h] of holes)
+      sh.holes.push(
+        new T.Path(
+          [
+            [u, v],
+            [u, v + h],
+            [u + w, v + h],
+            [u + w, v],
+          ].map((p) => new T.Vector2(...p)),
+        ),
+      );
+    const full = new T.Group(),
+      low = new T.Group(),
+      face = new T.Matrix4().makeBasis(
+        new T.Vector3(dx, 0, dy),
+        new T.Vector3(0, 1, 0),
+        new T.Vector3(nx, 0, ny),
+      );
+    for (const g of [full, low]) {
+      g.quaternion.setFromRotationMatrix(face);
+      g.position.set(X(ax), 0, Z(ay));
+      s.add(g);
+    }
+    const m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }), [
+      mat(tones.wall),
+      mat(tones.cap),
+    ]);
+    m.position.z = -t;
+    m.receiveShadow = true;
+    m.raycast = still;
+    full.add(m);
+    // baseboard, and the low edge that stays when the wall is cut away
+    let u = 0;
+    for (const [a, b] of [...gaps, [len, len]]) {
+      if (a - u > 0.5) {
+        put(full, a - u, 4.5, 0.6, (a + u) / 2, 2.25, 0.3, tones.trim);
+        put(low, a - u, 5, t, (a + u) / 2, 2.5, -t / 2, tones.cap);
+      }
+      u = b;
+    }
+    dress?.(full);
+    g3.walls.push({ full, low, x: X(ax), z: Z(ay), nx, nz: ny });
+  };
+  const wt = Math.min(q.sill + q.winH, cH - 1.5),
+    // casing, sill, dark sashes with a grid of panes, and glass
+    windowIn = (g, u, w) => {
+      const v = q.sill,
+        h = wt - v,
+        mid = u + w / 2,
+        cy = v + h / 2;
+      for (const a of [-1, 1]) put(g, 2.6, h + 2.6, 0.9, mid + a * (w / 2 + 1.3), cy + 1.3, 0.45, tones.trim);
+      put(g, w + 5.2, 1.4, 0.9, mid, v + h + 0.7, 0.45, tones.trim);
+      put(g, w + 8, 1.4, 3, mid, v - 0.7, 1.5, tones.trim);
+      put(g, w + 5.2, 2.6, 0.8, mid, v - 2.7, 0.4, tones.trim);
+      const glass = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: windowView(T) }));
+      glass.position.set(mid, cy, -t * 0.62);
+      glass.raycast = still;
+      g.add(glass);
+      const bar = (bw, bh, x, y, d = 1.4) => put(g, bw, bh, d, x, y, -t * 0.5, tones.sash);
+      for (const a of [-1, 1]) {
+        const sw = w / 2,
+          sx = mid + (a * sw) / 2;
+        bar(1.7, h, sx - sw / 2 + 0.85, cy);
+        bar(1.7, h, sx + sw / 2 - 0.85, cy);
+        bar(sw, 1.7, sx, v + 0.85);
+        bar(sw, 1.7, sx, v + h - 0.85);
+        bar(0.6, h, sx, cy, 0.8);
+        for (const k of [1, 2]) bar(sw, 0.6, sx, v + (h * k) / 3, 0.8);
+      }
+    },
+    frame = (g, u, w) => {
+      for (const a of [-1, 1])
+        put(g, 3, dH + 3, 0.9, u + w / 2 + a * (w / 2 + 1.5), (dH + 3) / 2, 0.5, tones.trim);
+      put(g, w, 3, 0.9, u + w / 2, dH + 1.5, 0.5, tones.trim);
+    };
+  // A: the wall with the closet opening
+  wall(
+    [
+      [o, 0],
+      [lx + t, 0],
+      [lx + t, H],
+      [-t, H],
+      [-t, dH],
+      [o, dH],
+    ],
+    [],
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    [[0, o]],
+    lx + t,
+  );
+  // B: ledge wall with the east window. u runs from wall A to wall C, so the slope is at the far end
+  wall(
+    [
+      [0, 0],
+      [W + t, 0],
+      [W + t, cH],
+      [W, cH],
+      [W - q.sd, H],
+      [0, H],
+    ],
+    [[q.w2, q.sill, q.w2w, wt - q.sill]],
+    lx,
+    0,
+    0,
+    1,
+    -1,
+    0,
+    [],
+    W + t,
+    (g) => windowIn(g, q.w2, q.w2w),
+  );
+  // C: the low wall under the slope, with the south window. u runs from wall B to wall D
+  wall(
+    [
+      [0, 0],
+      [lx + t, 0],
+      [lx + t, cH],
+      [0, cH],
+    ],
+    [[lx - q.w1 - q.w1w, q.sill, q.w1w, wt - q.sill]],
+    lx,
+    W,
+    -1,
+    0,
+    0,
+    -1,
+    [],
+    lx + t,
+    (g) => windowIn(g, lx - q.w1 - q.w1w, q.w1w),
+  );
+  // D: the wall with the room door. u runs from wall C to wall A
+  const du = W - q.dh - q.dw;
+  wall(
+    [
+      [-t, 0],
+      [du, 0],
+      [du, dH],
+      [du + q.dw, dH],
+      [du + q.dw, 0],
+      [W, 0],
+      [W, H],
+      [q.sd, H],
+      [0, cH],
+      [-t, cH],
+    ],
+    [],
+    0,
+    W,
+    0,
+    -1,
+    1,
+    0,
+    [[du, du + q.dw]],
+    W,
+    (g) => {
+      frame(g, du, q.dw);
+      const mid = du + q.dw / 2;
+      put(g, q.dw, dH, 1.6, mid, dH / 2, -t * 0.5, tones.door);
+      // raised panels and a knob on the side away from the hinge
+      for (const a of [-1, 1])
+        for (const [y, h] of [
+          [0.27, 0.36],
+          [0.7, 0.4],
+        ])
+          put(g, q.dw * 0.34, dH * h, 0.5, mid + a * q.dw * 0.22, dH * y, -t * 0.5 + 1, tones.trim);
+      put(g, 2.2, 2.2, 2.4, du + 3.2, 37, 0, tones.knob);
+    },
+  );
+  // closet
+  const cl2 = (len, ax, ay, dx, dy, nx, ny) =>
+    wall(
+      [
+        [0, 0],
+        [len, 0],
+        [len, H],
+        [0, H],
+      ],
+      [],
+      ax,
+      ay,
+      dx,
+      dy,
+      nx,
+      ny,
+      [],
+      len,
+    );
+  cl2(q.ci + 2 * t, -t, -q.cd, 1, 0, 0, 1);
+  cl2(q.cd, 0, 0, 0, -1, 1, 0);
+  cl2(q.cd, q.ci, -q.cd, 0, 1, -1, 0);
+  // the sloped piece of ceiling, seen only from below
+  const c = new T.Mesh(new T.PlaneGeometry(lx, Math.hypot(q.sd, q.sh)), mat(0xe0d8ca));
+  c.position.set(X(lx / 2), H - q.sh / 2, Z(W - q.sd / 2));
+  c.rotation.set(Math.PI / 2 + Math.atan2(q.sh, q.sd), 0, 0);
+  c.raycast = still;
+  s.add(c);
+}
 // Draws the room and what is in it in 3D.
 
 function drawRoom3() {
   const k3 = scene3();
   if (!k3) return;
-  const { T, s, dark, mat, bx, gh } = k3,
+  const { T, s, dark, mat, bx, gh, dl } = k3,
     all3 = view === "inv";
   const l = L(),
     W = R().W,
@@ -3229,68 +3677,44 @@ function drawRoom3() {
     X = (x) => x - l / 2,
     Z = (y) => y - W / 2;
   const lx = l + q.lip;
-  bx(s, lx + 2, 2, W + 2, X(lx / 2), -1.1, 0, 0xa8694a);
-  if (q.lip && q.lipH) bx(s, q.lip, q.lipH, W, X(l + q.lip / 2), q.lipH / 2, 0, 0xffffff);
-  bx(s, q.ci, 2, q.cd, X(q.ci / 2), -1.1, Z(-q.cd / 2), 0xa8694a);
-  // inward-facing walls: the near ones vanish so you can see in
-  const wl = (w, h, x, y, z, ry, c = 0xf0ede4) => {
+  const P = Math.PI,
+    wl = (w, h, x, y, z, ry, c) => {
       const m = new T.Mesh(new T.PlaneGeometry(w, h), mat(c));
       m.position.set(x, y, z);
       m.rotation.y = ry;
+      m.raycast = () => {};
       s.add(m);
       return m;
-    },
-    P = Math.PI,
-    dH = Math.min(80, H - 4);
-  const o = Math.min(q.closet, q.ci);
-  wl(lx - o, H, X((lx + o) / 2), H / 2, Z(0), 0);
-  wl(o, H - dH, X(o / 2), (H + dH) / 2, Z(0), 0);
-  const cH = H - q.sh,
-    sideW = (x, ry, e) => {
-      const c = new T.Shape();
-      c.moveTo(-W / 2, 0);
-      c.lineTo(W / 2, 0);
-      if (e > 0) {
-        c.lineTo(W / 2, cH);
-        c.lineTo(W / 2 - q.sd, H);
-        c.lineTo(-W / 2, H);
-      } else {
-        c.lineTo(W / 2, H);
-        c.lineTo(-W / 2 + q.sd, H);
-        c.lineTo(-W / 2, cH);
-      }
-      const m = new T.Mesh(new T.ShapeGeometry(c), mat(0xf0ede4));
-      m.position.set(x, 0, 0);
-      m.rotation.y = ry;
-      s.add(m);
     };
-  sideW(X(lx), -P / 2, 1);
-  sideW(X(0), P / 2, -1);
-  wl(lx, cH, X(lx / 2), cH / 2, Z(W), P);
-  {
-    const m = wl(lx, Math.hypot(q.sd, q.sh), X(lx / 2), H - q.sh / 2, Z(W - q.sd / 2), 0, 0xf5df3d);
-    m.rotation.set(P / 2 + Math.atan2(q.sh, q.sd), 0, 0);
+  buildRoom(k3, X, Z);
+  if (tab !== "room") {
+    // a soft light from over your shoulder, so furniture casts a shadow on the floor
+    const c = dl.shadow.camera;
+    dl.castShadow = true;
+    dl.position.set(-70, 230, 90);
+    Object.assign(c, { left: -130, right: 130, top: 130, bottom: -130, near: 60, far: 420 });
+    dl.shadow.mapSize.set(2048, 2048);
+    dl.shadow.radius = 5;
+    dl.shadow.bias = -0.0008;
+    dl.shadow.normalBias = 0.4;
   }
-  wl(q.ci, H, X(q.ci / 2), H / 2, Z(-q.cd), 0, 0xddd9cd);
-  wl(q.cd, H, X(0), H / 2, Z(-q.cd / 2), P / 2, 0xddd9cd);
-  wl(q.cd, H, X(q.ci), H / 2, Z(-q.cd / 2), -P / 2, 0xddd9cd);
-  const wh = q.winH;
-  wl(q.w1w, wh, X(q.w1 + q.w1w / 2), q.sill + wh / 2, Z(W) - 0.4, P, 0x9cc4ee);
-  wl(q.w2w, wh, X(lx) - 0.4, q.sill + wh / 2, Z(q.w2 + q.w2w / 2), -P / 2, 0x9cc4ee);
-  wl(q.dw, dH, X(0) + 0.4, dH / 2, Z(q.dh + q.dw / 2), P / 2, 0x5b6bd8);
-  wl(3, 4.5, X(0) + 0.6, 13, Z(q.oD), P / 2, 0xf5df3d);
-  wl(3, 4.5, X(lx) - 0.6, 13, Z(q.oB), -P / 2, 0xf5df3d);
-  wl(3, 4.5, X(q.oC), 13, Z(W) - 0.6, P, 0xf5df3d);
+  g3.r.shadowMap.needsUpdate = true;
   {
     const b = S.board,
       z = boardZ() + b.h / 2,
       m = b.p + b.w / 2,
       c = 0xc58a55;
+    const pin = (w, h, d, x, y, z) => {
+      const e = { W: [0.5, 0], E: [-0.5, 0], N: [0, 0.5], S: [0, -0.5] }[b.wall],
+        side = b.wall === "W" || b.wall === "E";
+      bx(s, w, h, d, x, y, z, 0x8a5a34).raycast = () => {};
+      return bx(s, side ? w : w - 3, h - 3, side ? d - 3 : d, x + e[0], y, z + e[1], c);
+    };
     (b.wall === "W"
-      ? bx(s, 1.2, b.h, b.w, X(0.8), z, Z(m), c)
+      ? pin(1.2, b.h, b.w, X(0.8), z, Z(m))
       : b.wall === "E"
-        ? bx(s, 1.2, b.h, b.w, X(lx - 0.8), z, Z(m), c)
-        : bx(s, b.w, b.h, 1.2, X(m), z, Z(b.wall === "N" ? 0.8 : W - 0.8), c)
+        ? pin(1.2, b.h, b.w, X(lx - 0.8), z, Z(m))
+        : pin(b.w, b.h, 1.2, X(m), z, Z(b.wall === "N" ? 0.8 : W - 0.8))
     ).userData.id = all3 ? null : "bb";
   }
   wl(3, 4.5, X(0) + 0.6, q.swh, Z(q.entry - 3), P / 2, 0xffffff);
@@ -3491,6 +3915,12 @@ function ren() {
     v.z + D * Math.cos(cam.a) * Math.cos(cam.b),
   );
   c.lookAt(v.x, v.y, v.z);
+  // walls between you and the room drop to a low edge, so you can always see in
+  for (const m of g3.walls) {
+    const inside = (c.position.x - m.x) * m.nx + (c.position.z - m.z) * m.nz > 0;
+    m.full.visible = inside;
+    m.low.visible = !inside;
+  }
   aim(c, w, h, z, 0, f.dy);
   g3.r.render(g3.s, c);
   drawLabs();
@@ -6113,8 +6543,8 @@ function hint() {
         ? "Tap a unit for options. Drag to turn the view, pinch to zoom. Yellow plugs are outlets, shown even behind furniture. " +
           (tab === "room" ? "" : "Switch to Edit to move things.")
         : tab === "room"
-          ? "Blue arcs are door swings, yellow is the slanted ceiling, red hatching is the ledge at the foot of wall B, yellow plugs are outlets."
-          : "Drag units to move them, or tap one for options. Grid squares are 1 foot, thick edges are fronts, plugs are outlets. Ovals are 4 loose shoes. Dashed means stacked; a yellow number counts added boxes. A padlock means locked, a star means used often.";
+          ? "Thick lines are walls, and gaps with thin lines are windows. Arcs show how doors swing. Dashed lines are overhead: the closet rod and where the ceiling starts to slope. Hatching is the ledge, S is the light switch, plugs are outlets."
+          : "Drag units to move them, or tap one for options. Grid squares are 1 foot. A heavier edge is a front, an X is open shelves or stacked bins, S is the light switch, plugs are outlets. Ovals are 4 loose shoes. A dashed outline means stacked on something; a yellow number counts added boxes. A padlock means locked, a star means used often.";
 }
 function all() {
   sync();
