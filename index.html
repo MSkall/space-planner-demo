@@ -2839,10 +2839,6 @@ function scene3() {
       return null;
     }
     g3.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    // shadows are worked out once per change to the room, not on every frame
-    g3.r.shadowMap.enabled = true;
-    g3.r.shadowMap.type = T.PCFSoftShadowMap;
-    g3.r.shadowMap.autoUpdate = false;
   }
   const dark =
     getComputedStyle(document.documentElement).colorScheme === "dark" ||
@@ -2851,7 +2847,7 @@ function scene3() {
     o.geometry?.dispose();
     for (const m of [o.material].flat())
       if (m) {
-        if (m.map && !m.map.keep) m.map.dispose();
+        m.map?.dispose();
         m.dispose();
       }
   });
@@ -2860,18 +2856,14 @@ function scene3() {
   g3.dark = dark;
   const s = (g3.s = new T.Scene());
   s.background = new T.Color(dark ? 0x15171c : 0xffffff);
-  s.add(new T.HemisphereLight(0xfffaf2, 0xa89a8c, 0.82));
-  const dl = new T.DirectionalLight(0xffffff, 0.45);
-  dl.position.set(-60, 200, 120);
-  s.add(dl);
-  const mat = (c, o = {}) => new T.MeshLambertMaterial({ color: c, ...o }),
-    ed = new T.LineBasicMaterial({ color: 0x3a3129, transparent: true, opacity: 0.45 }),
+  // flat color with thin outlines: no lights, shading or shadows
+  const mat = (c, o = {}) => new T.MeshBasicMaterial({ color: c, ...o }),
+    ed = new T.LineBasicMaterial({ color: 0x4a443c }),
     gl = new T.LineBasicMaterial({ color: dark ? 0xaab3c4 : 0x4d5563 });
   const bx = (p, w, h, d, x, y, z, c, e = 1) => {
     const g = new T.BoxGeometry(w, h, d),
       m = new T.Mesh(g, mat(c));
     m.position.set(x, y, z);
-    m.castShadow = m.receiveShadow = true;
     if (e) m.add(new T.LineSegments(new T.EdgesGeometry(g), ed));
     p.add(m);
     return m;
@@ -2893,7 +2885,7 @@ function scene3() {
     p.add(m);
     return m;
   };
-  return { T, s, dark, mat, bx, gh, dl };
+  return { T, s, dark, mat, bx, gh, ed };
 }
 function draw3() {
   if (view === "plan") return;
@@ -2923,34 +2915,23 @@ function unitBody(bx, g, i) {
     posts(c);
     if (i.kind === "shoe") for (let k = 0; k < 4; k++) bx(g, w, 1, d, 0, 4 + ((h - 4.5) * k) / 3, 0, c);
     else for (let l = 1; l <= spec(i).n; l++) bx(g, w, 1, d, 0, levZ(i, l) - 0.5, 0, c);
-  } else if (i.kind === "bins") {
-    // a pile of mixed boxes and bins with lids
-    const cs = [0xb98a5c, 0x8fa3ad, 0xc79a6b, 0xa7b59a];
-    cs.forEach((c, k) => {
-      const e = k % 2 ? 1.6 : 0.4,
-        bh = h / cs.length;
-      bx(g, w - e, bh - 1.4, d - e, 0, bh * k + (bh - 1.4) / 2, 0, c);
-      bx(g, w - e + 0.4, 1.3, d - e + 0.4, 0, bh * (k + 1) - 0.7, 0, k % 2 ? 0xe9eef0 : 0xa87a4f, 0);
-    });
   } else {
-    const c = { fridge: 0x9aa0a6, file: 0xe6dcc3, drawer: 0xfaf8f4, box: 0xf5df3d }[i.kind] || 0xf5df3d;
-    bx(g, w, h, d - 0.8, 0, h / 2, -0.4, c);
-    // a door or drawer front standing slightly proud, with a gap around it
-    const face = (y0, y1, handle) => {
-      bx(g, w - 1, y1 - y0 - 0.8, 0.8, 0, (y0 + y1) / 2, d / 2 - 0.4, c);
-      handle((y0 + y1) / 2, y0, y1);
-    };
-    if (i.kind === "fridge") {
-      const bar = (m, y0, y1) => bx(g, 0.8, (y1 - y0) * 0.55, 1, -w / 2 + 2.4, m, d / 2 + 0.5, 0x5b6066, 0);
-      face(1, h * 0.66, bar);
-      face(h * 0.66, h, bar);
-    } else if (i.kind === "file" || i.kind === "drawer") {
-      const n = i.kind === "file" ? Math.max(2, Math.round(h / 13)) : 3;
-      for (let k = 0; k < n; k++)
-        face(0.6 + ((h - 0.6) * k) / n, 0.6 + ((h - 0.6) * (k + 1)) / n, (m, y0, y1) =>
-          bx(g, Math.min(6, w * 0.3), 0.9, 0.9, 0, m + (y1 - y0) * 0.22, d / 2 + 0.4, 0x777468, 0),
-        );
-    }
+    // a plain box, with a few lines on the front for doors, drawers or stacked bins
+    const c =
+        { fridge: 0xa9adb2, file: 0xd9cba6, drawer: 0xfbfaf7, bins: 0xc9a27a, box: 0xf5df3d }[i.kind] ||
+        0xf5df3d,
+      cuts =
+        i.kind === "fridge"
+          ? [0.66]
+          : Array.from(
+              {
+                length: ({ file: Math.max(2, Math.round(h / 13)), drawer: 3, bins: 4 }[i.kind] || 1) - 1,
+              },
+              (_, k, n = { file: Math.max(2, Math.round(h / 13)), drawer: 3, bins: 4 }[i.kind]) =>
+                (k + 1) / n,
+            );
+    bx(g, w, h, d, 0, h / 2, 0, c);
+    for (const y of cuts) bx(g, w, 0.5, 0.2, 0, h * y, d / 2 + 0.1, 0x4a443c, 0);
   }
   for (const x of S.boxes)
     if (x.u === i.id) {
@@ -3337,80 +3318,19 @@ function invNote() {
 // The empty room in 3D: floor, thick cutaway walls, windows, doors and trim.
 
 const tones = {
-  wall: 0xeae2d4,
-  cap: 0xfbfaf7,
+  wall: 0xebe5da,
+  side: 0xe0d9cc,
+  cap: 0xffffff,
   trim: 0xffffff,
-  sash: 0x2d3035,
-  door: 0xf5f1e9,
-  knob: 0x8c7a5c,
+  sash: 0x3a3d42,
+  glass: 0xcfe2ee,
+  door: 0xf6f3ec,
+  knob: 0x8c8371,
+  floor: 0xd6cfc3,
+  edge: 0xb9b1a3,
 };
-let planks = null;
-// oak boards, painted once and reused
-function woodFloor(T) {
-  if (planks) return planks;
-  const c = document.createElement("canvas"),
-    x = c.getContext("2d");
-  c.width = c.height = 512;
-  let n = 7;
-  const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
-  for (let r = 0; r < 8; r++) {
-    let at = -rnd() * 200;
-    while (at < 512) {
-      const len = 190 + rnd() * 150,
-        y = r * 64;
-      x.fillStyle = `hsl(${28 + rnd() * 5},${27 + rnd() * 7}%,${50 + rnd() * 8}%)`;
-      x.fillRect(at, y, len, 64);
-      x.lineWidth = 1;
-      for (let k = 0; k < 7; k++) {
-        const g = y + 4 + rnd() * 56;
-        x.strokeStyle = `rgba(96,56,24,${0.05 + rnd() * 0.1})`;
-        x.beginPath();
-        x.moveTo(at, g);
-        x.bezierCurveTo(at + len * 0.3, g + rnd() * 6 - 3, at + len * 0.6, g + rnd() * 6 - 3, at + len, g);
-        x.stroke();
-      }
-      x.fillStyle = "rgba(70,40,18,.35)";
-      x.fillRect(at + len - 1.5, y, 1.5, 64);
-      at += len;
-    }
-    x.fillStyle = "rgba(70,40,18,.35)";
-    x.fillRect(0, r * 64 + 62.5, 512, 1.5);
-  }
-  planks = new T.CanvasTexture(c);
-  planks.wrapS = planks.wrapT = T.RepeatWrapping;
-  planks.anisotropy = 4;
-  planks.keep = true;
-  return planks;
-}
-let outdoors = null;
-// what shows through the glass: pale sky over blurred greenery
-function windowView(T) {
-  if (outdoors) return outdoors;
-  const c = document.createElement("canvas"),
-    x = c.getContext("2d");
-  c.width = 128;
-  c.height = 96;
-  const g = x.createLinearGradient(0, 0, 0, 96);
-  g.addColorStop(0, "#cfe3f2");
-  g.addColorStop(0.5, "#dfe9e4");
-  g.addColorStop(0.62, "#a9bf98");
-  g.addColorStop(1, "#7f9a6d");
-  x.fillStyle = g;
-  x.fillRect(0, 0, 128, 96);
-  let n = 11;
-  const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < 40; k++) {
-    x.fillStyle = `hsla(${92 + rnd() * 26},${20 + rnd() * 14}%,${42 + rnd() * 22}%,.35)`;
-    x.beginPath();
-    x.arc(rnd() * 128, 52 + rnd() * 34, 5 + rnd() * 9, 0, 7);
-    x.fill();
-  }
-  outdoors = new T.CanvasTexture(c);
-  outdoors.keep = true;
-  return outdoors;
-}
 // X and Z turn plan inches into scene positions
-function buildRoom({ T, s, dark, mat }, X, Z) {
+function buildRoom({ T, s, dark, mat, ed }, X, Z) {
   const q = R(),
     l = L(),
     lx = l + q.lip,
@@ -3420,26 +3340,27 @@ function buildRoom({ T, s, dark, mat }, X, Z) {
     dH = Math.min(80, H - 4),
     cH = H - q.sh,
     o = Math.min(q.closet, q.ci),
-    still = () => {};
-  s.background = new T.Color(dark ? 0x2b2622 : 0xcfc4b7);
-  const put = (p, w, h, d, x, y, z, c, basic) => {
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), basic || mat(c));
+    still = () => {},
+    lowH = Math.max(5, q.lip ? q.lipH : 0),
+    edges = (g) => {
+      const e = new T.LineSegments(new T.EdgesGeometry(g, 20), ed);
+      e.raycast = still;
+      return e;
+    };
+  s.background = new T.Color(dark ? 0x23252a : 0xb9b6b0);
+  const put = (p, w, h, d, x, y, z, c, line = true) => {
+    const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c));
+    if (line) m.add(edges(m.geometry));
     m.position.set(x, y, z);
-    m.receiveShadow = true;
     m.raycast = still;
     p.add(m);
     return m;
   };
   // floors
   const floor = (x, y, w, d) => {
-    const map = woodFloor(T).clone();
-    map.needsUpdate = true;
-    map.repeat.set(w / 44, d / 44);
-    map.offset.set(x / 44, -(y + d) / 44);
-    const m = new T.Mesh(new T.PlaneGeometry(w, d), mat(0xffffff, { map }));
+    const m = new T.Mesh(new T.PlaneGeometry(w, d), mat(tones.floor));
     m.rotation.x = -Math.PI / 2;
     m.position.set(X(x + w / 2), 0, Z(y + d / 2));
-    m.receiveShadow = true;
     m.raycast = still;
     s.add(m);
     put(
@@ -3450,12 +3371,11 @@ function buildRoom({ T, s, dark, mat }, X, Z) {
       X(x + w / 2),
       -1.2,
       Z(y + d / 2 + (y < 0 ? -t / 2 : 0)),
-      0xa98563,
+      tones.edge,
     );
   };
   floor(0, 0, lx, W);
   floor(0, -q.cd, q.ci, q.cd);
-  if (q.lip && q.lipH) put(s, q.lip, q.lipH, W, X(l + q.lip / 2), q.lipH / 2, 0, tones.trim);
 
   // One wall. Seen from inside, u runs along it and v goes up. outline = its shape, holes = windows.
   // (ax, ay) is where u = 0 on the inside face, (dx, dy) the direction of u, and (nx, ny) points into the room.
@@ -3485,23 +3405,23 @@ function buildRoom({ T, s, dark, mat }, X, Z) {
       s.add(g);
     }
     const m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }), [
-      mat(tones.wall),
+      mat(nx ? tones.side : tones.wall),
       mat(tones.cap),
     ]);
     m.position.z = -t;
-    m.receiveShadow = true;
     m.raycast = still;
+    m.add(edges(m.geometry));
     full.add(m);
     // baseboard, and the low edge that stays when the wall is cut away
     let u = 0;
     for (const [a, b] of [...gaps, [len, len]]) {
       if (a - u > 0.5) {
         put(full, a - u, 4.5, 0.6, (a + u) / 2, 2.25, 0.3, tones.trim);
-        put(low, a - u, 5, t, (a + u) / 2, 2.5, -t / 2, tones.cap);
+        put(low, a - u, lowH, t, (a + u) / 2, lowH / 2, -t / 2, tones.cap);
       }
       u = b;
     }
-    dress?.(full);
+    dress?.(full, low);
     g3.walls.push({ full, low, x: X(ax), z: Z(ay), nx, nz: ny });
   };
   const wt = Math.min(q.sill + q.winH, cH - 1.5),
@@ -3515,11 +3435,11 @@ function buildRoom({ T, s, dark, mat }, X, Z) {
       put(g, w + 5.2, 1.4, 0.9, mid, v + h + 0.7, 0.45, tones.trim);
       put(g, w + 8, 1.4, 3, mid, v - 0.7, 1.5, tones.trim);
       put(g, w + 5.2, 2.6, 0.8, mid, v - 2.7, 0.4, tones.trim);
-      const glass = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: windowView(T) }));
+      const glass = new T.Mesh(new T.PlaneGeometry(w, h), mat(tones.glass));
       glass.position.set(mid, cy, -t * 0.62);
       glass.raycast = still;
       g.add(glass);
-      const bar = (bw, bh, x, y, d = 1.4) => put(g, bw, bh, d, x, y, -t * 0.5, tones.sash);
+      const bar = (bw, bh, x, y, d = 1.4) => put(g, bw, bh, d, x, y, -t * 0.5, tones.sash, false);
       for (const a of [-1, 1]) {
         const sw = w / 2,
           sx = mid + (a * sw) / 2;
@@ -3573,9 +3493,14 @@ function buildRoom({ T, s, dark, mat }, X, Z) {
     1,
     -1,
     0,
-    [],
+    [[0, W + t]],
     W + t,
-    (g) => windowIn(g, q.w2, q.w2w),
+    (g, low) => {
+      windowIn(g, q.w2, q.w2w);
+      // the ledge is part of this wall, so it goes where the wall goes and joins its low edge in one piece
+      if (q.lip && q.lipH) put(g, W, q.lipH, q.lip, W / 2, q.lipH / 2, q.lip / 2, tones.side);
+      put(low, W, lowH, t + q.lip, W / 2, lowH / 2, (q.lip - t) / 2, tones.cap);
+    },
   );
   // C: the low wall under the slope, with the south window. u runs from wall B to wall D
   wall(
@@ -3657,7 +3582,7 @@ function buildRoom({ T, s, dark, mat }, X, Z) {
   cl2(q.cd, 0, 0, 0, -1, 1, 0);
   cl2(q.cd, q.ci, -q.cd, 0, 1, -1, 0);
   // the sloped piece of ceiling, seen only from below
-  const c = new T.Mesh(new T.PlaneGeometry(lx, Math.hypot(q.sd, q.sh)), mat(0xe0d8ca));
+  const c = new T.Mesh(new T.PlaneGeometry(lx, Math.hypot(q.sd, q.sh)), mat(tones.side));
   c.position.set(X(lx / 2), H - q.sh / 2, Z(W - q.sd / 2));
   c.rotation.set(Math.PI / 2 + Math.atan2(q.sh, q.sd), 0, 0);
   c.raycast = still;
@@ -3668,7 +3593,7 @@ function buildRoom({ T, s, dark, mat }, X, Z) {
 function drawRoom3() {
   const k3 = scene3();
   if (!k3) return;
-  const { T, s, dark, mat, bx, gh, dl } = k3,
+  const { T, s, dark, mat, bx, gh } = k3,
     all3 = view === "inv";
   const l = L(),
     W = R().W,
@@ -3687,18 +3612,6 @@ function drawRoom3() {
       return m;
     };
   buildRoom(k3, X, Z);
-  if (tab !== "room") {
-    // a soft light from over your shoulder, so furniture casts a shadow on the floor
-    const c = dl.shadow.camera;
-    dl.castShadow = true;
-    dl.position.set(-70, 230, 90);
-    Object.assign(c, { left: -130, right: 130, top: 130, bottom: -130, near: 60, far: 420 });
-    dl.shadow.mapSize.set(2048, 2048);
-    dl.shadow.radius = 5;
-    dl.shadow.bias = -0.0008;
-    dl.shadow.normalBias = 0.4;
-  }
-  g3.r.shadowMap.needsUpdate = true;
   {
     const b = S.board,
       z = boardZ() + b.h / 2,
