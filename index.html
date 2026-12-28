@@ -1077,8 +1077,8 @@ dialog label {
  <div class="fields" id="roomf"></div>
  <h2>Still to confirm</h2>
  <ol class="ask">
- <li><b>East window position.</b> I drew it 4" from wall A, at the same height as south window. You said it can be blocked, so this only affects the drawing.</li>
- <li><b>South window height.</b> Its bottom edge works out to 52¼" (94" ceiling, less the 8½" drop, less the 33¼" window).</li>
+ <li><b>Window 2 position.</b> I drew it 4" from wall A, at the same height as window 1. You said it can be blocked, so this only affects the drawing.</li>
+ <li><b>Window 1 height.</b> Its bottom edge works out to 52¼" (94" ceiling, less the 8½" drop, less the 33¼" window).</li>
  <li><b>Outlet positions.</b> I drew one under the light switch and one centered under each window. Measure the wall D one first, since the fridges depend on it.</li>
  <li><b>Room door hinge.</b> I drew it 6" from wall A. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from wall A, under the switch.</li>
  <li><b>Wall B ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
@@ -1260,15 +1260,15 @@ const RF = [
   ["dh", "Room door hinge from wall A", 1],
   ["trim", "Door frame past the opening", 1],
   ["swh", "Light switch height"],
-  ["w1", "South window from wall D"],
-  ["w1w", "South window width"],
-  ["w2", "East window from wall A", 1],
-  ["w2w", "East window width"],
+  ["w1", "Window 1 from wall D"],
+  ["w1w", "Window 1 width"],
+  ["w2", "Window 2 from wall A", 1],
+  ["w2w", "Window 2 width"],
   ["winH", "Window height"],
   ["sill", "Window bottom from floor", 1],
   ["oD", "Outlet on wall D: from wall A", 1],
-  ["oB", "Outlet under east window: from wall A", 1],
-  ["oC", "Outlet under south window: from wall D", 1],
+  ["oB", "Outlet under window 2: from wall A", 1],
+  ["oC", "Outlet under window 1: from wall D", 1],
 ];
 const I = (id, name, lab, kind, w, d, h, est) => ({
   id,
@@ -1306,7 +1306,7 @@ ITEMS.find((i) => i.id === "sL").pri = 2; // 2 = used often, 1 = sometimes, 0 = 
 const PRE = {
   rec: {
     n: "Recommended",
-    t: "The shoe rack is the first thing inside the door, under the light switch, with the chair right beside it and the bulletin board above them. The Magic Chef stands by the south window outlet, next to the Whirlpool on the short cabinet. The white drawers are stacked, and both metal shelves run straight along wall B. The bin stack is emptied onto the shelves.",
+    t: "The shoe rack is the first thing inside the door, under the light switch, with the chair right beside it and the bulletin board above them. The Magic Chef stands by the outlet under window 1, next to the Whirlpool on the short cabinet. The white drawers are stacked, and both metal shelves run straight along wall B. The bin stack is emptied onto the shelves.",
     p: (L, W, R) => {
       const d = R.dh + R.dw + R.trim + 0.25;
       return {
@@ -1327,7 +1327,7 @@ const PRE = {
   },
   mcc: {
     n: "Magic Chef and chair under the board",
-    t: "The Magic Chef starts under the light switch with the chair beside it, and the shoe rack is around the corner. The Whirlpool goes on the short cabinet, near the south window outlet.",
+    t: "The Magic Chef starts under the light switch with the chair beside it, and the shoe rack is around the corner. The Whirlpool goes on the short cabinet, near the outlet under window 1.",
     p: (L, W, R) => {
       const d = R.dh + R.dw + R.trim + 0.25;
       return {
@@ -1795,7 +1795,7 @@ const L = () => S.room.L - S.room.lip,
 const wall = {
   N: "Wall A (closet)",
   E: "Wall B (facing the room door)",
-  S: "Wall C (slant and south window)",
+  S: "Wall C (slant and window 1)",
   W: "Wall D (room door)",
 };
 // Footprints, overlaps, clearances, ceiling height, stacking and the bulletin board.
@@ -1993,7 +1993,7 @@ function check() {
     if (!inCloset(i) && overWin(b, top))
       add(
         "warn",
-        i.name + " covers part of south window",
+        i.name + " covers part of window 1",
         "It rises " + inch(Math.min(top - q.sill, q.winH)) + " above the bottom of the window.",
         [i.id],
       );
@@ -2287,19 +2287,24 @@ function draw() {
   h += T(-WALL / 2, q.entry - 3, "S", "middle", 0, 4.2, 'style="fill:var(--bg)"');
   h += T(q.ci / 2, -cd + 6, "CLOSET");
   if (!room) {
-    // title and north arrow, in the space beside the closet
-    const tx = (q.ci + WALL + 18 + lx) / 2,
+    // title, in the space beside the closet
+    const tx = (q.ci + WALL + lx) / 2,
       tz = fs * 1.2,
       ty = -WALL - fs * 2.4,
-      tw = tz * 5.2,
-      nx = q.ci + WALL + 13;
+      tw = tz * 5.2;
     h +=
       T(tx, ty, "MUD ROOM", "middle", 0, tz) +
       `<path d="M${tx - tw / 2} ${ty + tz * 0.62}h${tw}" stroke="var(--ink)" stroke-width=".5"/>` +
-      T(tx, ty + tz * 1.35, ftd(lx) + " x " + ftd(W), "middle", 0, fs * 0.9) +
-      `<g transform="translate(${nx} ${-WALL - 7.5})" stroke="var(--ink)" stroke-width=".5"><circle r="4.6" fill="none"/><path d="M0 -4.6L2 2.8L0 1.5L-2 2.8Z" fill="var(--ink)"/></g>` +
-      T(nx - 7.4, -WALL - 7.5, "N", "middle", 0, 4.6);
+      T(tx, ty + tz * 1.35, ftd(lx) + " x " + ftd(W), "middle", 0, fs * 0.9);
   }
+  // window numbers, as six-sided tags outside the wall
+  for (const [x, y, n] of [
+    [q.w1 + 4, W + WALL + 4, 1],
+    [lx + WALL + 4, q.w2 + 4, 2],
+  ])
+    h +=
+      `<path d="M${x - 3.4} ${y}l1.7 -2.95h3.4l1.7 2.95l-1.7 2.95h-3.4Z" fill="var(--bg)" stroke="var(--ink)" stroke-width=".5"/>` +
+      T(x, y + 0.15, n, "middle", 0, 4);
   for (const [ox, oy] of [
     [-WALL - 3.6, q.oD],
     [lx + WALL + 3.6, q.oB],
@@ -2335,8 +2340,8 @@ function draw() {
       note(q.ci + WALL + 3, -cd / 2 - 4, "ROD " + inch(q.rod) + " HIGH") +
       note(q.ci + WALL + 3, -cd / 2 + 3, "CEILING " + ftd(q.H) + " HIGH") +
       note(3, W - q.sd - 3.5, "CEILING SLOPES DOWN") +
-      note(l - 3, q.w2 + q.w2w / 2, "EAST WINDOW", "middle", -90) +
-      note(q.w1 + q.w1w + 4, W - 5, "SOUTH WINDOW") +
+      note(l - 3, q.w2 + q.w2w / 2, "WINDOW 2", "middle", -90) +
+      note(q.w1 + q.w1w + 4, W - 5, "WINDOW 1") +
       note(l - 3, W * 0.68, inch(lw) + " LEDGE", "middle", -90) +
       note(5, q.oD, "SWITCH, OUTLET");
     for (const [x, y, t] of [
@@ -3304,7 +3309,7 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
     [[0, o]],
     lx + t,
   );
-  // B: ledge wall with the east window. u runs from wall A to wall C, so the slope is at the far end
+  // B: ledge wall with window 2. u runs from wall A to wall C, so the slope is at the far end
   wall(
     [
       [0, 0],
@@ -3330,7 +3335,7 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
       put(low, W, lowH, t + q.lip, W / 2, lowH / 2, (q.lip - t) / 2, tones.cap);
     },
   );
-  // C: the low wall under the slope, with the south window. u runs from wall B to wall D
+  // C: the low wall under the slope, with window 1. u runs from wall B to wall D
   wall(
     [
       [0, 0],
@@ -4460,8 +4465,8 @@ const GOALS = [
   ["frf", "Fridges must be on floor"],
   ["out", "Electrical-dependent items within 3 feet of an outlet"],
   ["met", "Metal shelves side by side"],
-  ["win4", "South window clear"],
-  ["win3", "East window clear"],
+  ["win4", "Window 1 clear"],
+  ["win3", "Window 2 clear"],
   ["often", "Often-used items near the door and in view"],
   ["seat", "Chair within 3 feet of a shoe rack"],
   ["coat", 'At least 17" of closet rod free for long coats'],
@@ -6187,7 +6192,7 @@ function hint() {
           (tab === "room" ? "" : "Switch to Plan to drag things.")
         : tab === "room"
           ? "Thick lines are walls, and gaps with thin lines are windows. Arcs show how doors swing. Dashed lines are overhead: the closet rod and where the ceiling starts to slope. Hatching is the ledge, S is the light switch, plugs are outlets."
-          : "Drag units to move them, or tap one for options. Grid squares are 1 foot. A heavier edge is a front, an X is open shelves or stacked bins, S is the light switch, plugs are outlets. Ovals are 4 loose shoes. A dashed outline means stacked on something; a yellow number counts added boxes. A padlock means locked, a star means used often.";
+          : "Drag units to move them, or tap one for options. Grid squares are 1 foot. A heavier edge is a front, an X is open shelves or stacked bins, S is the light switch, plugs are outlets, and numbered tags are windows. Ovals are 4 loose shoes. A dashed outline means stacked on something; a yellow number counts added boxes. A padlock means locked, a star means used often.";
 }
 function all() {
   sync();
