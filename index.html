@@ -23,6 +23,17 @@
   --dark: #aab0bb;
   --pale: #efe9d6;
   --white: #fff;
+  --plain: #fff;
+  --screen: var(--bg);
+  --room3d: #f0f0ee;
+  --gray: #d9dbe0;
+  --strip: var(--gray);
+  --off: #474a53;
+  --behind: #c3c7ce;
+  --c-room: #cfe0f7;
+  --c-inv: #cbe8d6;
+  --c-place: #e4d5f1;
+  --tint: 45%;
 }
 /* the dark colors are listed twice because light-dark() needs a 2024 or later browser */
 @media (prefers-color-scheme: dark) {
@@ -42,6 +53,15 @@
     --dark: #454955;
     --pale: #6a6655;
     --white: #59606e;
+    --plain: #15171c;
+    --room3d: #23252a;
+    --gray: #343944;
+    --off: #c9ccd3;
+    --behind: #0b0c0f;
+    --c-room: #2a3a54;
+    --c-inv: #21473d;
+    --c-place: #443157;
+    --tint: 42%;
   }
 }
 :root[data-theme="light"] {
@@ -64,6 +84,15 @@
   --dark: #454955;
   --pale: #6a6655;
   --white: #59606e;
+  --plain: #15171c;
+  --room3d: #23252a;
+  --gray: #343944;
+  --off: #c9ccd3;
+  --behind: #0b0c0f;
+  --c-room: #2a3a54;
+  --c-inv: #21473d;
+  --c-place: #443157;
+  --tint: 42%;
 }
 * {
   box-sizing: border-box;
@@ -177,12 +206,15 @@ body {
 #left {
   --l: max(16px, env(safe-area-inset-left));
   --r: max(16px, env(safe-area-inset-right));
-  --t: max(16px, env(safe-area-inset-top));
+  /* the bar with the tabs: how tall it is, and the tabs in it */
+  --tabh: 43px;
+  --top: calc(var(--tabh) + max(7px, env(safe-area-inset-top)));
+  /* where everything below it starts */
+  --t: calc(var(--top) + 10px);
   --b: max(18px, env(safe-area-inset-bottom));
   position: fixed;
   inset: 0;
 }
-#tabs,
 #tools,
 #lname,
 #dock,
@@ -362,7 +394,10 @@ body {
   left: var(--l);
   top: calc(var(--t) + 92px);
 }
+/* as wide as the Layouts button, so Revert goes on a second row instead of over the room */
 #svrow {
+  flex-wrap: wrap;
+  max-width: 240px;
   gap: 6px;
 }
 #svrow button {
@@ -418,12 +453,13 @@ body {
   overflow: auto;
   padding: 16px 18px;
 }
-/* no gap to fall through on the way from the button to the text */
-#tipbox::after {
+/* no gap to fall through on the way from the button to the text. It can't be part of the text box, which scrolls, so
+   it would be cut off there */
+#helpw:has(#tipbox:not([hidden]))::before {
   content: "";
   position: absolute;
-  inset: 100% 0 auto;
-  height: 8px;
+  inset: auto 0 100%;
+  height: 12px;
 }
 #tipbox h2 {
   font-size: 18px;
@@ -613,30 +649,6 @@ button.write {
   border-color: #f5df3d;
   font-weight: 700;
 }
-#tabs {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  top: var(--t);
-  transform: translateX(-50%);
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--fill);
-}
-#tabs button {
-  border: 0;
-  min-height: 42px;
-  padding: 0 16px;
-  white-space: nowrap;
-  background: none;
-  color: var(--soft);
-}
-#tabs button.on {
-  background: var(--bg);
-  color: var(--ink);
-}
 #tip {
   position: absolute;
   z-index: 1;
@@ -676,7 +688,7 @@ button.write {
 .page .wrap {
   max-width: 1160px;
   margin: 0 auto;
-  padding: calc(var(--t) + 74px) var(--r) 60px var(--l);
+  padding: calc(var(--top) + 22px) var(--r) 60px var(--l);
 }
 .ph {
   display: flex;
@@ -684,21 +696,6 @@ button.write {
   align-items: center;
   justify-content: space-between;
   gap: 10px 20px;
-}
-#left.paged #tabs {
-  z-index: 5;
-  left: 0;
-  right: 0;
-  top: 0;
-  transform: none;
-  justify-content: center;
-  padding: var(--t) 0 10px;
-  border-radius: 0;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-}
-#left.paged #tabs button.on {
-  background: var(--fill);
 }
 #left.paged #dock,
 #left.paged #tools,
@@ -712,7 +709,7 @@ button.write {
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: calc(var(--t) + 60px);
+  top: var(--t);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -744,7 +741,7 @@ button.write {
   pointer-events: none;
 }
 /* a phone after a tap on empty space: hidden, but still holding their place */
-#left.quiet > :is(#tabs, #lhead, #tools, #keep, #helpw, #dock, #tip) {
+#left.quiet > :is(#top, #lhead, #tools, #keep, #helpw, #dock, #tip) {
   visibility: hidden;
   opacity: 0;
   transition:
@@ -767,6 +764,9 @@ button.write {
   position: absolute;
   z-index: 3;
 }
+#left.bare {
+  --t: max(16px, env(safe-area-inset-top));
+}
 #left:not(.bare) > :is(#caseview, #bareoff, #barebar) {
   display: none;
 }
@@ -777,9 +777,6 @@ button.write {
 }
 #caseview {
   bottom: var(--b);
-}
-#barebar button:disabled {
-  opacity: 0.35;
 }
 #bareoff {
   right: var(--r);
@@ -816,11 +813,6 @@ button.write {
   visibility: hidden;
   opacity: 0;
 }
-@media (max-height: 520px) and (orientation: landscape) {
-  #left.bare #helpw {
-    left: var(--l);
-  }
-}
 /* panels and the card for the selected item share one spot */
 #right,
 #sel {
@@ -851,7 +843,7 @@ button.write {
   width: 376px;
 }
 #sel {
-  padding: 16px 18px;
+  padding: 0 18px 16px;
 }
 #left.open #sel {
   display: none;
@@ -870,6 +862,20 @@ button.write {
   margin: 0 -18px 6px;
   padding: 10px 10px 8px 18px;
   background: var(--bg);
+}
+/* a card's name and X stay in view too when the card scrolls */
+#sel .hd {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -18px;
+  padding: 10px 10px 6px 18px;
+  background: var(--bg);
+}
+#sel .hd > .ic {
+  align-self: flex-start;
+  border: 0;
+  width: 44px;
 }
 #phead h2 {
   font-size: 20px;
@@ -1018,7 +1024,7 @@ button.write {
     margin: 4px 0 6px;
   }
   #svrow {
-    flex-wrap: wrap;
+    max-width: none;
     gap: 6px;
   }
   #svrow button {
@@ -1035,30 +1041,14 @@ button.write {
     display: none;
   }
 }
-/* tablets and narrow windows: the pages get their own row */
-@media (max-width: 1020px) and (min-height: 521px) {
+/* tablets and narrow windows: no room for this beside the layout name */
+@media (max-width: 1020px) and (min-height: 521px), (max-width: 819px) and (orientation: portrait) {
   .big {
     padding: 0 18px;
     font-size: 17px;
   }
-  #lhead,
-  #tools {
-    top: calc(var(--t) + 58px);
-  }
   #vchip {
-    top: calc(var(--t) + 116px);
-  }
-  #right,
-  #sel {
-    top: calc(var(--t) + 226px);
-  }
-  #right[data-on="lay"] {
-    top: calc(var(--t) + 114px);
-    max-height: calc(100% - var(--t) - var(--b) - 114px);
-  }
-  #right,
-  #sel {
-    max-height: calc(100% - var(--t) - var(--b) - 226px);
+    top: calc(var(--t) + 58px);
   }
 }
 /* phone, upright: a full-width toolbar, and panels that slide over the bottom */
@@ -1066,7 +1056,6 @@ button.write {
   #left {
     --l: max(10px, env(safe-area-inset-left));
     --r: max(10px, env(safe-area-inset-right));
-    --t: max(12px, env(safe-area-inset-top));
   }
   #chk i {
     display: none;
@@ -1114,20 +1103,6 @@ button.write {
   #dmore {
     width: 54px;
     min-height: 54px;
-  }
-  #tabs {
-    left: var(--l);
-    right: var(--r);
-    transform: none;
-  }
-  #tabs button {
-    flex: 1 1 auto;
-    padding: 0 8px;
-    font-size: 15px;
-  }
-  #left.paged #tabs {
-    padding-left: var(--l);
-    padding-right: var(--r);
   }
   /* above the row of buttons */
   #tip {
@@ -1182,7 +1157,7 @@ button.write {
     bottom: var(--b);
     width: auto;
     max-height: 50%;
-    padding: 14px;
+    padding-bottom: 14px;
   }
 }
 /* over the Layers panel there is only a little height, so the tips use the full width */
@@ -1194,8 +1169,7 @@ button.write {
     font-size: 15px;
     line-height: 1.3;
   }
-  #left.layers #tipbox h2,
-  #left.layers #tipbox::after {
+  #left.layers #tipbox h2 {
     display: none;
   }
   #left.layers #tipbox ul {
@@ -1210,19 +1184,75 @@ button.write {
   #left {
     --l: max(10px, env(safe-area-inset-left));
     --r: max(10px, env(safe-area-inset-right));
-    --t: max(10px, env(safe-area-inset-top));
     --b: max(10px, env(safe-area-inset-bottom));
+    --tabh: 34px;
+    --top: calc(var(--tabh) + max(4px, env(safe-area-inset-top)));
+    --t: calc(var(--top) + 6px);
   }
-  #lhead,
-  #tools {
-    top: var(--t);
+  /* Showcase is stacked like the room's own buttons: the views over Edit, and the actions on the other side */
+  #left.bare {
+    --t: max(10px, env(safe-area-inset-top));
   }
-  /* one row, with Reset at the far end so the others stay put */
+  #caseview,
+  #barebar {
+    top: auto;
+    transform: none;
+  }
+  #caseview {
+    left: auto;
+    right: var(--r);
+    bottom: calc(var(--b) + 60px);
+    width: 116px;
+  }
+  #caseview .seg {
+    flex-direction: column;
+  }
+  #caseview .seg button {
+    flex: none;
+    min-height: 40px;
+  }
+  #bareoff {
+    height: 54px;
+  }
+  #helpw,
+  #left.bare #helpw,
+  #left[data-dock="start"] #helpw {
+    bottom: var(--b);
+  }
+  #barebar {
+    left: var(--l);
+    bottom: calc(var(--b) + 52px);
+    flex-direction: column;
+    width: 100px;
+  }
+  #barebar button {
+    min-height: 44px;
+  }
+  /* in the space the views leave while recording */
+  #recbar {
+    left: auto;
+    right: var(--r);
+    transform: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 116px;
+    padding: 10px 6px 6px;
+    font-size: 14px;
+    text-align: center;
+    white-space: normal;
+  }
+  /* one row, with Reset in the other corner, over Tips, so the others stay put */
   #tools {
     flex-direction: row-reverse;
   }
-  #helpw {
-    left: calc(var(--l) + 110px);
+  /* the Layouts panel covers that corner */
+  #left:has(#right[data-on="lay"]:not([hidden])) #helpw {
+    display: none;
+  }
+  #reset {
+    position: fixed;
+    left: var(--l);
+    bottom: calc(var(--b) + 52px);
   }
   #tipbox {
     width: calc(100vw - var(--l) - var(--r) - 184px);
@@ -1232,35 +1262,6 @@ button.write {
   }
   #tip {
     display: none;
-  }
-  #tabs {
-    left: var(--l);
-    right: auto;
-    top: auto;
-    bottom: var(--b);
-    transform: none;
-    flex-direction: column;
-    width: 104px;
-  }
-  #tabs button {
-    flex: none;
-    min-height: 40px;
-    padding: 0 6px;
-    font-size: 14px;
-    white-space: normal;
-    line-height: 1.1;
-  }
-  #left.paged #tabs {
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: auto;
-    width: auto;
-    flex-direction: row;
-    padding: 6px 0;
-  }
-  #left.paged #tabs button {
-    padding: 0 14px;
   }
   #chk i {
     display: none;
@@ -1318,18 +1319,19 @@ button.write {
     width: 54px;
     min-height: 54px;
   }
-  /* two columns, because there is little height */
+  /* a stack like the others, beside the views so it doesn't cover them */
   #dmenu {
-    right: calc(100% + 8px);
+    right: 124px;
     bottom: 0;
-    width: 360px;
+    min-width: 180px;
+    padding: 5px;
   }
-  #dmenu.open {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  #dmenu button {
+    min-height: 40px;
   }
   #dmenu #org {
-    grid-column: 1 / -1;
+    min-height: 44px;
+    margin-top: 4px;
   }
   #vchip {
     left: calc(var(--l) + 164px);
@@ -1356,6 +1358,32 @@ button.write {
     width: 310px;
   }
 }
+/* with Safari's bars showing there is even less height */
+@media (max-height: 320px) and (orientation: landscape) {
+  #dock {
+    gap: 4px;
+  }
+  #viewbar .seg button {
+    min-height: 35px;
+  }
+}
+/* the menu is tall enough here to reach Undo, so it opens to the left of that */
+@media (max-height: 340px) and (orientation: landscape) {
+  #dmenu {
+    right: 204px;
+  }
+}
+/* an empty room's two extra buttons only fit with the menu beside them */
+@media (max-height: 360px) and (orientation: landscape) {
+  #dock[data-mode="start"] #dmorew {
+    position: absolute;
+    right: calc(100% + 8px);
+    bottom: 0;
+  }
+  #dock[data-mode="start"] #dmenu {
+    right: calc(100% + 8px);
+  }
+}
 /* see shell/page-zoom.js */
 html.nozoom {
   touch-action: pan-x pan-y;
@@ -1370,6 +1398,209 @@ html.zoomed * {
   select {
     font-size: 16px !important;
   }
+}
+</style>
+<style>
+/* The bar along the top. Its tabs switch pages, so they look like tabs: the open one is the color of the screen below it
+   and joins on to it. Everything that acts on a page is a button, and sits below the bar. */
+#top {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: var(--top);
+  display: flex;
+  align-items: stretch;
+  /* the tabs have 10 pixels of their own at each end, for the curve of the open one */
+  padding: calc(var(--top) - var(--tabh)) calc(var(--r) - 10px) 0 calc(var(--l) - 10px);
+  background: var(--strip);
+  /* a solid bar over the 3D view makes Chrome cut a strip as tall as the bar off the bottom of it */
+  opacity: 0.999;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#tabs {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 4px;
+  padding: 0 10px;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+#tabs::-webkit-scrollbar {
+  display: none;
+}
+#tabs.after {
+  mask-image: linear-gradient(to left, transparent, #000 34px);
+}
+#tabs.before {
+  mask-image: linear-gradient(to right, transparent, #000 34px);
+}
+#tabs.before.after {
+  mask-image: linear-gradient(to right, transparent, #000 34px calc(100% - 34px), transparent);
+}
+#tabs button,
+#gear {
+  flex: none;
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: none;
+  color: var(--off);
+  white-space: nowrap;
+}
+#tabs button:focus-visible,
+#gear:focus-visible {
+  outline-offset: -4px;
+}
+/* always in view, however many tabs there are */
+#gear {
+  width: 48px;
+  margin-right: 10px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+#top button.on {
+  background: var(--screen);
+  color: var(--ink);
+}
+#left.in3d:not(.paged) {
+  --screen: var(--room3d);
+}
+/* the curves where the open tab meets the screen */
+#top button.on::before,
+#top button.on::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle at var(--x) 0, transparent 9.5px, var(--screen) 10px);
+}
+#top button.on::before {
+  right: 100%;
+  --x: 0;
+}
+#top button.on::after {
+  left: 100%;
+  --x: 100%;
+}
+@media (max-width: 819px) and (orientation: portrait) {
+  #tabs {
+    gap: 0;
+  }
+  #tabs button {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  #gear {
+    width: 44px;
+  }
+}
+@media (max-width: 385px) {
+  #tabs button {
+    padding: 0 8px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #tabs button {
+    padding: 0 15px;
+    font-size: 14.5px;
+  }
+}
+/* colors chosen in Settings */
+/* data-tabs is there twice to outrank the dark colors */
+:root[data-tabs="yellow"][data-tabs] {
+  --strip: var(--hue);
+  --off: #15171c;
+}
+/* each page has a color, and its tab shows it from the other pages. Showcase keeps the plain color, for pictures */
+:root[data-tabs="pages"][data-tabs] {
+  --strip: var(--behind);
+  --off: var(--ink);
+}
+[data-tabs="pages"] #tabs button:not(.on) {
+  background: var(--own);
+}
+[data-page="room"] {
+  --own: var(--c-room);
+}
+[data-page="inv"] {
+  --own: var(--c-inv);
+}
+[data-page="place"] {
+  --own: var(--c-place);
+}
+:root[data-tabs="pages"]:is([data-page="room"], [data-page="inv"], [data-page="place"]):not(
+    :has(#left.bare)
+  ) {
+  --bg: color-mix(in srgb, var(--own) var(--tint), var(--plain));
+  --room3d: var(--bg);
+  --fill: color-mix(in srgb, var(--own) 75%, var(--plain));
+  --line: color-mix(in srgb, var(--own) 70%, var(--soft));
+  --edge: color-mix(in srgb, var(--own) 55%, var(--soft));
+}
+/* Settings */
+.sethead {
+  margin-top: 26px;
+}
+#tabcolors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  max-width: 720px;
+  margin: 12px 0;
+}
+#tabcolors button {
+  padding: 10px 10px 12px;
+  text-align: left;
+  background: none;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+}
+#tabcolors button.on {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue);
+}
+#tabcolors i {
+  display: flex;
+  gap: 4px;
+  height: 46px;
+  margin-bottom: 9px;
+  padding: 8px 8px 0;
+  border-radius: 6px;
+  background: linear-gradient(var(--a) 26px, var(--plain) 26px);
+  border: 1px solid var(--edge);
+}
+#tabcolors b {
+  width: 34%;
+  height: 18px;
+  border-radius: 5px 5px 0 0;
+}
+#tabcolors b:first-child {
+  background: var(--plain);
+}
+#tabcolors [data-v="gray"] {
+  --a: var(--gray);
+}
+#tabcolors [data-v="yellow"] {
+  --a: var(--hue);
+}
+#tabcolors [data-v="pages"] {
+  --a: var(--behind);
+}
+#tabcolors [data-v="pages"] b:first-child {
+  background: var(--c-room);
+}
+#tabcolors [data-v="pages"] b:nth-child(2) {
+  background: var(--c-inv);
+}
+#tabcolors [data-v="pages"] b:nth-child(3) {
+  background: var(--c-place);
 }
 </style>
 <style>
@@ -1698,6 +1929,21 @@ th {
   min-height: 40px;
   margin-top: 6px;
 }
+.use p {
+  margin: 2px 0 6px;
+  font-weight: 400;
+}
+.use small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.links {
+  max-height: 50vh;
+  margin: 8px 0 14px;
+  overflow: auto;
+}
 </style>
 <style>
 #g-place .cols {
@@ -1941,7 +2187,7 @@ dialog label {
 <div id="oops" role="alert" hidden><h2>Something went wrong</h2><p>The planner couldn’t open. Your saved layouts haven’t been touched.</p><button class="main">Reload</button></div>
 <main id="left" class="loading">
 <h1 class="vh">Mud room planner</h1>
-<nav id="tabs" aria-label="Pages"><button data-page="room">Room</button><button data-page="inv">Inventory</button><button data-page="place">What Goes Where</button></nav>
+<header id="top"><nav id="tabs" aria-label="Pages"><button data-page="room">Room</button><button data-page="inv">Inventory</button><button data-page="place">What Goes Where</button></nav><button id="gear" data-page="set" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 7.1 19.7l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.1 14H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.3 7.1l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.1V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.9 10H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
 <div id="stage"><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas></div>
 <p id="toast" role="status"></p>
 <div id="lhead"><button id="lname" class="float pickb" aria-describedby="lcap" data-open="lay" aria-expanded="false">Layouts<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><p id="lcap" class="cap"><i></i><b id="modet"></b></p></div>
@@ -1952,8 +2198,8 @@ dialog label {
 <div id="dock" data-mode="look">
 <div id="viewbar" class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
 <button id="org" class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
-<div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add furniture</button></div>
-<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add furniture</button><button data-open="show">Layers</button><button id="gocase">Showcase</button></div></div>
+<div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add a piece</button></div>
+<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add a piece</button><button data-open="show">Layers</button><button id="gocase">Showcase</button></div></div>
 </div>
 <p id="tip"></p>
 <div id="caseview" class="float bar" role="group" aria-label="View"><div class="seg"><button data-case="plan">Top down</button><button data-case="3d">3D</button></div></div>
@@ -1974,11 +2220,11 @@ dialog label {
 </section>
 <section data-pane="chk"><div id="tres"></div><div class="slot"></div><div class="foot" id="fixrow"><button class="write" id="fix"></button></div></section>
 <section data-pane="arr"><p class="soft">Check what you care about. Everything that isn’t locked may move, and Undo brings it back.</p>
- <p class="soft">Each piece also has its own rules, such as how much of it can be blocked. Tap it in the room, then <b>Placement rules</b>.</p>
+ <p class="soft">Each piece has its own rules, such as how much of it can be blocked, or whether it stays on the floor. Tap it, then <b>Placement rules</b>. Tap a window from the top down to set how clear it stays.</p>
  <h3>What matters to you</h3><div id="ogoals"></div><h3>Options</h3><div id="oopts"></div>
 <details id="locks"><summary></summary><p class="soft">Checked things stay put when you load a layout or rearrange.</p><div></div></details>
 
-  <details><summary>Always on</summary><p class="soft"><small> no blocked doors; no piece blocked more than its own rules allow; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the <span data-nm="wp">Whirlpool</span> can go on the short cabinet; the <span data-nm="ch">chair</span> keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
+  <details><summary>Always on</summary><p class="soft"><small> no blocked doors; no piece blocked more than its own rules allow; nothing touches the slanted ceiling; only pieces you allow stand on others; the <span data-nm="ch">chair</span> keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
  
  <div class="slot"></div>
  <div class="foot"><button type="button" class="write" id="relay">Organize the room</button></div></section>
@@ -1991,7 +2237,7 @@ dialog label {
  <h3>Not in the room</h3><p class="soft">Tap one to put it back.</p><div class="row tray" id="tray"></div>
  <h3>Adding something small?</h3><p class="soft">Coats, tools and other things you keep on shelves go in your belongings.</p><div class="row"><button type="button" id="tobel">Add a belonging</button></div></section>
 <section data-pane="show">
- <h3>Furniture</h3><div class="seg" id="ofur" role="group" aria-label="Furniture"><button data-v="full">Solid</button><button data-v="wire">Outlines</button><button data-v="none">Hidden</button></div>
+ <h3>Pieces</h3><div class="seg" id="ofur" role="group" aria-label="Pieces"><button data-v="full">Solid</button><button data-v="wire">Outlines</button><button data-v="none">Hidden</button></div>
  <label class="set"><input type="checkbox" id="olab"><span>Names</span></label>
  <label class="set"><input type="checkbox" id="oout"><span>Outlets</span></label>
  <label class="set" id="odetw"><input type="checkbox" id="odet"><span>Drafting details</span></label>
@@ -2002,7 +2248,7 @@ dialog label {
 <section data-pane="see">
  <p id="seenote"></p>
  <div class="row"><button data-m="floor">Laid out</button><button data-m="room">Where it started</button></div>
- <div id="astrip"><label><input type="checkbox" id="abig">Furniture</label><label><input type="checkbox" id="ainv">Belongings</label><select id="aout" aria-label="How furniture is drawn"><option value="1">Furniture: outlines</option><option value="">Furniture: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
+ <div id="astrip"><label><input type="checkbox" id="abig">Pieces</label><label><input type="checkbox" id="ainv">Belongings</label><select id="aout" aria-label="How pieces are drawn"><option value="1">Pieces: outlines</option><option value="">Pieces: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
 </section>
 <section data-pane="room">
  <p class="soft">Change any number and the plan redraws. Type inches (42), feet and inches (3' 6") or centimeters (90 cm).</p>
@@ -2016,13 +2262,13 @@ dialog label {
  <li><b>Room door hinge.</b> I drew it 6" from the closet wall. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from the closet wall, under the switch.</li>
  <li><b>Far wall ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
  </ol></details>
- <details><summary>Furniture sizes, in inches</summary>
+ <details><summary>Sizes of pieces, in inches</summary>
  <p class="soft">Tap a name to correct its size.</p>
  <table id="sizes"></table></details>
 </section>
 </div>
 <section class="page" id="g-inv" aria-labelledby="cnt" hidden><div class="wrap">
- <div class="seg" id="kinds" role="group" aria-label="What to list"><button data-kind="inv">Belongings</button><button data-kind="fur">Furniture</button></div>
+ <div class="seg" id="kinds" role="group" aria-label="What to list"><button data-kind="inv">Belongings</button><button data-kind="fur">Pieces</button></div>
  <div class="ph"><h2 id="cnt">Inventory</h2><div class="row"><button data-m="room">See it in the room</button><button data-m="floor">Lay it all out</button></div></div>
  <details id="del" hidden><summary></summary><div class="row"></div></details>
  <div id="belong">
@@ -2035,13 +2281,19 @@ dialog label {
  </div>
  <div id="furnw" hidden>
  <p>Shelves, cabinets, fridges and other big things that stand in the room. Tap one to see where it is.</p>
- <div class="row"><button id="addfur" class="main">Add furniture</button></div>
+ <div class="row"><button id="addfur" class="main">Add a piece</button></div>
  <div id="furn"></div>
  </div>
 </div></section>
 <section class="page" id="g-place" aria-labelledby="ptt" hidden><div class="wrap">
  <div class="ph"><h2 id="ptt">What Goes Where</h2><button id="copy">Copy as text</button></div>
  <p class="soft">For the layout “<span id="pname"></span>”. Distances are along the wall, measured to the nearest edge.</p><div class="cols" id="sheetb"></div>
+</div></section>
+<section class="page" id="g-set" aria-labelledby="sett" hidden><div class="wrap">
+ <h2 id="sett">Settings</h2>
+ <h3 class="sethead">Tab colors</h3>
+ <div id="tabcolors" role="group" aria-label="Tab colors"><button data-v="gray"><i aria-hidden="true"><b></b></i>Gray</button><button data-v="yellow"><i aria-hidden="true"><b></b></i>Yellow</button><button data-v="pages"><i aria-hidden="true"><b></b><b></b><b></b></i>A color for each page</button></div>
+ <p class="soft">Remembered in this browser only.</p>
 </div></section>
 </main>
 <dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
@@ -2210,6 +2462,11 @@ const OUTLETS = [
   { wall: "E", p: 24 },
   { wall: "S", p: 25 },
 ];
+// at and wide = the measurements for where each starts and how wide it is, blk = the share that can be blocked
+const WINDOWS = [
+  { n: 1, wall: "S", at: "w1", wide: "w1w", blk: 0.05 },
+  { n: 2, wall: "E", at: "w2", wide: "w2w", blk: 1 },
+];
 // wall-mounted: p = distance along the wall, top = gap below the ceiling
 const BOARD = { wall: "W", p: 51.5, w: 36, h: 24, top: 23.5, lock: true };
 const RF = [
@@ -2251,8 +2508,6 @@ const I = (id, name, lab, kind, w, d, h, est) => ({
   r: 0,
   on: false,
 });
-const PRI = { 2: "Often", 1: "Sometimes", 0: "Rarely" },
-  pri = (i) => i.pri ?? 1;
 const ITEMS = [
   I("mA", "Metal shelf A", "Metal A", "metal", 36.5, 16, 72.5),
   I("mB", "Metal shelf B", "Metal B", "metal", 36.5, 16, 72.5),
@@ -2268,7 +2523,18 @@ const ITEMS = [
   I("mc", "Magic Chef fridge", "Magic Chef", "fridge", 19, 19, 45),
   I("wp", "Whirlpool fridge", "Whirl-pool", "fridge", 19.5, 20.5, 33),
 ];
-ITEMS.find((i) => i.id === "sL").pri = 2; // 2 = used often, 1 = sometimes, 0 = rarely
+// the placement rules some pieces start with: see rules/item-rules.js
+for (const [id, rules] of Object.entries({
+  wp: { top: true }, // can stand on another piece
+  dB: { stack: "dA" }, // always stands on this one
+  mc: { link: ["wp"] }, // next to each other
+  mA: { link: ["mB"] },
+  ch: { link: ["sL"] },
+}))
+  Object.assign(
+    ITEMS.find((i) => i.id === id),
+    rules,
+  );
 // positions: E(ast) = facing room door, S = facing closet; anchored so they follow corrected walls
 const PRE = {
   rec: {
@@ -2350,15 +2616,6 @@ const HOMES = {
   toss: "Recycle or toss",
   ask: "You decide",
 };
-// Where each cataloged thing stands today, estimated from the photos, in inventory order:
-// unit it's on (R = room), then left/right, back/front and height, then width, depth, height
-const SPOT =
-  `R|8,-25,14|3,20,44 R|12,-25,28|2,20,30 R|15,-25,26|6,20,32 R|25,-25,26|7,20,32 R|33,-25,16|3,20,42 R|37,-25,10|4,18,48 R|53.5,1,24|3,14,34 sL|17,3,8|9,9,26 R|80,70,15.5|15,15,8 R|82,72,13.5|13,12,2 R|1,20,34|5,7,28 R|1,10,18|5,7,46 R|1,27.5,36|4,4,24 R|1,32,26|4,5,34 R|20,-24,50|4,18,9 R|1,-6,52|3,5,14 R|1,8,65|7,8,5 mB|3,3,51.5|8,8,4 bk|1,1,60|14,11,7 dA|2,14,29.5|6,5,1 R|1,-16,22|6,9,20 R|1.5,-7,18|4,4,24 R|2,-29,72|12,10,8 mA|10,16,24|10,3,22 mA|16,17,22|14,3,22 mA|30,16,32|6,4,18 R|37,84,0|4,4,36 sL|2,1,31.3|8,11,6 sL|1,1,37.3|9,10,5 sL|11,1,31.3|9,11,5 sL|2,1,13.5|8,10,5 sL|3,1,22.5|10,10,4 sL|12,1,4.5|14,10,5 R|92,20,0|9,11,5 R|8,-12,0|9,11,8 R|22,-12,8|16,11,5 R|19,-12,0|18,11,5 R|24,77,0|8,10,15 R|33,81,0|8,9,15 bk|1,1,53|14,11,7 bk|2,11,42|32,8,8 bk|2,2,31.2|12,10,5 bk|2,1,23|14,12,8 R|53,72,0|12,12,14 R|90,59,6|8,9,8 R|95,2,0|10,10,34 bk|3,2,38|13,10,6 dA|12,14,29.5|3,3,3 R|16,49,0|5,5,24 bk|17,2,38|9,8,6 R|23,65,0|6,9,13 mB|27,3,56|8,8,6 wp|1,1,33|8,8,9 fS|21,2,36.5|14,9,5 bk|17,3,23|9,7,11 wp|1,10,33|9,6,8 bk|27,3,23|7,6,10 mA|9,4,56|8,8,7 fT|3,1,56.5|31,15,11 fT|9,3,67.6|11,11,11 mc|0,2,56.2|19,14,14 mA|22,2,82.7|13,10,10 mA|2,3,72.5|18,9,9 mA|22,3,72.5|13,9,10 bk|17,4,8|10,8,9 mB|13,2,88.7|14,12,5 mc|1,6,70.4|7,7,8 dB|1,8,29.5|8,11,5 dB|9,15,29.5|9,5,5 dB|8,1,29.5|9,10,8 R|88,26,0|5,6,26 dA|13,3,29.5|4,5,16 dB|12,3,37.6|5,14,8 R|2,43,0|9,10,44 bk|27,1,53|8,11,12 mB|9,3,56|4,4,10 mA|28,3,56|6,5,9 dB|2,14,34.6|7,4,2 mB|22,3,23|11,10,9 bin|1,1,62|16,20,8 bin|1,1,48|16,20,13 mB|0,2,72.5|12,12,12 mB|13,3,80.6|13,11,8 mB|13,3,72.5|13,11,8 mB|1,3,56|7,8,6 mA|18,4,56|7,7,8 R|15,-29,66|13,11,15 mB|5,3,23|14,11,9 mA|0,16,36|7,3,16 R|97,69,0|2,14,36 R|23,52,0|11,11,9 R|94.5,70,4|2,12,30 fS|21,11.5,29.5|14,7,8 dB|1,2,20|16,17,8 mc|1,13,45|7,5,5 mB|21,3,39.5|13,10,6 R|102.5,45,0|4,4,36 dA|5,3,29.5|7,6,2 dA|3,9,29.5|8,4,2 mA|7,15,38|9,2,14 bk|27,3,38|8,8,8 mA|28,17,44|1,1,26 R|92,34,0|12,12,15 mc|10,12,45|8,6,11 fT|2,2,3|32,16,50 mB|16,3,6.5|17,12,10 mc|3,1,45|15,10,11 dA|3,4,8|11,9,4 R|0,52,38|2.5,8,30 R|0,61,46.5|1,26,24 R|122,46,46|1,36,26 R|24,-29.5,14|10,2,40 R|4,0.2,85|24,1,7 R|20,-27,14|18,13,10 R|28.5,-29,66|13,12,13 bin|1,1,0|16,21,31 bin|1,2,32|16,18,15 fT|21,2,67.6|14,14,17 wp|10.2,3,33|9,13,17 fS|21,1,41.7|8,8,9 fS|30,1,41.7|6,9,13 bk|16,2,53|10,9,6 mB|16,4,45.6|15,11,9 wp|9,4,50.2|10,8,9 mB|27,3,72.5|9,10,8 R|78,32,0|10,10,14`
-    .split(" ")
-    .map((l) => {
-      const [u, p, d] = l.split("|");
-      return { u, p: p.split(",").map(Number), d: d.split(",").map(Number) };
-    });
 // Groups, categories and their colors.
 
 // group: [color, categories]
@@ -2396,11 +2653,7 @@ for (const g in GROUPS)
     CATN[k] = GROUPS[g][1][k];
     CATG[CATN[k]] = g;
   }
-const CATS =
-    "RG RG RG CJ CJ RG RG RG RG CL CL CJ CL CL CJ HG HG HG HG HG BG BG BG BG BG BG RG SH SH SH SH SH SH SH SH SH SH SH SH SH BK BK BK BB BB BB FT FT FT DR DR DR DR FD FD HL DR DR DR BN BA BA KT KT KT KT KT CN CN CN CN CN CN CN CN CN TH CN CN TW TW PT PT PT PT PT PT PT CG FF FF FF TH CB CB TH TH CB CB TH CG TH TH FF WF WF WF HL KP WF DC DC DC BN BN BN BN BN BN BN BN BN RC RC RC RC".split(
-      " ",
-    ),
-  groupOf = (c) => CATG[c] || "Your own",
+const groupOf = (c) => CATG[c] || "Your own",
   hue = (c) => GROUPS[groupOf(c)][0];
 // Maps the first set of categories to the current ones.
 
@@ -2422,173 +2675,184 @@ const OLDCAT = {
 // Season names.
 
 const SEAS = { all: "All year", wet: "Rain", cold: "Winter", warm: "Summer" };
+// Everything kept in the room, one line each, under the heading it was first listed under:
+//   id | name | category | season | photo | planned home | where it stands today | note
+// Categories are the codes in inventory/categories.js, and planned homes are in HOMES in room.js.
+// Where it stands: the unit it's on (R = room), then left/right, back/front and height, then width, depth, height,
+// all estimated from the photos.
+// Saved work refers to things by id, so never change or reuse one. New lines can go anywhere, with a new id.
 const INV = `Coats and outerwear
-Red long raincoat|wet||rod
-Yellow rain or wind jacket|wet||rod
-Black rain or wind jackets, 2 or 3|wet||rod
-Navy and dark jackets, about 4|all||rod|Keep the everyday ones at the front
-Long dark coat with zips|cold||rod|Hang at the end away from the shoe rack
-Black overalls or waders, right side|wet||ask|Too dark to be sure what these are
-Royal blue rain jacket|wet||rod|Now hanging off the metal shelf
-Black rain pants, shiny|wet||rod
-Light blue and black rain jacket|wet||rod|Now on top of the bucket
-Black pants or jacket under it|all||hooks
-Black hoodie|all||hooks
-Long black coat|cold||rod
-Black shorts or pants|all||hooks
-Jeans|all||hooks
-Empty hangers, about 8|all||rod|Keep 4 for guests
+i1|Red long raincoat|RG|wet||rod|R 8,-25,14 3,20,44
+i2|Yellow rain or wind jacket|RG|wet||rod|R 12,-25,28 2,20,30
+i3|Black rain or wind jackets, 2 or 3|RG|wet||rod|R 15,-25,26 6,20,32
+i4|Navy and dark jackets, about 4|CJ|all||rod|R 25,-25,26 7,20,32|Keep the everyday ones at the front
+i5|Long dark coat with zips|CJ|cold||rod|R 33,-25,16 3,20,42|Hang at the end away from the shoe rack
+i6|Black overalls or waders, right side|RG|wet||ask|R 37,-25,10 4,18,48|Too dark to be sure what these are
+i7|Royal blue rain jacket|RG|wet||rod|R 53.5,1,24 3,14,34|Now hanging off the metal shelf
+i8|Black rain pants, shiny|RG|wet||rod|sL 17,3,8 9,9,26
+i9|Light blue and black rain jacket|RG|wet||rod|R 80,70,15.5 15,15,8|Now on top of the bucket
+i10|Black pants or jacket under it|CL|all||hooks|R 82,72,13.5 13,12,2
+i11|Black hoodie|CL|all||hooks|R 1,20,34 5,7,28
+i12|Long black coat|CJ|cold||rod|R 1,10,18 5,7,46
+i13|Black shorts or pants|CL|all||hooks|R 1,27.5,36 4,4,24
+i14|Jeans|CL|all||hooks|R 1,32,26 4,5,34
+i15|Empty hangers, about 8|CJ|all||rod|R 20,-24,50 4,18,9|Keep 4 for guests
 Hats, gloves and bags
-Gray wide-brim sun hat|warm||cshelf
-Gray basketball cap|all||hooks
-College cap|all||hooks
-Bin labeled Gloves|cold||dA
-Black touch-screen gloves|cold||dA
-Black backpack|all||hooks
-Navy and cream tote|all||cshelf
-Tan canvas bag with leather strap|all||cshelf
-Cream canvas tote|all||cshelf
-Large black tote|all||cshelf
-Pink dotted tote|all||cshelf
-Umbrella with wood handle|wet||tall
+i16|Gray wide-brim sun hat|HG|warm||cshelf|R 1,-6,52 3,5,14
+i17|Gray basketball cap|HG|all||hooks|R 1,8,65 7,8,5
+i18|College cap|HG|all||hooks|mB 3,3,51.5 8,8,4
+i19|Bin labeled Gloves|HG|cold||dA|bk 1,1,60 14,11,7
+i20|Black touch-screen gloves|HG|cold||dA|dA 2,14,29.5 6,5,1
+i21|Black backpack|BG|all||hooks|R 1,-16,22 6,9,20
+i22|Navy and cream tote|BG|all||cshelf|R 1.5,-7,18 4,4,24
+i23|Tan canvas bag with leather strap|BG|all||cshelf|R 2,-29,72 12,10,8
+i24|Cream canvas tote|BG|all||cshelf|mA 10,16,24 10,3,22
+i25|Large black tote|BG|all||cshelf|mA 16,17,22 14,3,22
+i26|Pink dotted tote|BG|all||cshelf|mA 30,16,32 6,4,18
+i27|Umbrella with wood handle|RG|wet||tall|R 37,84,0 4,4,36
 Shoes
-White high-top sneakers|all||sL
-Gray and orange running shoes|all||sL
-Worn canvas sneakers|all||sL
-White running shoes|all||sL
-Brown slip-ons|all||sL
-Other shoes on lower rack, about 4 pairs|all||sL
-Tan leather shoes on the floor|all||sL
-Sheepskin slippers or boots|cold||sN
-Closet sneakers, about 3 pairs|all||sN
-Dark closet shoes, about 3 pairs|all||sN
-Tall Hunter rain boots|wet||cfloor|On a boot tray
-Tall LaCrosse rubber boots|wet||cfloor|On a boot tray
-Bin labeled Shoe polish cleaner|all||bk2
+i28|White high-top sneakers|SH|all||sL|sL 2,1,31.3 8,11,6
+i29|Gray and orange running shoes|SH|all||sL|sL 1,1,37.3 9,10,5
+i30|Worn canvas sneakers|SH|all||sL|sL 11,1,31.3 9,11,5
+i31|White running shoes|SH|all||sL|sL 2,1,13.5 8,10,5
+i32|Brown slip-ons|SH|all||sL|sL 3,1,22.5 10,10,4
+i33|Other shoes on lower rack, about 4 pairs|SH|all||sL|sL 12,1,4.5 14,10,5
+i34|Tan leather shoes on the floor|SH|all||sL|R 92,20,0 9,11,5
+i35|Sheepskin slippers or boots|SH|cold||sN|R 8,-12,0 9,11,8
+i36|Closet sneakers, about 3 pairs|SH|all||sN|R 22,-12,8 16,11,5
+i37|Dark closet shoes, about 3 pairs|SH|all||sN|R 19,-12,0 18,11,5
+i38|Tall Hunter rain boots|SH|wet||cfloor|R 24,77,0 8,10,15|On a boot tray
+i39|Tall LaCrosse rubber boots|SH|wet||cfloor|R 33,81,0 8,9,15|On a boot tray
+i40|Bin labeled Shoe polish cleaner|SH|all||bk2|bk 1,1,53 14,11,7
 Sports and bike
-Bike helmets, 3|all||bk1|Hang from the shelf edge as now
-Cycling shoes, 2 pairs|all||bk3
-Bin labeled Bike stuff|all||bk3
-Bucket of baseballs|warm||bk4
-Baseball gloves, at least 2|warm||bk2
-Bats and catcher’s gear in a bucket|warm||tall|Partly hidden behind the shelves
-Dumbbells, about 6|all||bk4|Heaviest things go lowest
-Tennis ball|warm||bk2
-Rolled mat or foam roller, black|all||tall
+i41|Bike helmets, 3|BK|all||bk1|bk 2,11,42 32,8,8|Hang from the shelf edge as now
+i42|Cycling shoes, 2 pairs|BK|all||bk3|bk 2,2,31.2 12,10,5
+i43|Bin labeled Bike stuff|BK|all||bk3|bk 2,1,23 14,12,8
+i44|Bucket of baseballs|BB|warm||bk4|R 53,72,0 12,12,14
+i45|Baseball gloves, at least 2|BB|warm||bk2|R 90,59,6 8,9,8
+i46|Bats and catcher’s gear in a bucket|BB|warm||tall|R 95,2,0 10,10,34|Partly hidden behind the shelves
+i47|Dumbbells, about 6|FT|all||bk4|bk 3,2,38 13,10,6|Heaviest things go lowest
+i48|Tennis ball|FT|warm||bk2|dA 12,14,29.5 3,3,3
+i49|Rolled mat or foam roller, black|FT|all||tall|R 16,49,0 5,5,24
 Pantry and drinks
-Izze sparkling juice, open case|all||mB3
-Red Bull, open case|all||mB3
-Red Bull, second box|all||mB3
-Coconut water, about 9 cartons|all||mB3
-Chicken broth, 12-pack|all||mB2
-Olives, 8-pack|all||mB2
-Protein powder tubs, 2|all||mB2
-Glass sparkling water bottles|all||mB4
-Boxed coffee pods or similar|all||mB2|Small gold boxes, hard to read
-Wine, 2 cases|all||mB5|Low and cool, not by the ceiling
-Box with a handwritten label|all||ask|Handwriting is hard to read
+i50|Izze sparkling juice, open case|DR|all||mB3|bk 17,2,38 9,8,6
+i51|Red Bull, open case|DR|all||mB3|R 23,65,0 6,9,13
+i52|Red Bull, second box|DR|all||mB3|mB 27,3,56 8,8,6
+i53|Coconut water, about 9 cartons|DR|all||mB3|wp 1,1,33 8,8,9
+i54|Chicken broth, 12-pack|FD|all||mB2|fS 21,2,36.5 14,9,5
+i55|Olives, 8-pack|FD|all||mB2|bk 17,3,23 9,7,11
+i56|Protein powder tubs, 2|HL|all||mB2|wp 1,10,33 9,6,8
+i57|Glass sparkling water bottles|DR|all||mB4|bk 27,3,23 7,6,10
+i58|Boxed coffee pods or similar|DR|all||mB2|mA 9,4,56 8,8,7|Small gold boxes, hard to read
+i59|Wine, 2 cases|DR|all||mB5|fT 3,1,56.5 31,15,11|Low and cool, not by the ceiling
+i60|Box with a handwritten label|BN|all||ask|fT 9,3,67.6 11,11,11|Handwriting is hard to read
 Paper goods and bags
-Toilet paper, 36-roll pack|all||mB1
-Facial tissue, Kirkland case|all||mB1
-Paper towels and napkins|all||mB1
-Kitchen trash bags, 13 gallon|all||mB4
-Ziploc gallon bags, 2 boxes|all||mB4
-Foil trays, large|all||mA1
-Clear plastic tubs or cups|all||mA1
+i61|Toilet paper, 36-roll pack|BA|all||mB1|mc 0,2,56.2 19,14,14
+i62|Facial tissue, Kirkland case|BA|all||mB1|mA 22,2,82.7 13,10,10
+i63|Paper towels and napkins|KT|all||mB1|mA 2,3,72.5 18,9,9
+i64|Kitchen trash bags, 13 gallon|KT|all||mB4|mA 22,3,72.5 13,9,10
+i65|Ziploc gallon bags, 2 boxes|KT|all||mB4|bk 17,4,8 10,8,9
+i66|Foil trays, large|KT|all||mA1|mB 13,2,88.7 14,12,5
+i67|Clear plastic tubs or cups|KT|all||mA1|mc 1,6,70.4 7,7,8
 Cleaning
-Swiffer wet cloths, 2 packs|all||mA2
-Nitrile gloves, 150 box|all||mA2
-Microfiber mitts and dusters|all||dB
-Teal long duster|all||tall
-Dustbuster hand vacuum|all||mA2|Needs its charger nearby
-Stick vacuum, white|all||tall
-Upright vacuum by the door|all||tall
-Small steam or carpet cleaner|all||mA4|Gray unit on top of the black shelf
-Spray bottles and stone cleaner|all||mA2|Keep apart from food
-Acetone or similar can|all||mA2|Flammable: keep closed and away from fridges
-Febreze car clips, 5-pack|all||mA2
-Rags in white basket|all||dB
-Towels, folded stack|all||dB
-Blue striped towels in clear bin|warm||cshelf
+i68|Swiffer wet cloths, 2 packs|CN|all||mA2|dB 1,8,29.5 8,11,5
+i69|Nitrile gloves, 150 box|CN|all||mA2|dB 9,15,29.5 9,5,5
+i70|Microfiber mitts and dusters|CN|all||dB|dB 8,1,29.5 9,10,8
+i71|Teal long duster|CN|all||tall|R 88,26,0 5,6,26
+i72|Dustbuster hand vacuum|CN|all||mA2|dA 13,3,29.5 4,5,16|Needs its charger nearby
+i73|Stick vacuum, white|CN|all||tall|dB 12,3,37.6 5,14,8
+i74|Upright vacuum by the door|CN|all||tall|R 2,43,0 9,10,44
+i75|Small steam or carpet cleaner|CN|all||mA4|bk 27,1,53 8,11,12|Gray unit on top of the black shelf
+i76|Spray bottles and stone cleaner|CN|all||mA2|mB 9,3,56 4,4,10|Keep apart from food
+i77|Acetone or similar can|TH|all||mA2|mA 28,3,56 6,5,9|Flammable: keep closed and away from fridges
+i78|Febreze car clips, 5-pack|CN|all||mA2|dB 2,14,34.6 7,4,2
+i79|Rags in white basket|CN|all||dB|mB 22,3,23 11,10,9
+i80|Towels, folded stack|TW|all||dB|bin 1,1,62 16,20,8
+i81|Blue striped towels in clear bin|TW|warm||cshelf|bin 1,1,48 16,20,13
 Party and entertaining
-U-Haul box, champagne flutes on top|all||mA1
-Box of plastic wine glasses|all||mA1
-Box marked Oscar party stuff|all||mA1|Once a year, so highest
-White bowls, stacked|all||mA3
-Orange pot or bucket|all||mA3
-Wicker basket with handle|all||mA3
-Bin labeled Service or similar|all||mA3|Label is hard to read
-Grill gloves, Rösle|warm||mA3
-Folding chairs|all||tall
-Folding step stool|all||tall
-Folding stool or small table, black|all||tall
+i82|U-Haul box, champagne flutes on top|PT|all||mA1|mB 0,2,72.5 12,12,12
+i83|Box of plastic wine glasses|PT|all||mA1|mB 13,3,80.6 13,11,8
+i84|Box marked Oscar party stuff|PT|all||mA1|mB 13,3,72.5 13,11,8|Once a year, so highest
+i85|White bowls, stacked|PT|all||mA3|mB 1,3,56 7,8,6
+i86|Orange pot or bucket|PT|all||mA3|mA 18,4,56 7,7,8
+i87|Wicker basket with handle|PT|all||mA3|R 15,-29,66 13,11,15
+i88|Bin labeled Service or similar|PT|all||mA3|mB 5,3,23 14,11,9|Label is hard to read
+i89|Grill gloves, Rösle|CG|warm||mA3|mA 0,16,36 7,3,16
+i90|Folding chairs|FF|all||tall|R 97,69,0 2,14,36
+i91|Folding step stool|FF|all||tall|R 23,52,0 11,11,9
+i92|Folding stool or small table, black|FF|all||tall|R 94.5,70,4 2,12,30
 Tools and power
-Red and black tool bag|all||mA4
-Extension cords, green|all||dA|Already in the labeled basket
-Green and black tool battery|all||mA4
-Tool case with green trim|all||mA4
-Telescoping ladder|all||tall
-USB-C cables in bags|all||dA
-White cords and adapters|all||dA
-Ace Hardware bag of supplies|all||mA4
-Coleman propane bottles, 3 or 4|warm||out|The label says never store in living spaces. Move outdoors, upright, ventilated
-Bungee cord and S-hooks|all||mA4
-Lidded bucket, white|all||mA5
-Tabletop fan|warm||mA3
+i93|Red and black tool bag|TH|all||mA4|fS 21,11.5,29.5 14,7,8
+i94|Extension cords, green|CB|all||dA|dB 1,2,20 16,17,8|Already in the labeled basket
+i95|Green and black tool battery|CB|all||mA4|mc 1,13,45 7,5,5
+i96|Tool case with green trim|TH|all||mA4|mB 21,3,39.5 13,10,6
+i97|Telescoping ladder|TH|all||tall|R 102.5,45,0 4,4,36
+i98|USB-C cables in bags|CB|all||dA|dA 5,3,29.5 7,6,2
+i99|White cords and adapters|CB|all||dA|dA 3,9,29.5 8,4,2
+i100|Ace Hardware bag of supplies|TH|all||mA4|mA 7,15,38 9,2,14
+i101|Coleman propane bottles, 3 or 4|CG|warm||out|bk 27,3,38 8,8,8|The label says never store in living spaces. Move outdoors, upright, ventilated
+i102|Bungee cord and S-hooks|TH|all||mA4|mA 28,17,44 1,1,26
+i103|Lidded bucket, white|TH|all||mA5|R 92,34,0 12,12,15
+i104|Tabletop fan|FF|warm||mA3|mc 10,12,45 8,6,11
 Files, keepsakes and small things
-Household files|all||fT
-Bin labeled Decorations|all||mA5
-Bankers Box|all||mA5
-Small organizers|all||dB
-Dog leashes and a carabiner|all||cork
-Notes and reminders|all||cork
-Framed art behind the Magic Chef|all||out|Hang it or store it flat elsewhere
-Wooden easel or frame in closet|all||ask|Only partly visible
-Wall art, pennant|all||cork
+i105|Household files|WF|all||fT|fT 2,2,3 32,16,50
+i106|Bin labeled Decorations|WF|all||mA5|mB 16,3,6.5 17,12,10
+i107|Bankers Box|WF|all||mA5|mc 3,1,45 15,10,11
+i108|Small organizers|HL|all||dB|dA 3,4,8 11,9,4
+i109|Dog leashes and a carabiner|KP|all||cork|R 0,52,38 2.5,8,30
+i110|Notes and reminders|WF|all||cork|R 0,61,46.5 1,26,24
+i111|Framed art behind the Magic Chef|DC|all||out|R 122,46,46 1,36,26|Hang it or store it flat elsewhere
+i112|Wooden easel or frame in closet|DC|all||ask|R 24,-29.5,14 10,2,40|Only partly visible
+i113|Wall art, pennant|DC|all||cork|R 4,0.2,85 24,1,7
 Bins to open and sort
-Clear bin on closet shoe shelf|all||cshelf|Contents not visible. Good spot for off-season gear
-Clear bin on closet shelf|all||cshelf|Shoe care and belts, from what shows
-Three clear bins under the towels|all||ask|Contents not visible
-Sealed box with a grid on it|all||ask|Contents not visible
-Large sealed box on tall cabinet|all||ask
-Two dark woven baskets|all||ask|Contents not visible
-Crate & Barrel box|all||ask|Water stained, so check inside
-Box with red marker writing|all||ask
-Zip bags on black shelf|all||ask|Dark items, not identifiable
+i114|Clear bin on closet shoe shelf|BN|all||cshelf|R 20,-27,14 18,13,10|Contents not visible. Good spot for off-season gear
+i115|Clear bin on closet shelf|BN|all||cshelf|R 28.5,-29,66 13,12,13|Shoe care and belts, from what shows
+i116|Three clear bins under the towels|BN|all||ask|bin 1,1,0 16,21,31|Contents not visible
+i117|Sealed box with a grid on it|BN|all||ask|bin 1,2,32 16,18,15|Contents not visible
+i118|Large sealed box on tall cabinet|BN|all||ask|fT 21,2,67.6 14,14,17
+i119|Two dark woven baskets|BN|all||ask|wp 10.2,3,33 9,13,17|Contents not visible
+i120|Crate & Barrel box|BN|all||ask|fS 21,1,41.7 8,8,9|Water stained, so check inside
+i121|Box with red marker writing|BN|all||ask|fS 30,1,41.7 6,9,13
+i122|Zip bags on black shelf|BN|all||ask|bk 16,2,53 10,9,6|Dark items, not identifiable
 Recycle
-Loose packing paper and bubble wrap|all||toss
-Empty cartons and shipping boxes|all||toss
-Styrofoam shippers without bottles|all||toss
-Black trash bag|all||toss|Check it first`;
+i123|Loose packing paper and bubble wrap|RC|all||toss|mB 16,4,45.6 15,11,9
+i124|Empty cartons and shipping boxes|RC|all||toss|wp 9,4,50.2 10,8,9
+i125|Styrofoam shippers without bottles|RC|all||toss|mB 27,3,72.5 9,10,8
+i126|Black trash bag|RC|all||toss|R 78,32,0 10,10,14|Check it first`;
 // Turns the space's inventory text into the starting list.
 
-const startInv = (old) => {
-  let g,
-    k = 0,
-    o = [];
-  for (const l of INV.split("\n")) {
+// each line of it, with the heading it is under
+const INVLINES = (() => {
+  let under;
+  return INV.split("\n").flatMap((l) => {
     const p = l.split("|");
-    if (p.length < 2) {
-      g = l;
-      continue;
-    }
-    ++k;
-    o.push({
-      id: "i" + k,
-      n: p[0],
-      g: old ? g : CATN[CATS[k - 1]],
-      s: p[1],
-      ph: p[2],
-      h: p[3],
-      t: p[4] || "",
-    });
-  }
-  return o;
-};
+    if (p.length > 1) return [{ under, p }];
+    under = l;
+    return [];
+  });
+})();
+// old = with the first set of categories, which were the headings
+const startInv = (old) =>
+  INVLINES.map(({ under, p: [id, n, c, s, ph, h, , t] }) => ({
+    id,
+    n,
+    g: old ? under : CATN[c],
+    s,
+    ph,
+    h,
+    t: t || "",
+  }));
+// where each thing stands today, by id: the unit it's on (R = room), its place there, and its size
+const SPOT = Object.fromEntries(
+  INVLINES.map(({ p }) => {
+    const [u, at, size] = p[6].split(" ");
+    return [p[0], { u, p: at.split(",").map(Number), d: size.split(",").map(Number) }];
+  }),
+);
 // How many of a thing there are, and its size.
 
 // the size someone gave it, or the estimate from the photos
-const sizeOf = (i) => i.size || SPOT[+i.id.slice(1) - 1]?.d || null,
+const sizeOf = (i) => i.size || SPOT[i.id]?.d || null,
   withCount = (i) => i.n + (i.qty > 1 ? " ×" + i.qty : ""),
   okSide = (n) => n > 0 && n <= 600,
   sameSize = (a, b) => !!a && !!b && a.every((n, k) => Math.abs(n - b[k]) < 0.01),
@@ -2624,7 +2888,7 @@ const LS = {
   },
 };
 // the placement rules kept on each piece: see rules/item-rules.js
-const OWN_RULES = ["blk", "okm", "mv", "cl", "pri"];
+const OWN_RULES = ["blk", "okm", "mv", "cl", "top", "stack", "hold", "pw", "link"];
 const fresh = () => {
   const s = {
     v: 1,
@@ -2641,6 +2905,7 @@ const fresh = () => {
     outs: clone(OUTLETS),
     views: [],
     set: {},
+    own: 1,
     pre: "rec",
   };
   apply(s, "rec");
@@ -2670,6 +2935,47 @@ const resize = (l) => {
     }
   return n;
 };
+// Settings in Organize that named particular pieces became rules on those pieces, and windows got their own.
+// Whatever someone had chosen carries over. How often a piece is used was dropped
+function ownRules(s) {
+  // this can run before the rest of the app has loaded, so it only uses what is in the draft
+  const was = (k, d) => s.set[k] ?? d,
+    links = [],
+    get = (id) => s.items.find((i) => i.id === id),
+    size = (i) => (i.r % 180 ? [i.d, i.w] : [i.w, i.d]),
+    gap = (a, b) =>
+      Math.max(0, b.x - a.x - size(a)[0], a.x - b.x - size(b)[0]) +
+      Math.max(0, b.y - a.y - size(a)[1], a.y - b.y - size(b)[1]),
+    pair = (a, b, on) => on && get(a) && get(b) && links.push([a, b]);
+  pair("mc", "wp", was("fr2", true));
+  pair("mA", "mB", was("met", true));
+  // this one used to allow 3 feet, so a chair that is near but not beside the rack is left alone
+  const ch = get("ch"),
+    sL = get("sL");
+  pair("ch", "sL", was("seat", true) && !(ch?.on && sL?.on && gap(ch, sL) > 3 && gap(ch, sL) <= 36));
+  const stacks = was("stk", true),
+    fix = (items) => {
+      for (const i of items) delete i.pri;
+      const at = (id) => items.find((i) => i.id === id);
+      for (const [a, b] of links) if (at(a)) at(a).link = [...new Set([...(at(a).link || []), b])];
+      if (was("frf", false)) for (const i of items) if (i.kind === "fridge") i.top = false;
+      if (!stacks && at("dB")) at("dB").stack = "";
+    };
+  // names are compared with how the room was, which used to end with whether stacking was on
+  const steady = (nm) => nm?.s && (nm.s = nm.s.replace(/,false]$/, ",true]"));
+  fix(s.items);
+  steady(s.nm);
+  // Reset goes back to a stored copy, which needs them too
+  if (s.start) {
+    const o = JSON.parse(s.start);
+    fix(o.i);
+    steady(o.n);
+    s.start = JSON.stringify(o);
+  }
+  s.wins = { 1: was("win4", true) ? 0.05 : 1, 2: was("win3", false) ? 0.05 : 1 };
+  for (const k of ["fr2", "met", "seat", "often", "frf", "stk", "win3", "win4"]) delete s.set[k];
+  s.own = 1;
+}
 // drafts saved before the slant was known take the new measurements, except any the person typed in
 const upgrade = (s) => {
   // some ready-made layouts have been taken off the list. Whoever is using one keeps it, as a layout of their own
@@ -2702,8 +3008,6 @@ const upgrade = (s) => {
   s.board ??= clone(BOARD);
   if (!s.items.some((i) => i.id === "ch")) {
     s.items.push(clone(ITEMS.find((i) => i.id === "ch")));
-    const k = s.items.find((i) => i.id === "sL");
-    if (k) k.pri ??= 2;
     if (s.pre === "rec") {
       apply(s, "rec");
       delete s.start;
@@ -2766,6 +3070,7 @@ const upgrade = (s) => {
     s.start = JSON.stringify(o);
   }
   s.whole = 1;
+  if (!s.own) ownRules(s);
   return s;
 };
 // What is open right now: the draft (S), the view and the selected item.
@@ -2829,8 +3134,7 @@ function pairName(a, b, and = " and ") {
     y = q.pop();
   return p.length && p.join() === q.join() && x.length < 3 && y.length < 3 ? a + and + y : a + and + b;
 }
-const unitName = (i) =>
-  i.id === "dA" && stacked() ? pairName(i.name, by("dB", S.items).name) + " (stacked)" : i.name;
+const unitName = (i) => (pairOf(i)?.[0] === i ? pairName(i.name, pairOf(i)[1].name) + " (stacked)" : i.name);
 function setName(o, v) {
   v = v.trim().slice(0, 60);
   if (!v) return false;
@@ -2864,7 +3168,7 @@ const keepNames = (from) => {
 };
 // Every Word Starts With a Capital, for the What Goes Where page
 const titled = (s) => s.replace(/(^|[\s(\/“"-])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
-// Footprints, overlaps, clearances, ceiling height, stacking and the bulletin board.
+// Footprints, overlaps, clearances, ceiling height, what stands on what, and the bulletin board.
 
 const box = (i) => (i.r % 180 ? { x: i.x, y: i.y, w: i.d, h: i.w } : { x: i.x, y: i.y, w: i.w, h: i.d });
 const ov = (a, b) => {
@@ -2893,26 +3197,20 @@ const boardWhere = () => `On the ${wall[S.board.wall].toLowerCase()}, ${inch(boa
 let work = null;
 const U = () => work || S.items; // the solver swaps in a scratch copy
 const by = (id, l = U()) => l.find((i) => i.id === id);
-const stacked = () => {
-  const a = by("dA", S.items),
-    b = by("dB", S.items);
-  return cfg("stk") && !S.split && a?.on && b?.on ? [a, b] : null;
-};
 const sync = () => {
-  const k = stacked();
-  if (k) Object.assign(k[1], { x: k[0].x, y: k[0].y, r: k[0].r, lock: k[0].lock });
-};
-// only the Whirlpool is light enough to sit on the short cabinet
-const base = (i) => {
-  if (i.id === "dB") {
-    const a = by("dA");
-    return cfg("stk") && a?.on && Math.abs(a.x - i.x) < 0.1 && Math.abs(a.y - i.y) < 0.1 && a.r === i.r
-      ? a
-      : null;
+  for (const [a, b] of pairs()) {
+    [b.x, b.y, b.r] = atop(a, b);
+    b.lock = a.lock;
   }
-  if (i.id !== "wp") return null;
-  const b = box(i);
-  return U().find((o) => o.on && o.kind === "file" && o.h < 40 && ov(b, box(o)) >= 0.85 * b.w * b.h) || null;
+};
+// what this piece is standing on, or null when it's on the floor
+const base = (i) => {
+  const a = stackOn(i) && by(stackOn(i));
+  if (a && a.on && isAtop(a, i)) return a;
+  if (!canTop(i) || i.duo) return null;
+  const o = under(i);
+  // one on one: nothing stands on something that is itself off the floor
+  return o && !(canTop(o) && under(o)) ? o : null;
 };
 function front(i, c) {
   const b = box(i);
@@ -2934,7 +3232,288 @@ const overWin = (b, top) => {
   const q = R();
   return top > q.sill + 1 && q.W - b.y - b.h < q.sd && ov(b, { x: q.w1, y: q.W - q.sd, w: q.w1w, h: q.sd });
 };
-// What each piece of furniture allows in front of it, and what can stand in the way.
+// Which pieces can stand on others. Both are placement rules, so any piece can have them:
+//   top    it can stand on the floor or on any piece that holds one. Otherwise it stays on the floor
+//   hold   another piece can stand on it
+//   stack  the id of the one piece it always stands on. The two then move, turn and lock as one
+
+// a rule nobody has changed is the one the piece starts with, which drafts from before these rules don't store
+const START = Object.fromEntries(ITEMS.map((i) => [i.id, i])),
+  canTop = (i) => !!(i.top ?? START[i.id]?.top),
+  stackOn = (i) => i.stack ?? START[i.id]?.stack ?? "",
+  canHold = (i) => !!(i.hold ?? START[i.id]?.hold ?? (i.kind === "file" && i.h < 40));
+// able to take something now. duo marks a stack the solver is moving as one piece
+const holdsNow = (o) => o.on && !o.duo && canHold(o);
+// what i is over, if that can hold it. Of two that could each hold the other, the larger is the one below
+const under = (i) => {
+  const b = box(i),
+    size = i.w * i.d;
+  return U().find(
+    (o) =>
+      o !== i &&
+      holdsNow(o) &&
+      (o.w * o.d > size || (o.w * o.d === size && o.id < i.id) || !canTop(o)) &&
+      ov(b, box(o)) >= 0.85 * size,
+  );
+};
+// where b goes to stand on a: against the same wall, in the middle
+const atop = (a, b) => {
+  const p = box(a),
+    q = box({ ...b, r: a.r });
+  return [
+    a.r === 90 ? p.x + p.w - q.w : a.r === 270 ? p.x : p.x + (p.w - q.w) / 2,
+    a.r === 180 ? p.y + p.h - q.h : a.r === 0 ? p.y : p.y + (p.h - q.h) / 2,
+    a.r,
+  ];
+};
+const isAtop = (a, b) => {
+  const [x, y, r] = atop(a, b);
+  return r === b.r && Math.abs(x - b.x) < 0.1 && Math.abs(y - b.y) < 0.1;
+};
+// S.split lists the pieces that could be stacked but stand apart, or is true for all of them
+const isApart = (i) => S.split === true || (Array.isArray(S.split) && S.split.includes(i.id));
+const setApart = (i, yes) => {
+  const l = S.items.filter((k) => k !== i && stackOn(k) && isApart(k)).map((k) => k.id);
+  S.split = yes ? [...l, i.id] : l;
+};
+// every [bottom, top] that is in the room and allowed to stack, whether or not they are stacked now
+const canPair = (l = S.items) =>
+  l.flatMap((b) => {
+    const a = b.on && stackOn(b) && l.find((k) => k.id === stackOn(b));
+    return a && a.on ? [[a, b]] : [];
+  });
+// the ones stacked now
+const pairs = () => canPair().filter(([, b]) => !isApart(b)),
+  pairOf = (i) => pairs().find((p) => p.includes(i)) || null,
+  isTop = (i) => pairs().some((p) => p[1] === i);
+// works out which stand apart from where things are, after a layout is loaded or organized
+const findApart = () => {
+  S.split = S.items
+    .filter((b) => {
+      const a = stackOn(b) && by(stackOn(b), S.items);
+      return a && !isAtop(a, b);
+    })
+    .map((b) => b.id);
+};
+// what i could always stand on: it has to fit, one on one, on something that holds a piece or that usually can
+const STACKS = ["drawer", "cab", "file", "box", "bins", "bench", "unit"];
+const stackPicks = (i) => {
+  const l = myFurniture();
+  if (l.some((o) => stackOn(o) === i.id)) return [];
+  const usual = STACKS.includes(i.kind) && i.kind !== "file";
+  return l.filter(
+    (o) =>
+      o !== i &&
+      (canHold(o) || (usual && STACKS.includes(o.kind))) &&
+      !stackOn(o) &&
+      i.w <= o.w &&
+      i.d <= o.d &&
+      !l.some((k) => k !== i && stackOn(k) === o.id),
+  );
+};
+// Where a piece can stand, as one choice: "floor", "any", or the id of the piece it always stands on
+const standOf = (i) => stackOn(i) || (canTop(i) ? "any" : "floor");
+function standPicks(i) {
+  const at = standOf(i),
+    holders = myFurniture().filter((o) => o !== i && canHold(o)),
+    row = (v, t) => `<option value="${esc(v)}" ${v === at ? "selected" : ""}>${esc(t)}</option>`,
+    l = stackPicks(i);
+  // whatever it's set to is always one of the choices
+  if (stackOn(i) && !l.some((o) => o.id === at) && by(at, S.items)) l.push(by(at, S.items));
+  return `<label class="use">Where it can stand<select data-rule="stand">${row("floor", "Only on the floor")}${row("any", "On the floor or another piece")}${l.map((o) => row(o.id, "Always on " + o.name)).join("")}</select>${
+    at === "any"
+      ? `<small>${esc(holders.length ? "Pieces that can hold one: " + holders.map((o) => o.name).join(", ") + "." : "No piece is set to hold another yet.")}</small>`
+      : ""
+  }</label>`;
+}
+// Changes a rule about what stands on what. Anything left with nothing to stand on is set down on the floor
+function restand(f) {
+  act(() => {
+    const were = S.items.filter((i) => i.on && base(i));
+    f();
+    sync();
+    unstack(were.filter((i) => !base(i)));
+  });
+}
+const setStand = (i, v) =>
+  restand(() => {
+    i.stack = v === "floor" || v === "any" ? "" : v;
+    if (i.stack) setApart(i, false);
+    else i.top = v === "any";
+  });
+// puts pieces that were stacked back on the floor, in the middle of the room
+function unstack(l) {
+  l.forEach((b, n) => {
+    b.nu = 1;
+    b.lock = false;
+    b.r = 0;
+    place(b, L() / 2 - b.w / 2 + n * 6, R().W / 2 - b.d / 2 + n * 6);
+  });
+}
+// Linked pieces: Organize tries to keep them next to each other. It's a wish, not a must, so blocked doors,
+// walkways and locked pieces always come first.
+//
+// A link is kept on both pieces, as link: [ids]. It counts if either one has it, so a piece that was added after
+// the layout Reset goes back to keeps its links.
+
+const NEAR = 3; // inches apart that still counts as next to each other
+const hasLink = (a, b) =>
+    (Array.isArray(a.link) && a.link.includes(b.id)) || (Array.isArray(b.link) && b.link.includes(a.id)),
+  linksOf = (i, l = S.items) => l.filter((o) => o !== i && !o.gone && hasLink(i, o));
+// a wall runs between the closet and the room, however close two pieces are
+const beside = (a, b) => inCloset(a) === inCloset(b) && gapOf(box(a), box(b)) <= NEAR;
+// Next to each other, or joined up by others in the same linked group. Three in a row are together, though the two
+// on the ends don't touch. mates(i) lists what i is linked to
+function together(a, b, mates) {
+  if (beside(a, b)) return true;
+  const group = [a],
+    row = [a];
+  for (const i of group) for (const o of mates(i)) if (!group.includes(o)) group.push(o);
+  if (group.length < 3) return false;
+  for (const i of row) for (const o of group) if (!row.includes(o) && beside(i, o)) row.push(o);
+  return row.includes(b);
+}
+// every linked pair in the room, and the ones that stand apart
+const linkPairs = (l) => {
+  const on = l.filter((i) => i.on);
+  return on.flatMap((a, n) =>
+    on
+      .slice(n + 1)
+      .filter((b) => hasLink(a, b))
+      .map((b) => [a, b]),
+  );
+};
+const linksApart = (l) => {
+  const on = l.filter((i) => i.on),
+    mates = (i) => linksOf(i, on);
+  return linkPairs(l).filter(([a, b]) => !together(a, b, mates));
+};
+const linkWhy = () =>
+  linksApart(S.items)
+    .map(
+      ([a, b]) =>
+        `${a.name} and ${b.name} aren’t next to each other${a.lock && b.lock ? ", and both are locked" : ""}`,
+    )
+    .join(". ") + ".";
+// for links nobody minds losing
+function unlinkApart() {
+  push();
+  for (const [a, b] of linksApart(S.items))
+    for (const [i, o] of [
+      [a, b],
+      [b, a],
+    ])
+      if (i.link) i.link = i.link.filter((k) => k !== o.id);
+  save();
+  all();
+}
+function setLinks(i, ids) {
+  push();
+  for (const o of S.items) {
+    // a deleted piece keeps its links, in case it's restored
+    if (o === i || o.gone) continue;
+    for (const [a, b] of [
+      [i, o],
+      [o, i],
+    ]) {
+      const rest = (a.link || []).filter((k) => k !== b.id);
+      if (ids.includes(o.id)) rest.push(b.id);
+      if (rest.length || a.link) a.link = rest;
+    }
+  }
+  save();
+  all();
+}
+// the form for picking what a piece is linked to
+function linkForm(i) {
+  const l = myFurniture().filter((o) => o !== i);
+  popUp(
+    `<h2>Link ${esc(i.name)}</h2><p class="soft">Organize will try to keep linked pieces next to each other.</p><div class="links">${l
+      .map(
+        (o) =>
+          `<label class="set"><input type="checkbox" value="${esc(o.id)}" ${hasLink(i, o) ? "checked" : ""}><span>${esc(o.name)}${o.on ? "" : "<small>Not in the room</small>"}</span></label>`,
+      )
+      .join(
+        "",
+      )}</div><div class="row"><button class="main" type="submit">Save</button><button type="button" id="dno">Cancel</button></div>`,
+  );
+  $("dform").onsubmit = (e) => {
+    e.preventDefault();
+    setLinks(
+      i,
+      [...$("dform").querySelectorAll(":checked")].map((k) => k.value),
+    );
+    $("dlg").close();
+  };
+}
+// Windows: how much of each one can be blocked, how much is, and the card for setting it. Tap a window on the plan
+// to open its card.
+
+const winOf = (id) => (id?.startsWith("win:") ? WINDOWS.find((w) => w.n === +id.slice(4)) : null),
+  winName = (w) => "Window " + w.n,
+  // people's own choice, or what the window starts with
+  winAllows = (w) => S.wins?.[w.n] ?? w.blk;
+// the floor in front of it, and how high the glass goes
+const winZone = (w) => {
+  const q = R(),
+    d = w.wall === "S" ? q.sd : 18;
+  return w.wall === "S"
+    ? { x: q[w.at], y: q.W - d, w: q[w.wide], h: d }
+    : { x: L() - d, y: q[w.at], w: d, h: q[w.wide] };
+};
+const winTop = () => Math.min(R().sill + R().winH, R().H - R().sh - 1.5);
+const standsTall = (i) => (base(i)?.h || 0) + i.h;
+const blocksWin = (i, w) => !inCloset(i) && standsTall(i) > R().sill + 1 && ov(box(i), winZone(w)) > 0;
+// share of the glass with something standing in front of it, and what that is
+function winCover(w, l) {
+  const who = l.filter((i) => i.on && blocksWin(i, w)),
+    z = winZone(w),
+    [at, len] = w.wall === "S" ? ["x", "w"] : ["y", "h"],
+    a = z[at],
+    e = a + z[len],
+    parts = who.map((i) => {
+      const b = box(i);
+      return [Math.max(a, b[at]), Math.min(e, b[at] + b[len]), Math.min(standsTall(i), winTop()) - R().sill];
+    }),
+    cuts = [...new Set(parts.flatMap((p) => [p[0], p[1]]))].sort((x, y) => x - y);
+  let n = 0;
+  cuts.slice(1).forEach((to, k) => {
+    const from = cuts[k];
+    n += (to - from) * Math.max(0, ...parts.filter((p) => p[0] <= from && p[1] >= to).map((p) => p[2]));
+  });
+  return { f: n / (z[len] * (winTop() - R().sill)), who };
+}
+const winsMinded = () => WINDOWS.filter((w) => winAllows(w) < 1),
+  winsBlocked = (l) => winsMinded().filter((w) => winCover(w, l).f > winAllows(w));
+function winSays(w) {
+  const { f, who } = winCover(w, S.items),
+    t = winAllows(w);
+  if (f <= CLEAR) return "Nothing blocks it.";
+  return (
+    `${andList(who.map((i) => i.name))} ${who.length > 1 ? "block" : "blocks"} ${Math.round(f * 100)}% of it.` +
+    (t >= 1 ? "" : t <= CLEAR ? " You want it all clear." : ` You allow up to ${Math.round(t * 100)}%.`)
+  );
+}
+function setWin(ws, v) {
+  push();
+  S.wins = { ...S.wins };
+  for (const w of ws) S.wins[w.n] = v;
+  save();
+  all();
+}
+function drawWinSel(e, w) {
+  e.hidden = false;
+  e.innerHTML = `<div class="hd"><h3>${winName(w)}</h3>${CARD_X}</div>
+ <p class="soft">On the ${onWall(w.wall)}. ${esc(winSays(w))}</p>
+ <label class="use">How much of it can be blocked<select id="winblk">${blockPicks(winAllows(w))}</select></label>`;
+  e.onclick = (v) => {
+    if (!v.target.closest("[data-a]")) return;
+    sel = null;
+    all();
+  };
+  e.onchange = (v) => setWin([w], +v.target.value);
+}
+// What each piece allows in front of it, what can stand in the way, and the Placement rules form.
 //
 // Every kind starts with a sensible rule, and people can change it for one piece on its card. A rule belongs to
 // the piece, not to a layout: see keepNames in core/names.js.
@@ -3026,8 +3605,10 @@ const andList = (l) =>
 // What the card says: anything about this piece you can't see from above, then how clear its front is.
 function itemSays(i) {
   const s = base(i),
-    say = [];
-  if (inCloset(i)) return "In the closet.";
+    say = [],
+    mates = linksOf(i),
+    linked = mates.length ? `Linked to: ${mates.map((o) => o.name).join(", ")}.` : "";
+  if (inCloset(i)) return ("In the closet. " + linked).trim();
   if (s) say.push(`On top of the ${midName(s)}.`);
   const gap = backGap(i);
   if (leansOn(i)) say.push(`Against the front of the ${midName(leansOn(i))}.`);
@@ -3049,16 +3630,21 @@ function itemSays(i) {
     if (shift.length && all > CLEAR) say.push(`${andList(shift)} would need to move before you use it.`);
     if (all <= CLEAR) say.push("Nothing blocks its front.");
   }
+  if (linked) say.push(linked);
   return say.join(" ");
 }
+// how much can be blocked, for a piece's front or a window. Whatever it's set to is always one of the choices
+const blockPicks = (now) =>
+  [...new Set([CLEAR, 0.25, 0.35, 0.5, 0.75, 1, now])]
+    .sort((a, b) => a - b)
+    .map((p) => `<option value="${p}" ${p === now ? "selected" : ""}>${allowText(p)}</option>`)
+    .join("");
 function rulesForm(i) {
   const [c, tol] = clr(i),
-    // whatever it starts with is always one of the choices
-    picks = [...new Set([CLEAR, 0.25, 0.35, 0.5, 0.75, 1, tol])].sort((a, b) => a - b),
     others = movable().filter((k) => k !== i),
     tick = (k, on, t, sub) =>
       `<label class="set"><input type="checkbox" data-rule="${k}" ${on ? "checked" : ""}><span>${t}<small>${esc(sub)}</small></span></label>`;
-  return `<label class="use">How much of its front can be blocked<select data-rule="blk">${picks.map((p) => `<option value="${p}" ${p === tol ? "selected" : ""}>${allowText(p)}</option>`).join("")}</select></label>
+  return `<label class="use">How much of its front can be blocked<select data-rule="blk">${blockPicks(tol)}</select></label>
  ${
    tol < 1
      ? tick(
@@ -3073,18 +3659,23 @@ function rulesForm(i) {
      : ""
  }
  ${tick("mv", easyMove(i), "Easy to move", "It can stand in front of anything that allows it.")}
- <label class="use">How often it’s used<select id="pri" data-rule="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label>`;
+ ${standPicks(i)}
+ ${tick("hold", canHold(i), "Can hold another piece on top", "Only pieces allowed to stand on another one will go there.")}
+ <div class="use">Linked to<p class="soft">${esc(linksOf(i).length ? andList(linksOf(i).map((o) => o.name)) : "Nothing yet")}</p><button type="button" data-a="k">${linksOf(i).length ? "Change links" : "Link to other pieces"}</button></div>
+ ${tick("pw", powered(i), "Needs an outlet", "Organize tries to put it within 3 feet of one.")}`;
 }
 function setRule(i, e) {
   const k = e.dataset.rule;
   if (!k) return;
+  if (k === "stand") return setStand(i, e.value);
+  if (k === "hold") return restand(() => (i.hold = e.checked));
   let v = e.type === "checkbox" ? e.checked : k === "cl" ? parse(e.value) : +e.value;
   if (k === "cl" && !(v >= 0 && v <= 60)) {
     e.value = inch(clr(i)[0]);
     return;
   }
-  // stacked drawers share one front
-  const l = k !== "pri" && k !== "mv" && stacked()?.includes(i) ? stacked() : [i];
+  // stacked pieces share one front
+  const l = (["blk", "okm", "cl"].includes(k) && pairOf(i)) || [i];
   push();
   for (const x of l) {
     // changing the floor it needs leaves the share alone
@@ -3104,18 +3695,10 @@ function check() {
     on.slice(k + 1).forEach((b) => {
       if (!ov(box(a), box(b))) return;
       if (base(a) === b || base(b) === a) return;
-      const f = a.kind === b.kind;
       add(
         "bad",
         a.name + " and " + b.name + " overlap",
-        f && a.kind === "fridge"
-          ? "The fridges can’t be stacked."
-          : f && a.kind === "file"
-            ? "The cabinets are too heavy to stack."
-            : [a, b].some((k) => k.kind === "fridge" && k.id !== "wp") &&
-                [a, b].some((k) => k.kind === "file")
-              ? "Only the " + by("wp").name + " can go on a cabinet. This fridge is too heavy."
-              : "Move one until both have floor of their own.",
+        "Move one until both have floor of their own. If one belongs on top, set where it can stand in its placement rules.",
         [a.id, b.id],
       );
     }),
@@ -3123,13 +3706,13 @@ function check() {
   for (const i of on) {
     const b = box(i),
       s = base(i);
-    if (s?.kind === "drawer")
+    if (s && stackOn(i) === s.id)
       add(
         "warn",
-        by("dB").name + " is stacked on " + by("dA").name,
+        i.name + " is stacked on " + s.name,
         "Together they stand " +
           inch(i.h + s.h) +
-          " tall. Keep light things in both, with the heavier ones in A. Fasten the frames to each other or to the wall so they can’t tip.",
+          " tall. Keep light things in both, with the heavier ones at the bottom. Fasten them to each other or to the wall so they can’t tip.",
         [i.id],
       );
     else if (s)
@@ -3151,10 +3734,10 @@ function check() {
         "It reaches " + inch(top) + " and the ceiling there is " + inch(ceil) + ".",
         [i.id],
       );
-    if (!inCloset(i) && overWin(b, top))
+    for (const w of winsMinded().filter((w) => blocksWin(i, w)))
       add(
         "warn",
-        i.name + " covers part of window 1",
+        i.name + " covers part of " + winName(w).toLowerCase(),
         "It rises " + inch(Math.min(top - q.sill, q.winH)) + " above the bottom of the window.",
         [i.id],
       );
@@ -3290,7 +3873,7 @@ const saveUI = () => LS.set("mudroom-ui", UI);
 const wires = () =>
   tab === "layout" && (view === "inv" ? UI.iv.inv && UI.iv.m === "room" : S.today && UI.wf)
     ? S.inv
-        .map((i) => ({ i, s: SPOT[+i.id.slice(1) - 1] }))
+        .map((i) => ({ i, s: SPOT[i.id] }))
         .filter((x) => x.s && (x.s.u === "R" || S.items.some((k) => k.id === x.s.u && k.on)))
     : [];
 // "All items" always shows things where they stand today, whatever layout is being edited
@@ -3438,12 +4021,6 @@ function fitName(name, w, h, max, extra = []) {
   return up.z > flat.z * 1.3 ? { ...up, up: true } : flat;
 }
 let bad = new Set();
-const STAR =
-  Array.from({ length: 10 }, (_, k) => {
-    const a = -Math.PI / 2 + (k * Math.PI) / 5,
-      q = k % 2 ? 1.05 : 2.5;
-    return (k ? "L" : "M") + (q * Math.cos(a)).toFixed(2) + " " + (q * Math.sin(a)).toFixed(2);
-  }).join("") + "Z";
 function draw() {
   sync();
   const z = insets();
@@ -3467,8 +4044,6 @@ function draw() {
   const q = R(),
     half = q.cdw;
   let outs = "";
-  const starIcon = (x, y) =>
-    `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="3.7" fill="#15171c" stroke="#fff" stroke-width=".7"/><path transform="translate(${x} ${y})" d="${STAR}" fill="#f5df3d"/></g>`;
   const lockIcon = (x, y) =>
       `<g class="lk" pointer-events="none"><circle cx="${x}" cy="${y}" r="3.7" fill="#15171c" stroke="#fff" stroke-width=".7"/><path d="M${x - 1.2} ${y - 0.2}v-1a1.2 1.2 0 0 1 2.4 0v1" fill="none" stroke="#f5df3d" stroke-width=".75"/><rect x="${x - 1.9}" y="${y - 0.4}" width="3.8" height="2.7" rx=".5" fill="#f5df3d"/></g>`,
     hg = Math.max(0, q.closet / 2 - half);
@@ -3515,6 +4090,13 @@ function draw() {
     h +=
       `<path d="M${x - 3.4} ${y}l1.7 -2.95h3.4l1.7 2.95l-1.7 2.95h-3.4Z" fill="var(--bg)" stroke="var(--ink)" stroke-width=".5"/>` +
       T(x, y + 0.15, n, "middle", 0, 4);
+  // tapping a window opens its card. The space to tap reaches outside the wall, and outlets sit on top of it
+  for (const w of WINDOWS) {
+    const flat = w.wall === "S",
+      [x, y] = flat ? [q.w1, W] : [lx, q.w2],
+      size = (d) => (flat ? `width="${q[w.wide]}" height="${d}"` : `width="${d}" height="${q[w.wide]}"`);
+    outs += `<g class="it" data-i="win:${w.n}" tabindex="0" role="button" aria-label="${winName(w)}"><rect x="${x}" y="${y}" ${size(WALL + 7)} fill="transparent"/>${sel === "win:" + w.n ? `<rect x="${x}" y="${y}" ${size(WALL)} fill="none" stroke="var(--blue)" stroke-width="1.5"/>` : ""}</g>`;
+  }
   // while measuring, outlets always show, because that is where they are added
   (UI.show.out || room ? S.outs : []).forEach((o, n) => {
     const { x, y } = outletAt(o),
@@ -3590,15 +4172,16 @@ function draw() {
       T(cx, cy + tz * 2.5, Math.round((l * W) / 144) + " SQ FT OPEN FLOOR", "middle", 0, fs * 0.8);
   } else if (fur !== "none")
     for (const i of [...S.items]
-      .filter((i) => i.on && !(i.id === "dB" && stacked()))
+      .filter((i) => i.on && !isTop(i))
       .sort((a, b) => (a.kind === "fridge") - (b.kind === "fridge"))) {
       const b = box(i),
         f = front(i, 0),
-        // stacked drawers are one box from above, so picking either marks it
-        me = sel === i.id || (sel === "dB" && stacked()?.[0] === i),
+        pair = pairOf(i),
+        // stacked pieces are one box from above, so picking either marks it
+        me = sel === i.id || (pair && pair[1].id === sel),
         c = bad.has(i.id) ? "var(--red)" : me ? "var(--blue)" : "var(--ink)",
-        top = S.items.find((o) => o.on && o.id === "wp" && base(o) === i),
-        nam = caps(i.id === "dA" && stacked() ? pairName(i.lab, by("dB", S.items).lab, "+") : i.lab);
+        top = S.items.find((o) => o.on && o !== pair?.[1] && base(o) === i),
+        nam = caps(pair ? pairName(i.lab, pair[1].lab, "+") : i.lab);
       let lx = b.x,
         lw2 = b.w,
         ly = b.y,
@@ -3658,7 +4241,6 @@ function draw() {
         z8.x += n[0] * 2.6;
         z8.y += n[1] * 2.6;
       }
-      if (det && pri(i) === 2) outs += starIcon(i.r % 180 ? z8.x : b.x + 3.7, i.r % 180 ? b.y + 3.7 : z8.y);
       if (i.lock && (det || me))
         outs += lockIcon(i.r % 180 ? z8.x : b.x + b.w - 3.7, i.r % 180 ? b.y + b.h - 3.7 : z8.y);
       const z9 = front(i, 9),
@@ -3744,6 +4326,7 @@ function draw() {
 const small = matchMedia("(max-width:819px),(max-height:520px)"),
   // the layout buttons fold into a menu
   compact = matchMedia("(max-width:1100px),(max-height:520px)"),
+  narrow = matchMedia("(max-width:1020px)"),
   short = matchMedia("(max-height:520px) and (orientation:landscape)");
 // the controls float over the view; this is how much of each edge they take
 // room kept for the title under the Layouts button, so nothing moves when it wraps onto a second line
@@ -3753,7 +4336,12 @@ function insets() {
   // another page is showing, so the controls are hidden
   if (page !== "room" || clean) return { l: 24, r: 24, t: 24, b: 24 };
   // in Showcase the room keeps its place whether or not the controls are showing
-  if (bare) return short.matches ? { l: 24, r: 24, t: 66, b: 66 } : { l: 12, r: 12, t: 82, b: 82 };
+  if (bare) {
+    if (!short.matches) return { l: 12, r: 12, t: 82, b: 82 };
+    // the same on both sides, so the room is in the middle of a video too
+    const side = s.right - $("caseview").getBoundingClientRect().left + 10;
+    return { l: side, r: side, t: 12, b: 12 };
+  }
   const at = (id) => {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
@@ -3763,15 +4351,19 @@ function insets() {
     card = at("right") || (!fixed && at("sel")) || null,
     dock = at("dock"),
     top = at("lname");
-  if (short.matches)
+  if (short.matches) {
+    // as much on the left as the buttons on the right take, which keeps the room in the middle, under the tabs
+    const side = s.right - dock.left + 10,
+      t = at("top").bottom - s.top + 4;
     return card && card.left < s.width / 3
-      ? { l: card.right - s.left + 10, r: 136, t: 8, b: 12 }
+      ? { l: card.right - s.left + 10, r: side, t, b: 12 }
       : {
-          l: (card && view === "plan" ? top : at("tabs")).right - s.left + 8,
-          r: Math.max(card ? s.right - card.left + 10 : 0, 136),
-          t: 8,
+          l: innerWidth < 640 || (card && view === "plan") ? top.right - s.left + 8 : side,
+          r: Math.max(card ? s.right - card.left + 10 : 0, side),
+          t,
           b: at("vchip") ? s.bottom - at("vchip").top + 6 : 12,
         };
+  }
   if (small.matches)
     return {
       l: 0,
@@ -3790,12 +4382,12 @@ function insets() {
   return {
     l: left ? card.right - s.left + 16 : beside ? keep.right - s.left + 8 : 24,
     r: card && !left ? s.right - card.left + 16 : 24,
-    // in a narrower window the layout name sits on a second row
+    // in a narrower window the room goes below the layout name, and otherwise beside it
     t:
-      (at("vchip") || (keep && !beside ? keep : top.top > at("tabs").top + 20 ? top : at("tabs"))).bottom -
+      (at("vchip") || (keep && !beside ? keep : narrow.matches ? top : at("top"))).bottom -
       s.top +
       8 +
-      (!at("vchip") && !keep && top.top > at("tabs").top + 20 ? TITLE : 0),
+      (!at("vchip") && !keep && narrow.matches ? TITLE : 0),
     b: s.bottom - dock.top + 12,
   };
 }
@@ -3895,6 +4487,18 @@ function size3(w, h) {
   g3.w = w;
   g3.h = h;
 }
+// a color from the page's styles, worked out to plain red, green and blue
+function cssColor(name) {
+  const e = document.createElement("i"),
+    x = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  e.style.color = `var(${name})`;
+  document.body.append(e);
+  x.fillStyle = getComputedStyle(e).color;
+  e.remove();
+  x.fillRect(0, 0, 1, 1);
+  const [r, g, b] = x.getImageData(0, 0, 1, 1).data;
+  return new THREE.Color(r / 255, g / 255, b / 255);
+}
 function load3() {
   return window.THREE
     ? Promise.resolve()
@@ -3950,7 +4554,7 @@ function scene3() {
   g3.edges = {};
   g3.dark = dark;
   const s = (g3.s = new T.Scene());
-  s.background = new T.Color(dark ? 0x15171c : 0xffffff);
+  s.background = cssColor("--bg");
   // furniture has black outlines and gentle shading, so it stands out. The room itself is flat color.
   s.add(new T.HemisphereLight(0xffffff, 0x9a8f86, 0.85));
   const sun = new T.DirectionalLight(0xffffff, 0.45);
@@ -4186,7 +4790,7 @@ function floorPlan(asp) {
   const bl = [];
   if (UI.iv.big)
     bl.push({
-      t: "Furniture",
+      t: "Pieces",
       c: g3?.dark ? "#ffffff" : "#15171c",
       l: myFurniture()
         .sort((a, b) => b.d - a.d)
@@ -4423,7 +5027,7 @@ function invNote() {
     I = a(S.inv, flat);
   return (
     (isFloor() || !UI.iv.inv ? "" : `<b>${pl} of ${n} belongings shown.</b> `) +
-    `Set down side by side with no gaps and nothing stacked, the ${myFurniture().length} pieces of furniture would cover about <b>${B} sq ft</b> and the ${n} belongings about <b>${I} sq ft</b>. Your floor is about ${room} sq ft, not counting the closet. Their sizes are estimated from the photos, and some entries are groups drawn as one box. ` +
+    `Set down side by side with no gaps and nothing stacked, the ${myFurniture().length} pieces would cover about <b>${B} sq ft</b> and the ${n} belongings about <b>${I} sq ft</b>. Your floor is about ${room} sq ft, not counting the closet. Their sizes are estimated from the photos, and some entries are groups drawn as one box. ` +
     Object.keys(GROUPS)
       .map((g) => {
         const c = S.inv.filter((i) => groupOf(i.g) === g).length;
@@ -4564,7 +5168,7 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
       e.raycast = still;
       return e;
     };
-  s.background = new T.Color(dark ? 0x23252a : 0xf0f0ee);
+  s.background = cssColor("--room3d");
   const put = (p, w, h, d, x, y, z, c, line = true) => {
     const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c));
     if (line) m.add(edges(m.geometry));
@@ -5174,8 +5778,7 @@ function drawRoom3() {
         font = "600 40px Barlow,Arial";
       x.font = font;
       const tx = i.lab.replace("Whirl-pool", "Whirlpool"),
-        st2 = pri(i) === 2 ? 34 : 0,
-        lk = (i.lock ? 34 : 0) + st2,
+        lk = i.lock ? 34 : 0,
         tw = x.measureText(tx).width + 28 + lk,
         cw = (c2.width = Math.max(320, Math.ceil(tw) + 4)),
         mid = cw / 2;
@@ -5187,14 +5790,6 @@ function drawRoom3() {
       x.textAlign = "center";
       x.textBaseline = "middle";
       x.fillText(tx, mid + lk / 2, 33);
-      if (st2) {
-        x.fillStyle = "#f5df3d";
-        x.save();
-        x.translate(mid - tw / 2 + (i.lock ? 58 : 26), 33);
-        x.scale(6, 6);
-        x.fill(new Path2D(STAR));
-        x.restore();
-      }
       if (i.lock) {
         const u = mid - tw / 2 + 26;
         x.fillStyle = "#f5df3d";
@@ -5371,8 +5966,8 @@ const unsnap = (j) => {
   S.boxes = o.b;
   if (o.w) S.board = o.w;
   if (o.u) S.outs = o.u;
-  if (o.k !== undefined) S.set.stk = o.k;
-  S.split = !!o.p;
+  if (o.ws) S.wins = o.ws;
+  S.split = o.p || false;
   S.today = !!o.d;
   S.nm = o.n;
   if (o.st) S.start = o.st;
@@ -5383,20 +5978,19 @@ const snapS = () =>
     b: S.boxes,
     w: S.board,
     u: S.outs,
-    k: cfg("stk"),
-    p: !!S.split,
+    p: S.split || false,
     d: !!S.today,
     n: S.nm,
   });
 // what makes two layouts the same: places and sizes, whatever order the data was stored in
-const coreOf = (S, stk) =>
+const coreOf = (S) =>
   JSON.stringify([
     S.items.filter((i) => i.on).map((i) => [i.id, +i.x.toFixed(2), +i.y.toFixed(2), i.r, i.w, i.d, i.h]),
     S.boxes.map((x) => [x.id, x.u, x.l, x.o, x.rot]),
     ["wall", "p", "w", "h", "top"].map((k) => S.board[k]),
-    stk,
+    true, // used to say whether stacking was on, and saved names were compared with it
   ]);
-const core = () => coreOf(S, cfg("stk"));
+const core = () => coreOf(S);
 // Everything Reset puts back: places, sizes, names, rules, locks, outlets, boxes and the bulletin board. Things
 // that were added since don't count while they are out of the room, because Reset leaves them there.
 const wholeOf = (o, first = o) => {
@@ -5407,7 +6001,7 @@ const wholeOf = (o, first = o) => {
     o.i
       .filter((x) => x.on || had(first.i, x))
       .map((x) => [
-        ...pick(x, ["id", "name", "lab", "w", "d", "h", "n", "gap", "pw", ...OWN_RULES]),
+        ...pick(x, ["id", "name", "lab", "w", "d", "h", "n", "gap", ...OWN_RULES]),
         !!x.lock,
         !!x.gone,
         !!x.on && pick(x, ["x", "y", "r"]),
@@ -5419,7 +6013,6 @@ const wholeOf = (o, first = o) => {
       .sort(),
     o.w && [...pick(o.w, ["wall", "p", "w", "h", "top", "name"]), !!o.w.lock],
     o.u.map((x) => [x.wall, num(x.p), num(outletZ(x))]),
-    o.k,
   ]);
 };
 // whether anything has changed since the layout was loaded, saved or organized
@@ -5445,7 +6038,7 @@ const named = (n) => {
         ? layoutText(PRE[S.pre].n)
         : "Your layout",
   // undo also remembers what Reset would go back to, so undoing Organize or a loaded layout undoes that too
-  snapU = () => JSON.stringify({ ...JSON.parse(snapS()), st: S.start }),
+  snapU = () => JSON.stringify({ ...JSON.parse(snapS()), st: S.start, ws: S.wins || {} }),
   push = () => {
     past.push(snapU());
     if (past.length > 60) past.shift();
@@ -5516,7 +6109,7 @@ function turn(i) {
         return;
       }
       dr = {
-        i: i.id === "dB" && stacked() ? stacked()[0] : i,
+        i: pairOf(i)?.[0] || i,
         w: wf.dataset.w,
         b: snapS(),
         m: 0,
@@ -5541,6 +6134,12 @@ function turn(i) {
       svg.setPointerCapture(e.pointerId);
       // its card waits until the finger lifts, because opening it resizes the plan
       draw();
+      return;
+    }
+    if (winOf(g.dataset.i)) {
+      sel = g.dataset.i;
+      $("right").scrollTop = 0;
+      all();
       return;
     }
     if (g.dataset.i === "bb") {
@@ -5625,7 +6224,7 @@ function turn(i) {
     }
     const id = e.target.dataset?.i;
     if (!id) return;
-    if (id === "bb" || id.startsWith("o:")) {
+    if (id === "bb" || id.startsWith("o:") || winOf(id)) {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         sel = id;
@@ -5725,9 +6324,12 @@ $("redo").onclick = () => {
 
 const PENCIL =
   '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/></svg>';
-// the top of every card: the name, which opens for editing when tapped, and Done
+// the X at the top right of every card
+const CARD_X =
+  '<button data-a="d" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+// the top of every card: the name, which opens for editing when tapped, and the X
 const cardHead = (name, extra = "") =>
-  `<div class="hd"><h3><button data-ren aria-label="Rename ${esc(name)}"><span>${esc(name)}</span>${PENCIL}</button>${extra}</h3><button data-a="d" class="main">Done</button></div>`;
+  `<div class="hd"><h3><button data-ren aria-label="Rename ${esc(name)}"><span>${esc(name)}</span>${PENCIL}</button>${extra}</h3>${CARD_X}</div>`;
 function renameTargets() {
   if (sel === "bb") return [S.board];
   if (/^[wf]:/.test(sel)) return S.inv.filter((i) => i.id === sel.slice(2));
@@ -5749,7 +6351,7 @@ let renaming = false;
     past.push(b);
     fut = [];
     save();
-    // leave the card as it is, so a tap on Done or another button still lands
+    // leave the card as it is, so a tap on the X or another button still lands
     renaming = true;
     all();
     renaming = false;
@@ -5955,7 +6557,7 @@ function wallPicture(o) {
 }
 function drawOutletSel(e, o) {
   e.hidden = false;
-  e.innerHTML = `<div class="hd"><h3>Outlet on the ${onWall(o.wall)}</h3><button data-a="d" class="main">Done</button></div>
+  e.innerHTML = `<div class="hd"><h3>Outlet on the ${onWall(o.wall)}</h3>${CARD_X}</div>
  <div class="seg" role="group" aria-label="Which wall">${Object.entries(wall)
    .map(
      ([k, n]) =>
@@ -6100,7 +6702,7 @@ function drawBigSel(e) {
     e.hidden = true;
     return;
   }
-  const on = S.inv.filter((k) => SPOT[+k.id.slice(1) - 1]?.u === i.id);
+  const on = S.inv.filter((k) => SPOT[k.id]?.u === i.id);
   e.hidden = false;
   e.innerHTML = `${cardHead(i.name)}<p class="soft">${dims(i)}${i.est ? ", size estimated" : ""}.</p>${on.length ? `<p><b>On it today:</b> ${on.map((k) => esc(k.n)).join("; ")}.</p>` : ""}`;
   e.onclick = (v) => {
@@ -6111,7 +6713,7 @@ function drawBigSel(e) {
   };
 }
 function drawWireSel(e, i) {
-  const x = SPOT[+i.id.slice(1) - 1] || { u: "", p: [0, 0, 0], d: 0 },
+  const x = SPOT[i.id] || { u: "", p: [0, 0, 0], d: 0 },
     d = sizeOf(i),
     u = S.items.find((k) => k.id === x.u);
   e.hidden = false;
@@ -6124,8 +6726,12 @@ function drawWireSel(e, i) {
     } else if (k === "e") invEdit(i);
   };
 }
+let cardFor = null;
 function drawSel() {
   nudge = null;
+  // a card for something else starts at its top
+  if (sel !== cardFor) $("sel").scrollTop = 0;
+  cardFor = sel;
   if (foundItem()) return drawFoundSel($("sel"), foundItem());
   if (sel?.startsWith("b:")) return drawBigSel($("sel"));
   if (sel?.startsWith("w:")) {
@@ -6142,6 +6748,7 @@ function drawSel() {
     if (o) return drawOutletSel($("sel"), o);
     sel = null;
   }
+  if (winOf(sel)) return drawWinSel($("sel"), winOf(sel));
   $("sel").onchange = (e) => {
     const i = S.items.find((k) => k.id === sel);
     if (i) setRule(i, e.target);
@@ -6152,9 +6759,10 @@ function drawSel() {
   if (!i) return;
   const kept = e.dataset.for !== i.id ? [] : [...e.querySelectorAll("details[open]")].map((d) => d.className);
   e.dataset.for = i.id;
+  const pair = pairOf(i);
   e.innerHTML = `${cardHead(i.name, i.lock ? LK : "")}${
-    stacked()?.includes(i)
-      ? `<div class="seg" role="group" aria-label="Which drawers">${[...stacked()]
+    pair
+      ? `<div class="seg" role="group" aria-label="Which one">${[...pair]
           .reverse()
           .map(
             (k, n) =>
@@ -6171,8 +6779,8 @@ function drawSel() {
      (x) => `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
    )
    .join("")}`;
-  // stacked drawers move and lock as one, so those buttons act on the bottom unit and the top one follows
-  const m = stacked()?.includes(i) ? stacked()[0] : i;
+  // stacked pieces move and lock as one, so those buttons act on the bottom unit and the top one follows
+  const m = pair?.[0] || i;
   nudge = (x, y) => {
     const [a, b] = asSeen(x, y);
     place(m, m.x + a, m.y + b);
@@ -6195,7 +6803,8 @@ function drawSel() {
       m.lock = !m.lock;
       save();
       all();
-    } else if (b.dataset.a === "t") act(() => turn(m));
+    } else if (b.dataset.a === "k") linkForm(i);
+    else if (b.dataset.a === "t") act(() => turn(m));
     else if (b.dataset.a === "f") {
       if (alone) alone = null;
       else focusOn(i.id);
@@ -6213,7 +6822,7 @@ function drawSel() {
 function unit(i) {
   const n = !i;
   dlg(
-    n ? "Add a unit to try" : "Edit " + i.name,
+    n ? "Add a piece to try" : "Edit " + i.name,
     [
       ["name", "Name", i?.name || "New shoe rack"],
       ["w", "Width", i?.w || 24],
@@ -6247,7 +6856,7 @@ function unit(i) {
         sel = i.id;
       }
       i.lab ??= "";
-      setName(i, v.name || "Unit");
+      setName(i, v.name || "Piece");
       if (v.n) {
         const n = Math.round(+v.n),
           g = parse(v.gap);
@@ -6461,7 +7070,7 @@ function boxEdit(x) {
 // Whether the solver is running.
 
 let running = false;
-// How near and how visible things are from the room door.
+// How near things are to the room door, to each other and to the walls.
 
 const rodLeft = (l) =>
   R().ci - l.reduce((a, i) => a + (i.on && inCloset(i) ? (i.r % 180 ? i.d : i.w) : 0), 0);
@@ -6479,58 +7088,29 @@ const walk = (i) => {
     p = face(i);
   return Math.hypot(e.x - p.x, e.y - p.y);
 };
-function seen(i, on) {
-  if (inCloset(i)) return false;
-  const e = entry(),
-    p = face(i),
-    n = NRM[i.r],
-    dx = e.x - p.x,
-    dy = e.y - p.y,
-    d = Math.hypot(dx, dy) || 1;
-  if ((dx * n[0] + dy * n[1]) / d < 0.2) return false;
-  for (const o of on) {
-    if (o === i || o.kind === "chair" || (base(o)?.h || 0) + o.h < 45) continue;
-    const b = box(o);
-    for (let t = 0.06; t < 0.95; t += 0.05) {
-      const x = p.x + dx * t,
-        y = p.y + dy * t;
-      if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) return false;
-    }
-  }
-  return true;
-}
-const easy = (i, on) => walk(i) <= 66 && seen(i, on);
 const backGap = (i) => {
   const b = box(i),
     q = R();
   return inCloset(i) ? 0 : { 0: b.y, 90: L() - b.x - b.w, 180: q.W - b.y - b.h, 270: b.x }[i.r];
 };
-const seatGap = (i, on) =>
-  Math.min(999, ...on.filter((o) => o.kind === "shoe").map((o) => gapOf(box(i), box(o))));
 // The goals and options people can turn on, and which items need an outlet.
 
+// Every one of these applies to any piece. What is true of one piece, such as where it can stand, what it's linked
+// to or whether it needs an outlet, is a rule on that piece, and how clear a window stays is set on the window
 const GOALS = [
-  ["fr2", "Fridges side by side"],
-  ["frf", "Fridges must be on floor"],
-  ["out", "Electrical-dependent items within 3 feet of an outlet"],
-  ["met", "Metal shelves side by side"],
-  ["win4", "Window 1 clear"],
-  ["win3", "Window 2 clear"],
-  ["often", "Often-used items near the door and in view"],
-  ["seat", "Chair within 3 feet of a shoe rack"],
+  ["link", "Keep linked pieces together"],
+  ["out", "Pieces that need an outlet within 3 feet of one"],
   ["coat", 'At least 17" of closet rod free for long coats'],
   ["loose", "Room to walk with 4 loose shoes on the floor"],
+  ["win", "Windows as clear as you want them"],
 ];
+// always on, and not listed in Organize: what they ask for is set on the pieces and windows
+const ALWAYS = ["win", "chw"];
 const OPTS = [
-  [
-    "stk",
-    "Stack white drawers A and B",
-    'B goes on top of A, 59" tall together, so they take half the floor. They’re mesh, so keep them to lighter things.',
-  ],
   [
     "ext",
     "Allow outlet extenders and surge protectors",
-    "Powered items can go anywhere. The test lists what would need one.",
+    "Powered pieces can go anywhere. Checks lists what would need one.",
   ],
   [
     "min",
@@ -6538,41 +7118,11 @@ const OPTS = [
     "Keeps your current arrangement and shifts only what it must. Off rearranges everything from scratch.",
   ],
 ];
-const DEF = {
-    fr2: true,
-    frf: false,
-    out: true,
-    met: true,
-    win4: true,
-    win3: false,
-    often: true,
-    seat: true,
-    loose: true,
-    chw: true,
-    coat: true,
-    ext: false,
-    min: false,
-    stk: true,
-  },
-  cfg = (k) => k === "chw" || (S.set[k] ?? DEF[k]);
-// goals that name an item follow its current name
-const goalText = (k, t) =>
-  k === "stk"
-    ? "Stack " + pairName(...["dA", "dB"].map((d) => midName(by(d, S.items))))
-    : k === "seat"
-      ? withNames(t, ["ch"])
-      : t;
-const powered = (i) => i.kind === "fridge" || i.pw;
-const overWin3 = (b, top) => {
-  const q = R();
-  return top > q.sill + 1 && L() - b.x - b.w < 18 && ov(b, { x: L() - 18, y: q.w2, w: 18, h: q.w2w });
-};
-// outlets sit low on the wall. A solid cabinet standing right in front hides one
-const covers = (i, f) => {
-  const s = base(i);
-  return !inCloset(i) && f(box(i), (s ? s.h : 0) + i.h);
-};
+const DEF = { link: true, out: true, coat: true, loose: true, ext: false, min: false },
+  cfg = (k) => ALWAYS.includes(k) || (S.set[k] ?? DEF[k]);
+const powered = (i) => !!(i.pw ?? i.kind === "fridge");
 const outlets = () => S.outs.map(outletAt);
+// outlets sit low on the wall. A solid cabinet standing right in front hides one
 const reach = (i, l) => {
   const b = box(i),
     far = (p, k) =>
@@ -6591,9 +7141,7 @@ const reach = (i, l) => {
 
 // Loose shoes: four land in a messy 22 x 14 patch in front of the main shoe rack (or just inside the door), and each extra four adds a patch further out
 function shoePatch(l, n = 4) {
-  const k = l
-      .filter((i) => i.on && i.kind === "shoe" && !inCloset(i))
-      .sort((a, b) => pri(b) - pri(a) || walk(a) - walk(b))[0],
+  const k = l.filter((i) => i.on && i.kind === "shoe" && !inCloset(i)).sort((a, b) => walk(a) - walk(b))[0],
     d = 14 * Math.ceil(n / 4);
   if (!k) return { x: 4, y: doorEnd(), w: d, h: 22 };
   const z = front(k, d);
@@ -6671,22 +7219,13 @@ const shoesOk = (l, n = 4) => !cutOff(l, [shoePatch(l, n)]).length;
 function goalState(l) {
   const on = l.filter((i) => i.on),
     k = (n) => on.filter((i) => i.kind === n),
-    pair = (a) => (a.length > 1 ? gapOf(box(a[0]), box(a[1])) <= 3 : null),
     pw = on.filter(powered),
-    fr = k("fridge"),
-    sh = k("shoe"),
-    ch = k("chair"),
-    hi = on.filter((i) => pri(i) === 2);
+    ch = k("chair");
   return {
-    fr2: pair(fr),
-    frf: fr.length ? !fr.some(base) : null,
+    link: linkPairs(l).length ? !linksApart(l).length : null,
     out: pw.length ? pw.every((i) => reach(i, l) <= 36) : null,
-    met: pair(k("metal")),
-    win4: on.length ? !on.some((i) => covers(i, overWin)) : null,
-    win3: on.length ? !on.some((i) => covers(i, overWin3)) : null,
-    often: hi.length ? hi.every((i) => easy(i, on)) : null,
+    win: on.length && winsMinded().length ? !winsBlocked(on).length : null,
     chw: ch.length ? ch.every((i) => backed(i, l)) : null,
-    seat: ch.length && sh.length ? ch.some((i) => seatGap(i, on) <= 36) : null,
     coat: on.length ? rodLeft(l) >= 17 : null,
     loose: on.length ? shoesOk(l) : null,
   };
@@ -6700,19 +7239,43 @@ const missed = (l) => {
 // Finds a layout: take units out, put each back in its best spot, keep improvements.
 
 const RATE = 420; // tries per second on an ordinary laptop
+// how much a broken link counts against a layout, and how often linked pieces are moved as a group
+const LINKED = { cost: 45, group: 0.5 };
 async function solve(list, fresh, ms, opt = {}) {
   const min = !opt.free;
-  const w = clone(list),
-    A = by("dA", w),
-    B = by("dB", w),
-    pairUp = cfg("stk") && A?.on && B?.on;
-  if (pairUp) {
-    A.h += B.h;
-    B.on = false;
-    // the pair is placed as one, by the stricter of their rules
-    A.blk = Math.min(clr(A)[1], clr(B)[1]);
-    A.okm = A.okm && B.okm;
-  }
+  const w = clone(list);
+  // a stack is placed as one piece, by the stricter of their rules. A locked top on an unlocked bottom stays apart
+  const duos = canPair(w)
+    .filter(([a, b]) => a.lock || !b.lock || isAtop(a, b))
+    .map(([a, b]) => {
+      const was = { h: a.h, blk: a.blk, okm: a.okm };
+      a.blk = Math.min(clr(a)[1], clr(b)[1]);
+      a.okm = a.okm && b.okm;
+      a.h += b.h;
+      a.duo = 1;
+      b.on = false;
+      return { a, b, was };
+    });
+  // what each piece is linked to. A stack stands in for both of its pieces
+  const stand = (i) => duos.find((k) => k.b === i)?.a || i,
+    linked = new Map();
+  if (cfg("link"))
+    for (const [a, b] of linkPairs([...w.filter((i) => i.on), ...duos.map((k) => ({ ...k.b, on: true }))])) {
+      const [p, q] = [a, b].map((i) => stand(w.find((k) => k.id === i.id)));
+      if (p === q) continue;
+      linked.set(p, (linked.get(p) || new Set()).add(q));
+      linked.set(q, (linked.get(q) || new Set()).add(p));
+    }
+  const mates = (i) => [...(linked.get(i) || [])].filter((o) => o.on);
+  const linkCost = (i) => {
+    if (!linked.has(i)) return 0;
+    let c = 0;
+    for (const o of mates(i))
+      if (!together(i, o, mates)) c += LINKED.cost + Math.min(12, gapOf(box(i), box(o)) / 6);
+      // side by side along a wall is better than around a corner
+      else if (i.r !== o.r) c += 2;
+    return c;
+  };
   const from = new Map(w.map((i) => [i.id, [i.x, i.y, i.r]])),
     isNew = (i) => fresh.has(i.id);
   let sd = opt.seed || 7;
@@ -6728,7 +7291,7 @@ async function solve(list, fresh, ms, opt = {}) {
     if (inCloset(i)) return v + (cfg("coat") && rodLeft(w) < 17 ? 1 : 0);
     if (i.kind === "chair" && !backed(i)) v += 1;
     const c = clr(i);
-    if (s && ((opt.noBase && !i.lock) || w.some((o) => o !== i && o.on && base(o) === s))) v += 1;
+    if (s && w.some((o) => o !== i && o.on && base(o) === s)) v += 1;
     if ((s ? s.h : 0) + i.h > ceilAt(b)) v += 2;
     if (ov(b, { x: 0, y: 0, w: q.closet, h: q.cdw })) v += 2;
     if (onDoor(b) || onSwitch(b, (s ? s.h : 0) + i.h)) v += 2;
@@ -6761,10 +7324,6 @@ async function solve(list, fresh, ms, opt = {}) {
       b = box(i),
       e = entry();
     let c = 0;
-    if (cfg("seat")) {
-      const g = seatGap(i, on);
-      if (g < 900) c += g / 3 + (g > 36 ? 25 : 0);
-    }
     for (const o of on)
       if (o !== i) {
         const g = gapOf(b, box(o));
@@ -6774,16 +7333,17 @@ async function solve(list, fresh, ms, opt = {}) {
     if (cfg("chw") && !backed(i)) c += 40;
     return c;
   };
+  // how many windows it helps to block by more than they allow
+  const minded = winsMinded(),
+    winCost = (i) => minded.filter((k) => blocksWin(i, k) && winCover(k, w).f > winAllows(k)).length;
   const soft = (i) => {
     const b = box(i),
       s = base(i),
       f = from.get(i.id);
-    let c = 0;
+    let c = linkCost(i);
     if (!min) {
       // starting over: score the goals, not the moves
-      if (cfg("win4") && covers(i, overWin)) c += 30;
-      if (cfg("win3") && covers(i, overWin3)) c += 30;
-      if (s && cfg("frf")) c += 45;
+      c += 30 * winCost(i);
       c += power(i);
       if (!inCloset(i))
         c +=
@@ -6792,20 +7352,6 @@ async function solve(list, fresh, ms, opt = {}) {
             i,
             w.filter((o) => o.on),
           ).all;
-      if ((i.kind === "fridge" && cfg("fr2")) || (i.kind === "metal" && cfg("met")))
-        for (const o of w)
-          if (o !== i && o.on && o.kind === i.kind) {
-            const g = gapOf(b, box(o));
-            if (g > 3) c += (i.kind === "fridge" ? 11 : 6) + Math.min(8, g / 10);
-          }
-      if (cfg("often")) {
-        const p = pri(i),
-          d = walk(i);
-        if (p === 2) {
-          const on = w.filter((o) => o.on);
-          c += d / 5 + (d > 66 ? 20 : 0) + (seen(i, on) ? 0 : 30) + 50 * (inCloset(i) ? 0 : cover(i, on).all);
-        } else if (p === 0) c += Math.max(0, 75 - d) / 6;
-      } else if (i.kind === "shoe") c += walk(i) / 30;
       if (i.kind === "chair") c += chairCost(i);
       if (opt.avoid && !i.lock) {
         const a = opt.avoid[i.id];
@@ -6819,20 +7365,10 @@ async function solve(list, fresh, ms, opt = {}) {
     }
     if (inCloset(i)) c += isNew(i) ? 8 + i.w / 2 : 4;
     else {
-      if (cfg("win4") && covers(i, overWin)) c += 22;
-      if (cfg("win3") && covers(i, overWin3)) c += 22;
+      c += 22 * winCost(i);
     }
     c += power(i);
     if (i.kind === "chair") c += chairCost(i);
-    if (i.kind === "fridge" && cfg("fr2"))
-      for (const o of w)
-        if (o !== i && o.on && o.kind === "fridge") {
-          const p = box(o);
-          c += Math.min(
-            16,
-            Math.max(0, b.x - p.x - p.w, p.x - b.x - b.w, b.y - p.y - p.h, p.y - b.y - b.h) / 3,
-          );
-        }
     return c;
   };
   const total = () => {
@@ -6880,9 +7416,9 @@ async function solve(list, fresh, ms, opt = {}) {
           if (k.r % 180) out.push([z.x, z.y, k.r], [z.x, z.y + z.h - i.w, k.r]);
           else out.push([z.x, z.y, k.r], [z.x + z.w - i.w, z.y, k.r]);
         }
-    if (i.id === "wp" && !opt.noBase)
+    if (canTop(i) && !i.duo)
       for (const k of w)
-        if (k.on && k.kind === "file" && k.h < 40 && !w.some((z) => z !== i && z.on && base(z) === k)) {
+        if (k !== i && holdsNow(k) && !w.some((z) => z !== i && z.on && base(z) === k)) {
           const b = box(k);
           if (k.r % 180) {
             const x = k.r === 90 ? b.x + b.w - i.d : b.x;
@@ -6952,6 +7488,9 @@ async function solve(list, fresh, ms, opt = {}) {
           if (b.length) out.add(b[Math.floor(rnd() * b.length)]);
         }
         for (let k = 0; k < n; k++) out.add(free[Math.floor(rnd() * free.length)]);
+        // linked pieces often have to move as a group to end up together
+        if (linked.size && rnd() < LINKED.group)
+          for (const i of [...out]) for (const o of mates(i)) if (!o.lock) out.add(o);
         for (const i of w)
           if (i.on && !i.lock) {
             const s = base(i);
@@ -7031,14 +7570,13 @@ async function solve(list, fresh, ms, opt = {}) {
   return inWork(() => {
     back0(bs);
     const ok = best.h === 0 && !check().some((x) => x.lv === "bad");
-    if (pairUp) {
-      A.h -= B.h;
-      for (const k of ["blk", "okm"]) {
-        const was = by("dA", list)[k];
-        if (was === undefined) delete A[k];
-        else A[k] = was;
-      }
-      Object.assign(B, { on: true, x: A.x, y: A.y, r: A.r });
+    for (const { a, b, was } of duos) {
+      delete a.duo;
+      for (const k in was)
+        if (was[k] === undefined) delete a[k];
+        else a[k] = was[k];
+      [b.x, b.y, b.r] = atop(a, b);
+      b.on = true;
     }
     return { ok, items: w, score: best };
   });
@@ -7081,7 +7619,6 @@ const XF = {
   num: ["Number of shelves", 4],
   gap: ["Clear space between shelves", 13],
   pull: ["Open space needed in front", 18],
-  pri: ["How often it’s used", "1", { 1: "Sometimes", 2: "Often", 0: "Rarely" }],
   pow: ["Needs an outlet", "no", { no: "No", yes: "Yes" }],
 };
 function drawAdd(ty = "shelf") {
@@ -7109,7 +7646,7 @@ function drawAdd(ty = "shelf") {
     fd("w", "Width", d[0]) +
     fd("d", "Depth", d[1]) +
     fd("h", "Height", d[2]) +
-    (old ? [] : ty === "box" ? t.f : [...t.f, "pri"]).map((k) => fd(k, ...XF[k])).join("");
+    (old ? [] : t.f).map((k) => fd(k, ...XF[k])).join("");
   $("addn").textContent = (old ? "" : "Sizes are typical ones, so enter yours. ") + (t?.t || "");
   $("a-type").onchange = (e) => {
     drawAdd(e.target.value);
@@ -7180,17 +7717,13 @@ async function relayout(adds, what, again, gentle) {
   busyUI(true);
   tell(true, "Working out a layout…");
   try {
-    // starting over: first try with every fridge on the floor, then allow one on the short cabinet
-    let res = await solve(S.items, fresh, free ? 6000 : adds.length || fresh.size ? 3200 : 2600, {
-      ...opt,
-      noBase: free && cfg("frf"),
-    });
-    if (free && !res.ok && cfg("frf")) res = await solve(S.items, fresh, 4000, opt);
-    // a try can miss a goal that another start would meet, so give it two more
+    let res = await solve(S.items, fresh, free ? 6000 : adds.length || fresh.size ? 3200 : 2600, opt);
+    // a try can miss a goal that another start would meet, so give it a few more
     const short = (l) => {
       work = l;
       try {
-        return missed(l).length;
+        // a link is something the person asked for by name, so keeping it outweighs a goal or two
+        return missed(l).length + (goalState(l).link === false && cfg("link") ? 2 : 0);
       } finally {
         work = null;
       }
@@ -7200,7 +7733,6 @@ async function relayout(adds, what, again, gentle) {
       const t = await solve(S.items, fresh, 5000, {
         ...opt,
         seed: (opt.seed || 7) + k * 7919,
-        noBase: cfg("frf"),
       });
       if (t.ok && short(t.items) < short(res.items)) res = t;
     }
@@ -7212,13 +7744,14 @@ async function relayout(adds, what, again, gentle) {
     } // folded chairs can also slide in edge-on
     if (res.ok) {
       S.items = res.items;
-      S.split = S.today = false;
+      findApart();
+      S.today = false;
       if (free) for (const x of S.boxes) x.u = null;
       S.items.forEach((i) => delete i.nu);
       const mv = S.items.filter(
         (i) =>
           i.on &&
-          !(i.id === "dB" && stacked()) &&
+          !isTop(i) &&
           !fresh.has(i.id) &&
           (Math.hypot(i.x - was.get(i.id)[0], i.y - was.get(i.id)[1]) > 0.3 || i.r !== was.get(i.id)[2]),
       );
@@ -7249,8 +7782,8 @@ async function relayout(adds, what, again, gentle) {
           : mv.length
             ? mv.length +
               (mv.length > 1
-                ? (nu.length ? " other" : "") + " units move. "
-                : (nu.length ? " other" : "") + " unit moves. ") +
+                ? (nu.length ? " other" : "") + " pieces move. "
+                : (nu.length ? " other" : "") + " piece moves. ") +
               (free && miss.length
                 ? "Goals not met: " + miss.join("; ") + ". "
                 : free
@@ -7283,7 +7816,7 @@ async function relayout(adds, what, again, gentle) {
       hit.length
         ? hit.map((h) => "It fits if you take out: " + h + ".")
         : [
-            "Taking out any one smaller unit doesn’t free enough room either. Try a narrower or shallower size.",
+            "Taking out any one smaller piece doesn’t free enough room either. Try a narrower or shallower size.",
           ],
       (adds.length
         ? "Your layout is unchanged, and the item is under “Not in the room”."
@@ -7396,7 +7929,6 @@ $("add").onsubmit = async (e) => {
     mine: 1,
     ...(cl === undefined ? {} : { cl }),
     ...(val("pow") === "yes" ? { pw: 1 } : {}),
-    ...(val("pri") ? { pri: +val("pri") } : {}),
     ...o,
   });
   if (ty === "box") {
@@ -7594,27 +8126,11 @@ $("presets").onclick = async (e) => {
 {
   const row = ([k, t, n]) =>
     `<label class="set"><input type="checkbox" id="s-${k}"><span>${esc(t)}${n ? `<small>${esc(n)}</small>` : ""}</span><b id="g-${k}"></b></label>`;
-  $("ogoals").innerHTML = GOALS.map(row).join("");
+  const goals = GOALS.filter(([k]) => !ALWAYS.includes(k));
+  $("ogoals").innerHTML = goals.map(row).join("");
   $("oopts").innerHTML = OPTS.map(row).join("");
-  for (const [k] of [...GOALS, ...OPTS])
+  for (const [k] of [...goals, ...OPTS])
     $("s-" + k).onchange = (e) => {
-      if (k === "stk") {
-        push();
-        const was = stacked();
-        S.set.stk = e.target.checked;
-        S.split = false;
-        if (was && !S.set.stk) {
-          const b = was[1];
-          b.nu = 1;
-          b.lock = false;
-          b.r = 0;
-          place(b, L() / 2 - b.w / 2, R().W / 2 - b.d / 2);
-          sel = "dB";
-        }
-        save();
-        all();
-        return;
-      }
       S.set[k] = e.target.checked;
       save();
       drawIss();
@@ -7623,13 +8139,13 @@ $("presets").onclick = async (e) => {
 }
 function drawLocks() {
   const on = S.items.filter((i) => i.on),
-    n = on.filter((i) => i.lock && !(i.id === "dB" && stacked())).length + (S.board.lock ? 1 : 0),
+    n = on.filter((i) => i.lock && !isTop(i)).length + (S.board.lock ? 1 : 0),
     e = $("locks");
   e.children[0].textContent = "Keep in place (" + n + " locked)";
   const f = document.activeElement?.dataset?.k;
   e.children[2].innerHTML = [
     ["bb", boardName(), S.board.lock],
-    ...on.filter((i) => !(i.id === "dB" && stacked())).map((i) => [i.id, unitName(i), i.lock]),
+    ...on.filter((i) => !isTop(i)).map((i) => [i.id, unitName(i), i.lock]),
   ]
     .map(
       ([k, t, v]) =>
@@ -7648,13 +8164,12 @@ $("locks").onchange = (e) => {
 function drawGoals() {
   drawLocks();
   const g = goalState(S.items);
-  for (const [k, t] of [...GOALS, ...OPTS])
-    if (k === "stk" || k === "seat") $("s-" + k).nextSibling.firstChild.data = goalText(k, t);
   for (const e of document.querySelectorAll("[data-nm]")) {
     const i = by(e.dataset.nm, S.items);
-    if (i) e.textContent = withNames(e.dataset.nm === "ch" ? "chair" : "Whirlpool", [i.id]);
+    if (i) e.textContent = withNames("chair", [i.id]);
   }
   for (const [k] of GOALS) {
+    if (ALWAYS.includes(k)) continue;
     const e = $("g-" + k),
       on = cfg(k),
       v = g[k];
@@ -7664,7 +8179,7 @@ function drawGoals() {
       e.textContent = "Off";
       e.className = "off";
     } else if (v === null) {
-      e.textContent = "No units";
+      e.textContent = k === "link" ? "No links" : "No pieces";
       e.className = "off";
     } else if (v) e.textContent = "Met";
     else if (k === "out" && cfg("ext")) e.textContent = "With extender";
@@ -7709,7 +8224,7 @@ function drawWf() {
   $("wfc").disabled = !S.today;
   $("wfgo").hidden = !!S.today;
   $("wfn").textContent = S.today
-    ? "Everything where it was when the furniture went in."
+    ? "Everything where it was when the pieces went in."
     : "Only in the starting layout, because that’s where each one’s position is known.";
   const w = wires();
   $("wfk").hidden = !w.length;
@@ -7784,18 +8299,14 @@ const sig = () =>
         i.d,
         i.h,
         i.lock,
-        i.pri,
-        i.blk,
-        i.okm,
-        i.mv,
-        i.cl,
-        i.pw,
+        ...OWN_RULES.map((k) => i[k]),
         i.name,
       ]),
     S.board,
     S.outs,
     S.boxes,
     S.set,
+    S.wins,
     S.room,
   ]);
 // works out the results without saving, so just opening the planner never counts as a change
@@ -7813,7 +8324,7 @@ function runTest() {
       .map((x) => [x.h, x.t]),
   }));
   const goals = GOALS.filter(([k]) => cfg(k) && g[k] !== null).map(([k, n]) => ({
-    n: goalText(k, n),
+    n,
     k,
     f: g[k] === false && !(k === "out" && cfg("ext")) ? [[GWHY[k]?.() || "Not met.", ""]] : [],
     x: k === "out" && g[k] === false && cfg("ext") ? "Met with an extender." : "",
@@ -7837,14 +8348,11 @@ function runTest() {
   };
 }
 const GWHY = {
+  link: linkWhy,
   loose: () =>
     cutOff(S.items, [shoePatch(S.items)])
       .map((i) => i.name)
       .join(", ") + " can’t be reached without stepping on or moving shoes.",
-  fr2: () => "The fridges stand apart.",
-  met: () => "The metal shelves stand apart.",
-  frf: () =>
-    by("wp", S.items).name + " is on the " + midName(base(by("wp", S.items)) || by("fS", S.items)) + ".",
   out: () => {
     const on = S.items.filter((i) => i.on);
     return (
@@ -7858,26 +8366,10 @@ const GWHY = {
         .join(". ") + "."
     );
   },
-  win4: () =>
-    S.items
-      .filter((i) => i.on && covers(i, overWin))
-      .map((i) => i.name)
-      .join(" and ") + " in front of it.",
-  win3: () =>
-    S.items
-      .filter((i) => i.on && covers(i, overWin3))
-      .map((i) => i.name)
-      .join(" and ") + " in front of it.",
-  often: () => {
-    const on = S.items.filter((i) => i.on);
-    return (
-      on
-        .filter((i) => pri(i) === 2 && !easy(i, on))
-        .map((i) => i.name + (walk(i) > 66 ? " is too far from the door" : " is out of sight from the door"))
-        .join(". ") + "."
-    );
-  },
-  seat: () => withNames("The chair is farther than that from both shoe racks.", ["ch"]),
+  win: () =>
+    winsBlocked(S.items)
+      .map((w) => winName(w) + ": " + winSays(w))
+      .join(" "),
   coat: () => "Only " + inch(Math.max(0, rodLeft(S.items))) + " is free.",
 };
 const TI = (k) =>
@@ -7904,7 +8396,7 @@ function drawTest() {
   $("tres").innerHTML = t.none
     ? "<p>The room is empty, so there’s nothing to check.</p>"
     : (n
-        ? `<ul class="tl">${bad.map((x) => `<li>${TI()}<div><b>${esc(boardText(x.n))}</b>${why(x)}${x.k ? `<button data-off="${x.k}">I don’t mind this</button>` : ""}</div></li>`).join("")}</ul>`
+        ? `<ul class="tl">${bad.map((x) => `<li>${TI()}<div><b>${esc(boardText(x.n))}</b>${why(x)}${x.k ? `<button data-off="${x.k}">${x.k === "link" ? "Unlink them" : "I don’t mind this"}</button>` : ""}</div></li>`).join("")}</ul>`
         : `<p>Everything can be reached and nothing is in the way.</p>`) +
       `<details ${n ? "" : "open"}><summary>${ok.length} passed</summary><ul class="tl">${ok.map((x) => `<li>${TI(1)}<div><b>${esc(boardText(x.n))}</b>${x.x ? "<p>" + esc(x.x) + "</p>" : ""}</div></li>`).join("")}</ul></details>` +
       (t.tips.length
@@ -7914,7 +8406,10 @@ function drawTest() {
 $("tres").onclick = (e) => {
   if (running) return;
   const k = e.target.dataset.off;
-  if (k) {
+  // these two are set on the pieces and windows, so that's where they change. Undo brings them back
+  if (k === "link") unlinkApart();
+  else if (k === "win") setWin(winsBlocked(S.items), 1);
+  else if (k) {
     S.set[k] = false;
     save();
     all();
@@ -8268,7 +8763,7 @@ function drawFurniture() {
       l.length
         ? `<section><h3>${t}<small class="soft">${l.length}</small></h3>${l.map(f).join("")}</section>`
         : "";
-  $("cnt").textContent = some(all.length, "piece of furniture", "pieces of furniture");
+  $("cnt").textContent = some(all.length, "piece", "pieces");
   $("furn").innerHTML =
     '<div class="cols">' +
     part(
@@ -9124,11 +9619,7 @@ $("chips").onclick = $("saved").onclick = async (e) => {
     resize(S.items);
     if (!S.items.some((i) => i.id === "ch")) S.items.push(clone(ITEMS.find((i) => i.id === "ch")));
     S.today = false;
-    {
-      const a = by("dA", S.items),
-        b = by("dB", S.items);
-      S.split = !(a.x === b.x && a.y === b.y && a.r === b.r);
-    }
+    findApart();
     S.boxes = clone(s.boxes || []);
     if (s.board) S.board = clone(s.board);
     if (bn) S.board.name = bn;
@@ -9452,13 +9943,13 @@ $("baresnap").onclick = takePicture;
 const TURN = 12; // seconds for one full turn
 let spinning = 0,
   recording = null;
-// Top down or 3D. Only the 3D room can turn, so Spin and Video wait for it
+// Top down or 3D. Only the 3D room can turn, so Spin and Video are only there in 3D
 function drawShowcase() {
   for (const b of $("caseview").querySelectorAll("button")) {
     b.classList.toggle("on", b.dataset.case === view);
     b.setAttribute("aria-pressed", b.dataset.case === view);
   }
-  for (const k of ["barespin", "barerec"]) $(k).disabled = view !== "3d";
+  for (const k of ["barespin", "barerec"]) $(k).hidden = view !== "3d";
 }
 $("caseview").onclick = (e) => {
   const k = e.target.dataset.case;
@@ -9636,7 +10127,7 @@ function viewTips() {
   if (pane === "show")
     return [
       "Layers change what you see, not the layout. Organize still counts what’s hidden.",
-      "Outlines let you see through the furniture.",
+      "Outlines let you see through the pieces.",
       "Outlets are the yellow plugs.",
       ...(view === "plan"
         ? ["Drafting details: item widths, a 1-foot grid, light switch, closet rod and ceiling slope."]
@@ -9646,8 +10137,15 @@ function viewTips() {
   if (pane === "see")
     return [
       "This shows everything you own, whatever layout you’re working on.",
-      "Turn furniture or belongings off to see just the other.",
+      "Turn pieces or belongings off to see just the other.",
       "Labels can name each kind of thing, or every item.",
+    ];
+  if (bare && view === "plan")
+    return [
+      "Switch to 3D to spin the room or record a video.",
+      "Picture saves what you see. None of the buttons are in it.",
+      "Tap the room to hide the buttons, and again to bring them back.",
+      "To leave out names or outlets, tap Edit, then the three dots, then Layers.",
     ];
   if (bare)
     return [
@@ -9670,20 +10168,24 @@ function viewTips() {
     return [
       "Drag to turn the room. Pinch or scroll to zoom.",
       "Tap an item to rename, turn or lock it. Focus shows it up close.",
-      ...(UI.show.out ? ["Yellow plugs are outlets, shown even behind furniture. Tap one to move it."] : []),
-      "To move furniture, switch to Top down and drag.",
+      ...(UI.show.out
+        ? ["Yellow plugs are outlets, shown even behind other things. Tap one to move it."]
+        : []),
+      "To move a piece, switch to Top down and drag.",
     ];
   return [
-    "Drag furniture to move it. Tap it to rename, turn or lock it.",
+    "Drag a piece to move it. Tap it to rename, turn or lock it.",
+    "Tap a window to say how much of it can be blocked.",
     "Tap a blue measurement to change the size of the room.",
     ...(UI.show.out ? ["Yellow plugs are outlets. Drag one along the walls, or tap it for its height."] : []),
+    "Linked pieces are ones Organize tries to keep together. Tap a piece, then Placement rules, to link it.",
     "A heavier edge is an item’s front. Ovals are 4 loose shoes.",
     ...(S.boxes.length ? ["A yellow number counts the boxes you added."] : []),
     ...(UI.show.det || tab === "room"
       ? [
           "Grid squares are 1 foot. S is the light switch.",
           "Dashed lines are overhead: the closet rod and where the ceiling starts to slope.",
-          "An X is open shelves or stacked bins. A padlock means locked, a star means used often.",
+          "An X is open shelves or stacked bins. A padlock means locked.",
         ]
       : []),
   ];
@@ -9713,12 +10215,23 @@ function drawTips(open = tipsPinned) {
 {
   window.addEventListener("resize", placeTips);
   const w = $("helpw");
+  let leaving = 0;
   $("help").onclick = () => {
     tipsPinned = !tipsPinned;
     drawTips();
   };
-  w.onpointerenter = (e) => e.pointerType === "mouse" && drawTips(true);
-  w.onpointerleave = (e) => e.pointerType === "mouse" && drawTips();
+  w.onpointerenter = (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(leaving);
+    // coming back leaves the text as it was, scrolled to the same place
+    if ($("tipbox").hidden) drawTips(true);
+  };
+  // a moment's wait, so the mouse can cut the corner on its way from the button to the text
+  w.onpointerleave = (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(leaving);
+    leaving = setTimeout(() => drawTips(), 300);
+  };
   // tapping anywhere else, or Escape, puts them away
   document.addEventListener("pointerdown", (e) => {
     if (w.contains(e.target)) return;
@@ -9780,13 +10293,13 @@ function placeSaveButtons() {
 }
 placeSaveButtons();
 compact.addEventListener("change", placeSaveButtons);
-// The three pages (Room, Inventory, What Goes Where), and the panels that open over the room.
+// The pages (Room, Inventory, What Goes Where and Settings), and the panels that open over the room.
 
 const PANES = {
   lay: "Layouts",
   chk: "Checks",
   arr: "Organize",
-  add: "Add furniture",
+  add: "Add a piece",
   show: "Layers",
   see: "Layers",
   room: "Measurements",
@@ -9832,19 +10345,21 @@ function setPage(k) {
   page = k;
   if (k === "room") unzoom();
   pageZoom();
-  for (const b of $("tabs").children) {
+  for (const b of [...$("tabs").children, $("gear")]) {
     b.classList.toggle("on", b.dataset.page === k);
     b.setAttribute("aria-current", b.dataset.page === k ? "page" : "false");
   }
   $("g-inv").hidden = k !== "inv";
   $("g-place").hidden = k !== "place";
+  $("g-set").hidden = k !== "set";
   $("left").classList.toggle("paged", k !== "room");
+  drawTabColors();
   if (k === "inv") drawInv();
   sel = null;
   setPane("");
 }
-$("tabs").onclick = (e) => {
-  const k = e.target.dataset.page;
+$("top").onclick = (e) => {
+  const k = e.target.closest("button")?.dataset.page;
   if (k && !running) setPage(k);
 };
 document.addEventListener("click", (e) => {
@@ -9883,6 +10398,61 @@ document.addEventListener("keydown", (e) => {
     all();
   }
 });
+// The bar along the top: the tabs, which scroll sideways when they don't all fit, the gear, and the tab colors chosen in
+// Settings.
+
+const TAB_COLORS = ["gray", "yellow", "pages"];
+function drawTabColors() {
+  const on = TAB_COLORS.includes(UI.tabs) ? UI.tabs : "gray";
+  document.documentElement.dataset.tabs = on;
+  document.documentElement.dataset.page = page;
+  for (const b of $("tabcolors").children) {
+    b.classList.toggle("on", b.dataset.v === on);
+    b.setAttribute("aria-pressed", b.dataset.v === on);
+  }
+}
+$("tabcolors").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  UI.tabs = b.dataset.v;
+  saveUI();
+  drawTabColors();
+};
+// a tab fades out at an edge where there are more
+function fadeTabs() {
+  const t = $("tabs"),
+    left = t.scrollWidth - t.clientWidth - t.scrollLeft;
+  t.classList.toggle("before", t.scrollLeft > 2);
+  t.classList.toggle("after", left > 2);
+}
+function showTab(b) {
+  const t = $("tabs"),
+    a = t.getBoundingClientRect(),
+    r = b.getBoundingClientRect(),
+    // clear of the fade
+    m = 34;
+  if (t.scrollWidth <= t.clientWidth) return fadeTabs();
+  if (r.left < a.left + m) t.scrollLeft -= a.left + m - r.left;
+  else if (r.right > a.right - m) t.scrollLeft += r.right - a.right + m;
+  fadeTabs();
+}
+$("tabs").addEventListener("scroll", fadeTabs, { passive: true });
+$("tabs").addEventListener("focusin", (e) => showTab(e.target));
+// a mouse wheel only goes up and down
+$("tabs").addEventListener(
+  "wheel",
+  (e) => {
+    const t = $("tabs");
+    if (t.scrollWidth <= t.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    t.scrollLeft += e.deltaY;
+  },
+  { passive: false },
+);
+new ResizeObserver(() => {
+  const on = $("tabs").querySelector(".on");
+  on ? showTab(on) : fadeTabs();
+}).observe($("tabs"));
 // On a phone, a tap on empty space hides the buttons, and another brings them back.
 
 // The buttons keep their place while hidden, so the room doesn't move or change size.
@@ -9968,6 +10538,8 @@ function show() {
   $("three").setAttribute("aria-label", v ? "3D view of every item" : "3D view of the room");
   $("labs").hidden = !v;
   $("left").classList.toggle("flat", view === "plan");
+  // the open tab matches the color behind the room
+  $("left").classList.toggle("in3d", view === "3d");
   for (const [id, on] of [
     ["v-plan", view === "plan"],
     ["v-3d", view === "3d"],
