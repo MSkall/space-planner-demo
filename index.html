@@ -254,12 +254,21 @@ body {
   display: inline-grid;
   place-items: center;
 }
-#lname {
+#lhead {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   left: var(--l);
   top: var(--t);
-  max-width: min(360px, calc(100% - 200px));
+  max-width: min(420px, calc(100% - 200px));
+  display: flex;
+  gap: 8px;
+}
+#lmore {
+  display: none;
+  flex: none;
+  min-height: 48px;
+}
+#lname {
   min-height: 48px;
   display: flex;
   align-items: center;
@@ -381,7 +390,7 @@ body {
 #chk i {
   font-style: normal;
 }
-/* two groups: ways of looking at the room, and ways of changing it. Yellow is kept for buttons that act at once */
+/* what is here depends on what you are doing: see dock.js */
 #dock {
   position: absolute;
   z-index: 2;
@@ -390,32 +399,116 @@ body {
   transform: translateX(-50%);
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 10px;
+  min-height: 60px;
   pointer-events: none;
 }
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px;
-  border-radius: 14px;
+#dock.away {
+  visibility: hidden;
+}
+#dock > * {
   pointer-events: auto;
 }
-.bar small {
-  padding: 0 6px 0 10px;
-  font-size: 15px;
-  color: var(--soft);
+#dock [data-when] {
+  display: none;
 }
-.bar button {
+#dock[data-mode="look"] [data-when~="look"],
+#dock[data-mode="start"] [data-when~="start"],
+#dock[data-mode="review"] [data-when~="review"] {
+  display: flex;
+}
+.bar {
+  padding: 5px;
+  border-radius: 14px;
+}
+.bar .seg {
+  flex: 1;
+}
+.big {
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 60px;
+  padding: 0 26px;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#steps {
+  gap: 10px;
+}
+#steps button {
+  display: flex;
+}
+#steps b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 15px;
+  background: var(--fill);
+  color: var(--ink);
+}
+#steps .main b {
+  background: var(--bg);
+}
+#dmorew {
+  position: relative;
+}
+#dmore {
+  width: 60px;
+  min-height: 60px;
+  border-radius: 14px;
+}
+.pop {
+  display: none;
+  flex-direction: column;
+  padding: 7px;
+  border-radius: 14px;
+}
+.pop.open {
+  display: flex;
+}
+.pop button {
+  border: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  text-align: left;
+  white-space: nowrap;
+  background: none;
+}
+.pop button:hover {
+  background: var(--fill);
+}
+#dmenu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 210px;
+}
+#review {
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+}
+#review > div {
+  display: flex;
+  gap: 6px;
+}
+#review button {
   border: 0;
   min-height: 48px;
   white-space: nowrap;
 }
-.bar > button {
-  background: none;
-}
-.bar > button[aria-expanded="true"] {
-  background: var(--fill);
+#rvmsg {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
 }
 .seg {
   display: flex;
@@ -538,7 +631,7 @@ button.write {
 #left.paged #tools,
 #left.paged #keep,
 #left.paged #helpw,
-#left.paged #lname,
+#left.paged #lhead,
 #left.paged #vchip {
   display: none;
 }
@@ -713,31 +806,44 @@ button.write {
   border-radius: 2px;
   margin-right: 4px;
 }
-/* smaller windows: the toolbar moves aside for an open panel */
-@media (min-width: 820px) and (max-width: 1100px) and (min-height: 521px) {
-  #left.open #dock {
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+/* the layout buttons fold into a menu beside the name */
+@media (max-width: 1100px), (max-height: 520px) {
+  #lmore {
+    display: grid;
   }
-}
-@media (min-width: 820px) and (max-width: 1560px) and (min-height: 521px) {
-  #left.open #dock {
-    left: calc((100% - 392px) / 2);
-  }
-  #left.open .bar small {
+  #keep {
     display: none;
+    z-index: 4;
   }
-  #left.open:has(#right[data-on="lay"]) #dock {
-    left: calc(50% + 172px);
+  #keep.open,
+  #keep.naming {
+    display: block;
+  }
+  #svrow {
+    flex-direction: column;
+    gap: 0;
+    min-width: 200px;
+    padding: 7px;
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    box-shadow: 0 6px 24px #0000002e;
+  }
+  #keep #svrow button {
+    min-height: 46px;
+    border: 0;
+    box-shadow: none;
+    text-align: left;
+    background: none;
   }
 }
 /* tablets and narrow windows: the pages get their own row */
 @media (max-width: 1020px) and (min-height: 521px) {
-  .bar small {
-    display: none;
+  .big {
+    padding: 0 18px;
+    font-size: 17px;
   }
-  #lname,
+  #lhead,
   #tools {
     top: calc(var(--t) + 58px);
   }
@@ -774,32 +880,51 @@ button.write {
   #chk b:empty::after {
     content: "OK";
   }
-  #dock,
-  #left.open #dock {
+  #dock {
     left: var(--l);
     right: var(--r);
     transform: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: end;
+    gap: 8px;
+    min-height: 116px;
   }
   .bar {
     padding: 4px;
   }
-  .bar small {
-    display: none;
+  .big {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    min-height: 54px;
   }
-  .bar > button {
-    flex: 1 1 auto;
-    min-height: 44px;
+  #steps {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 8px;
+  }
+  #steps button {
+    flex: 1;
     padding: 0 8px;
-    font-size: 15px;
+    font-size: 16px;
   }
-  .bar .seg {
-    flex: 4 1 auto;
+  #dmore {
+    width: 54px;
+    min-height: 54px;
   }
-  #lname {
-    max-width: calc(100% - 110px);
+  #review {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px;
+  }
+  #review > div button {
+    flex: 1;
+    padding: 0 6px;
+    border: 1px solid var(--edge);
+  }
+  #lhead {
+    max-width: calc(100% - 104px);
   }
   #tabs {
     left: var(--l);
@@ -816,12 +941,12 @@ button.write {
     padding-right: var(--r);
   }
   #tip {
-    bottom: calc(var(--b) + 116px);
+    bottom: calc(var(--b) + 124px);
     max-width: calc(100% - 136px);
     font-size: 15px;
   }
   #helpw {
-    bottom: calc(var(--b) + 116px);
+    bottom: calc(var(--b) + 124px);
   }
   #svform {
     width: calc(100vw - var(--l) - var(--r));
@@ -833,7 +958,6 @@ button.write {
     flex: 1;
   }
   .bar .seg button {
-    min-height: 38px;
     padding: 0 8px;
     font-size: 15px;
   }
@@ -882,13 +1006,13 @@ button.write {
     --t: max(10px, env(safe-area-inset-top));
     --b: max(10px, env(safe-area-inset-bottom));
   }
-  #lname {
-    max-width: 200px;
+  #lhead {
+    max-width: 262px;
   }
   #lname i {
     display: none;
   }
-  #lname,
+  #lhead,
   #tools {
     top: var(--t);
   }
@@ -898,11 +1022,6 @@ button.write {
   }
   #keep {
     top: calc(var(--t) + 50px);
-  }
-  #keep button {
-    min-height: 40px;
-    padding: 0 10px;
-    font-size: 15px;
   }
   #helpw {
     left: calc(var(--l) + 110px);
@@ -948,6 +1067,7 @@ button.write {
     padding: 0 14px;
   }
   #lname,
+  #lmore,
   #tools button {
     min-height: 44px;
   }
@@ -957,8 +1077,7 @@ button.write {
   #chk b:empty::after {
     content: "OK";
   }
-  #dock,
-  #left.open #dock {
+  #dock {
     left: auto;
     right: var(--r);
     transform: none;
@@ -966,32 +1085,49 @@ button.write {
     align-items: stretch;
     gap: 6px;
     width: 116px;
-    height: min(300px, calc(100% - var(--t) - var(--b) - 50px));
   }
   .bar {
-    flex: 3 1 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 4px;
+    padding: 3px;
   }
-  .bar:first-child {
-    flex: 4 1 0;
-  }
-  .bar small {
-    display: none;
-  }
-  .bar .seg {
-    flex: 3 1 0;
+  .bar .seg,
+  #steps {
     flex-direction: column;
     padding: 2px;
+    gap: 6px;
   }
-  .bar > button,
+  .bar .seg {
+    gap: 0;
+  }
   .bar .seg button {
-    flex: 1 1 0;
-    min-height: 0;
+    min-height: 36px;
     padding: 0;
-    font-size: 14.5px;
+    font-size: 15px;
+  }
+  .big {
+    min-height: 46px;
+    padding: 0 4px;
+    gap: 6px;
+    font-size: 15px;
+  }
+  #steps b {
+    display: none;
+  }
+  #steps button {
+    font-size: 14px;
+  }
+  #dmore {
+    width: 100%;
+    min-height: 40px;
+  }
+  #dmenu {
+    right: calc(100% + 8px);
+    bottom: 0;
+  }
+  #dock[data-mode="review"] {
+    left: calc(var(--l) + 164px);
+    width: auto;
+    min-height: 0;
+    align-items: flex-end;
   }
   #vchip {
     left: calc(var(--l) + 164px);
@@ -1459,12 +1595,18 @@ dialog label {
 <nav id="tabs" aria-label="Pages"><button data-page="room">Room</button><button data-page="inv">Inventory</button><button data-page="place">What Goes Where</button></nav>
 <div id="stage"><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas></div>
 <p id="toast" role="status"></p>
-<button id="lname" class="float" data-open="lay" aria-expanded="false" aria-label="Layouts"><span><i>Layout: </i><b id="modet"></b></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+<div id="lhead"><button id="lname" class="float" data-open="lay" aria-expanded="false" aria-label="Layouts"><span><i>Layout: </i><b id="modet"></b></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><button id="lmore" class="float ic" aria-label="Save and other layout options" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>
 <div id="tools"><button id="chk" class="float" data-open="chk" aria-expanded="false"></button><div class="pair"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button></div><button id="reset" class="float" hidden>Reset</button></div>
-<div id="keep"><div id="svrow" class="pair"><button id="svnow" class="float">Save</button><button id="svnew" class="float">Save as new</button></div><form id="svform" class="float" hidden><input id="svname" aria-label="Layout name" placeholder="Name this layout" maxlength="60" enterkeyhint="done"><button class="main">Save</button><button type="button" id="svno">Cancel</button></form></div>
+<div id="keep"><div id="svrow" class="pair"><button id="svnow" class="float">Save</button><button id="svnew" class="float">Save as new</button><button id="tostart" class="float">Revert to start</button></div><form id="svform" class="float" hidden><input id="svname" aria-label="Layout name" placeholder="Name this layout" maxlength="60" enterkeyhint="done"><button class="main">Save</button><button type="button" id="svno">Cancel</button></form></div>
 <div id="helpw"><div id="tipbox" class="float" hidden></div><button id="help" class="float" aria-expanded="false" aria-controls="tipbox"><b aria-hidden="true">?</b><span>Tips</span></button></div>
 <div id="vchip" class="float" hidden><span id="vname"></span><button id="vopt">Options</button><button id="vdone" class="main">Done</button></div>
-<div id="dock"><div class="float bar" role="group" aria-label="Views"><small>Views</small><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div><button data-open="show" aria-expanded="false">Show</button></div><div class="float bar" role="group" aria-label="Edit"><small>Edit</small><button data-open="room" aria-expanded="false">Measurements</button><button data-open="add" aria-expanded="false">Add item</button><button data-open="arr" aria-expanded="false">Organize</button></div></div>
+<div id="dock" data-mode="look">
+<div class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
+<button class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
+<div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add furniture</button></div>
+<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add item</button><button data-open="show">Names and outlines</button></div></div>
+<div id="review" class="float" data-when="review"><button id="rvmsg"></button><div><button id="keepit" class="main">Keep it</button><button id="another">Try another</button><button id="putback">Put it back</button></div></div>
+</div>
 <p id="tip"></p>
 <div id="sel" class="float" hidden></div>
 <div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
@@ -1486,7 +1628,7 @@ dialog label {
   <details><summary>Always on</summary><p class="soft"><small> no blocked doors, drawers or shelves; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the <span data-nm="wp">Whirlpool</span> can go on the short cabinet; the <span data-nm="ch">chair</span> keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
  
  <div class="slot"></div>
- <div class="foot"><button type="button" class="write" id="relay">Organize the room</button><button type="button" id="again">Try another</button></div></section>
+ <div class="foot"><button type="button" class="write" id="relay">Organize the room</button><button type="button" id="again" hidden>Try another</button></div></section>
 <section data-pane="add">
  <form id="add"> <div class="fields" id="addf"></div><p class="soft" id="addn"></p>
  <div class="row"><button class="write" type="submit" id="addgo">Add to the room</button></div>
@@ -1498,10 +1640,14 @@ dialog label {
  <h3>Furniture</h3><div class="seg" id="ofur" role="group" aria-label="Furniture"><button data-v="full">Solid</button><button data-v="wire">Outlines</button><button data-v="none">Hidden</button></div>
  <label class="set"><input type="checkbox" id="olab"><span>Names</span></label>
  <label class="set" id="odetw"><input type="checkbox" id="odet"><span>Drafting details<small>Item widths, foot grid, light switch, closet rod and ceiling slope.</small></span></label>
+ <label class="set"><input type="checkbox" id="wfc"><span>Inventory items<small id="wfn"></small></span></label>
+ <button type="button" id="wfgo">Revert to start and show them</button>
+ <p id="wfk" hidden></p>
  <p class="soft">The room’s own measurements always show in the top-down view.</p>
 </section>
 <section data-pane="see">
  <p class="soft">This shows everything you own, whatever layout you’re working on.</p>
+ <p id="seenote"></p>
  <div class="row"><button data-m="floor">Laid out</button><button data-m="room">Where it started</button></div>
  <div id="astrip"><label><input type="checkbox" id="abig">Large items</label><label><input type="checkbox" id="ainv">Inventory items</label><select id="aout" aria-label="How large items are drawn"><option value="1">Large items: outlines</option><option value="">Large items: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
 </section>
@@ -1524,12 +1670,10 @@ dialog label {
 </div>
 <section class="page" id="g-inv" aria-labelledby="cnt" hidden><div class="wrap">
  <div class="ph"><h2 id="cnt">Inventory</h2><div class="row"><button data-m="room">See it in the room</button><button data-m="floor">Lay it all out</button></div></div>
- <p>A sample inventory. Tap anything to rename it or change where it lives. Contents of closed or cloudy bins are marked, since I can’t see inside.</p>
+ <p>A sample inventory. Tap anything to see its place in the room or edit it. Contents of closed or cloudy bins are marked, since I can’t see inside.</p>
  <div id="filters"><input id="q" type="search" placeholder="Search" aria-label="Search inventory"><select id="fc" aria-label="Category"></select><select id="fs" aria-label="Season"></select><select id="fg" aria-label="Arrange by"><option value="g">Arrange by category</option><option value="h">Arrange by where it goes</option></select><button id="addi" class="main">Add an item</button></div>
  <details id="del" hidden><summary></summary><div class="row"></div></details>
  <div id="list"></div>
- <label id="wf" hidden><input type="checkbox" id="wfc"><span>Show my stuff on the plan and in 3D</span></label>
- <p id="wfk" hidden></p>
 </div></section>
 <section class="page" id="g-place" aria-labelledby="ptt" hidden><div class="wrap">
  <div class="ph"><h2 id="ptt">What Goes Where</h2><button id="copy">Copy as text</button></div>
@@ -3094,12 +3238,14 @@ function draw() {
 // Fits the room to the part of the view that buttons and cards don't cover.
 
 const small = matchMedia("(max-width:819px),(max-height:520px)"),
+  // the layout buttons fold into a menu
+  compact = matchMedia("(max-width:1100px),(max-height:520px)"),
   short = matchMedia("(max-height:520px) and (orientation:landscape)");
 // the controls float over the view; this is how much of each edge they take
 function insets() {
   const s = $("stage").getBoundingClientRect();
   // another page is showing, so the controls are hidden
-  if (!$("dock").offsetWidth) return { l: 24, r: 24, t: 24, b: 24 };
+  if (page !== "room") return { l: 24, r: 24, t: 24, b: 24 };
   const at = (id) => {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
@@ -3113,22 +3259,22 @@ function insets() {
     top = at("lname");
   if (short.matches)
     return card && card.left < s.width / 3
-      ? { l: card.right - s.left + 10, r: s.right - dock.left + 10, t: 8, b: 12 }
+      ? { l: card.right - s.left + 10, r: 136, t: 8, b: 12 }
       : {
           l: (card && view === "plan" ? top : at("tabs")).right - s.left + 8,
-          r: s.right - Math.min(card?.left ?? 1e4, dock?.left ?? 1e4) + 10,
+          r: Math.max(card ? s.right - card.left + 10 : 0, 136),
           t: 8,
-          b: at("vchip") ? s.bottom - at("vchip").top + 6 : 12,
+          b: at("vchip") ? s.bottom - at("vchip").top + 6 : review ? s.bottom - dock.top + 6 : 12,
         };
   if (small.matches)
     return {
       l: 0,
       r: 0,
-      t: (at("vchip") || at("keep") || top).bottom - s.top + 6,
+      t: (at("vchip") || top).bottom - s.top + 6,
       b: s.bottom - Math.min(card?.top ?? 1e4, (hint || dock)?.top ?? 1e4) + 8,
     };
   const left = card && card.left < s.width / 3,
-    keep = card && !left && view === "plan" && at("keep"),
+    keep = card && !left && view === "plan" && !compact.matches && at("keep"),
     // beside an open card the plan moves over, so it has to clear the Save buttons too
     beside = keep && card.left - keep.right > 520;
   return {
@@ -4179,19 +4325,20 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
 // where it is when you finish.
 
 let alone = null;
-const aloneItem = () => alone && S.items.find((i) => i.id === alone && i.on);
 function focusOn(id) {
   const i = S.items.find((k) => k.id === id && k.on);
   if (!i) return;
-  const n = NRM[i.r],
-    b = box(i),
-    front = Math.atan2(n[0], n[1]),
-    // of the two corners in front of it, look from the one nearer the middle of the room
-    side = (s) =>
-      Math.sin(front + s) * (L() / 2 - b.x - b.w / 2) + Math.cos(front + s) * (R().W / 2 - b.y - b.h / 2),
-    q = 0.62;
+  const b = box(i);
   alone = sel = id;
   view = "3d";
+  lookAt(b.x + b.w / 2, b.y + b.h / 2, NRM[i.r]);
+}
+// turns the room so a spot that faces direction n can be seen from the front, a little to one side
+function lookAt(x, y, n) {
+  const front = Math.atan2(n[0], n[1]),
+    // of the two sides, the one nearer the middle of the room
+    side = (s) => Math.sin(front + s) * (L() / 2 - x) + Math.cos(front + s) * (R().W / 2 - y),
+    q = 0.62;
   turnTo(front + (side(q) > side(-q) ? q : -q));
 }
 // turns the room the short way round, and zooms back out if you were too close to see all of it
@@ -4215,25 +4362,128 @@ function turnTo(a) {
 }
 // follows the selection: picking something else shows that instead, and picking nothing brings everything back
 function syncFocus() {
+  if (sel?.startsWith("f:") && view !== "3d") sel = null;
   if (!alone) return;
   if (view !== "3d" || !sel || pane) alone = null;
+  else if (sel.startsWith("f:")) return;
   else if (sel !== alone) alone = S.items.some((i) => i.id === sel && i.on) ? sel : null;
 }
 // The card floats over the room without moving it. If the picked item is under the card, the card changes sides.
 function placeCard() {
   const e = $("sel"),
-    i = S.items.find((k) => k.id === sel && k.on);
+    i = S.items.find((k) => k.id === sel && k.on),
+    f = foundItem(),
+    z = f && homeZone(f.h);
   e.classList.remove("flip");
-  if (view !== "3d" || !i || !g3?.c || e.hidden || (small.matches && !short.matches)) return;
-  const b = box(i),
+  if (view !== "3d" || !(i || z) || !g3?.c || e.hidden || (small.matches && !short.matches)) return;
+  const b = i ? box(i) : { ...z, h: z.d },
     r = e.getBoundingClientRect(),
     s = $("three").getBoundingClientRect(),
     p = new THREE.Vector3(
       b.x + b.w / 2 - L() / 2,
-      (base(i)?.h || 0) + i.h / 2,
+      i ? (base(i)?.h || 0) + i.h / 2 : (z.z0 + z.z1) / 2,
       b.y + b.h / 2 - R().W / 2,
     ).project(g3.c);
   if (s.left + ((p.x + 1) / 2) * s.width > r.left - 40) e.classList.add("flip");
+}
+// Where one belonging lives: its unit and shelf, or its spot in the closet, on the door or on the board.
+
+// a box in the room: x, y from the corner of walls A and D, z up from the floor, and which way it faces
+function homeZone(h) {
+  const q = R(),
+    in3 = (x, y, w, d, z0, z1, face) => ({ x, y, w, d, z0, z1, face }),
+    unit = S.items.find((i) => i.id === unitOf(h) && i.on);
+  if (unit) {
+    const b = box(unit),
+      up = base(unit)?.h || 0,
+      l = +(h.match(/^(?:mA|mB|bk)(\d)$/)?.[1] || 0),
+      z = l && isShelf(unit) ? levZ(unit, l) : 0,
+      top = l && isShelf(unit) ? z + (l === 1 ? 14 : spec(unit).gap - 0.5) : unit.h;
+    return { ...in3(b.x, b.y, b.w, b.h, up + z, up + top, NRM[unit.r]), unit: unit.id };
+  }
+  const front = [0, 1];
+  if (h === "rod") return in3(1, -q.cd / 2 - 8, q.ci - 2, 16, q.rod - 42, q.rod + 1, front);
+  if (h === "cshelf")
+    return in3(0.5, -q.cd + 0.5, q.ci - 1, 11.5, q.rod + 6.6, Math.min(q.H - 2, q.rod + 20), front);
+  if (h === "cfloor") return in3(1, -q.cd + 1, q.ci - 2, q.cd - 2, 0.2, 14, front);
+  if (h === "hooks") return in3(0.6, q.dh + 2, 5, q.dw - 4, 34, 72, NRM[270]);
+  if (h === "cork") {
+    const b = S.board,
+      z = boardZ(),
+      up = b.wall === "W" || b.wall === "E";
+    return {
+      ...in3(
+        b.wall === "E" ? L() - 2 : up ? 0 : b.p,
+        b.wall === "S" ? q.W - 2 : up ? b.p : 0,
+        up ? 2 : b.w,
+        up ? b.w : 2,
+        z,
+        z + b.h,
+        NRM[{ N: 0, E: 90, S: 180, W: 270 }[b.wall]],
+      ),
+    };
+  }
+  return null;
+}
+const foundItem = () => (sel?.startsWith("f:") ? S.inv.find((i) => "f:" + i.id === sel) : null);
+// Shows it in the room. Things without a place yet, or whose unit isn't in this layout, can't be shown.
+function showPlace(i) {
+  const z = homeZone(i.h);
+  if (!z) return false;
+  if (UI.show.fur === "none") {
+    UI.show.fur = "full";
+    saveUI();
+  }
+  inventoryAt = $("g-inv").scrollTop;
+  setPage("room");
+  sel = "f:" + i.id;
+  alone = z.unit || "place";
+  view = "3d";
+  lookAt(z.x + z.w / 2, z.y + z.d / 2, z.face);
+  show();
+  return true;
+}
+let inventoryAt = 0;
+function drawFoundSel(e, i) {
+  const n = S.inv.filter((k) => k.h === i.h).length - 1;
+  e.hidden = false;
+  e.innerHTML = `${cardHead(i.n)}<p>Its place: <b>${esc(homeName(i.h))}${/^(mA|mB|bk)\d$/.test(i.h) ? " shelf" : ""}</b>${n ? `, with ${n} other ${n > 1 ? "things" : "thing"}` : ""}.</p>${i.t ? `<p class="soft">${esc(i.t)}.</p>` : ""}<div class="acts"><button data-a="e">Edit</button><button data-a="b">Back to inventory</button></div>`;
+  e.onclick = (v) => {
+    const k = v.target.closest("button")?.dataset.a;
+    if (k === "e") invEdit(i);
+    else if (k === "b") {
+      setPage("inv");
+      $("g-inv").scrollTop = inventoryAt;
+    } else if (k === "d") {
+      sel = null;
+      all();
+    }
+  };
+}
+// after an edit from the card, follow the thing to its new place
+function afterEdit(i) {
+  if (!sel?.startsWith("f:")) return;
+  if (!S.inv.includes(i) || !showPlace(i)) sel = null;
+  all();
+}
+// a blue outline around the shelf or spot, drawn over everything so it can't be missed
+function drawPlace({ T, s, dark }, X, Z) {
+  const i = foundItem(),
+    z = i && homeZone(i.h);
+  if (!z) return;
+  const g = new T.BoxGeometry(z.w + 0.8, z.z1 - z.z0, z.d + 0.8),
+    c = dark ? 0x97a4ff : 0x2b3cc4,
+    m = new T.Mesh(
+      g,
+      new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.28, depthWrite: false }),
+    );
+  m.add(new T.LineSegments(new T.EdgesGeometry(g), new T.LineBasicMaterial({ color: c, depthTest: false })));
+  m.position.set(X(z.x + z.w / 2), (z.z0 + z.z1) / 2, Z(z.y + z.d / 2));
+  m.traverse((o) => {
+    o.raycast = () => {};
+    o.renderOrder = 7;
+  });
+  s.add(m);
 }
 // Draws the room and what is in it in 3D.
 
@@ -4268,7 +4518,7 @@ function drawRoom3() {
       const e = { W: [0.5, 0], E: [-0.5, 0], N: [0, 0.5], S: [0, -0.5] }[b.wall],
         side = b.wall === "W" || b.wall === "E";
       // outlines only while something else is in the close-up
-      if (aloneItem()) return gh(s, w, h, d, x, y, z, true);
+      if (alone) return gh(s, w, h, d, x, y, z, true);
       bx(s, w, h, d, x, y, z, 0x8a5a34).raycast = () => {};
       return bx(s, side ? w : w - 3, h - 3, side ? d - 3 : d, x + e[0], y, z + e[1], c);
     };
@@ -4304,10 +4554,10 @@ function drawRoom3() {
     S.outs.forEach((o, n) => {
       const { x: ox, y: oy } = outletAt(o),
         size = sel === "o:" + n ? 12 : 8,
-        m = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: !!aloneItem(), transparent: true }));
+        m = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: !!alone, transparent: true }));
       m.scale.set(size, size, 1);
       // when one item is shown alone, outlets go behind it, so there they stand clear of their wall
-      const [ix, iy] = aloneItem() ? { N: [0, 5], S: [0, -5], E: [-5, 0], W: [5, 0] }[o.wall] : [0, 0];
+      const [ix, iy] = alone ? { N: [0, 5], S: [0, -5], E: [-5, 0], W: [5, 0] }[o.wall] : [0, 0];
       m.position.set(X((o.wall === "E" ? lx : ox) + ix), outletZ(o), Z(oy + iy));
       m.renderOrder = 8;
       if (all3) m.raycast = () => {};
@@ -4387,12 +4637,11 @@ function drawRoom3() {
         if (x.s.u === i.id)
           wire(x, g, -w / 2 + x.s.p[0] + x.s.d[0] / 2, x.s.p[2], -d / 2 + x.s.p[1] + x.s.d[1] / 2);
       if (!all3 || UI.iv.big) {
-        const near = aloneItem();
         // when one item is being shown it is always solid, and the rest are plain, faint blocks
-        if (near && near !== i) gh(g, w, h, d, 0, h / 2, 0, true);
-        else unitBody((all3 ? UI.iv.out : fur === "wire" && !near) ? gh : bx, g, i, !!near);
+        if (alone && alone !== i.id) gh(g, w, h, d, 0, h / 2, 0, true);
+        else unitBody((all3 ? UI.iv.out : fur === "wire" && !alone) ? gh : bx, g, i, !!alone);
         // whatever is picked gets a blue outline
-        if (!all3 && sel === i.id) {
+        if (!all3 && (sel === i.id || alone === i.id)) {
           const o = new T.LineSegments(
             new T.EdgesGeometry(new T.BoxGeometry(w + 1.2, h + 1.2, d + 1.2)),
             new T.LineBasicMaterial({ color: dark ? 0x97a4ff : 0x2b3cc4 }),
@@ -4406,7 +4655,7 @@ function drawRoom3() {
         if (UI.iv.big) lab3(g, [0, h, 0], i.name, 0, "b:" + i.id);
         continue;
       }
-      if (sel !== i.id && (!UI.show.lab || aloneItem())) continue;
+      if (sel !== i.id && alone !== i.id && (!UI.show.lab || alone)) continue;
       const c2 = document.createElement("canvas");
       const x = c2.getContext("2d"),
         font = "600 40px Barlow,Arial";
@@ -4419,7 +4668,7 @@ function drawRoom3() {
         mid = cw / 2;
       c2.height = 64;
       x.font = font;
-      x.fillStyle = sel === i.id ? "#2b3cc4" : "#15171c";
+      x.fillStyle = sel === i.id || alone === i.id ? "#2b3cc4" : "#15171c";
       x.fillRect(mid - tw / 2, 4, tw, 56);
       x.fillStyle = "#fff";
       x.textAlign = "center";
@@ -4452,14 +4701,7 @@ function drawRoom3() {
       sp.userData.id = i.id;
       s.add(sp);
     }
-  if (
-    tab !== "room" &&
-    !all3 &&
-    fur === "full" &&
-    !aloneItem() &&
-    cfg("loose") &&
-    S.items.some((i) => i.on)
-  ) {
+  if (tab !== "room" && !all3 && fur === "full" && !alone && cfg("loose") && S.items.some((i) => i.on)) {
     const z = shoePatch(S.items),
       v = z.h > z.w;
     for (const [a, b, t] of [
@@ -4481,6 +4723,7 @@ function drawRoom3() {
       m.rotation.y = t;
     }
   }
+  if (!all3) drawPlace(k3, X, Z);
   ren();
 }
 // Renders 3D and handles turning, zooming and tapping.
@@ -4816,7 +5059,7 @@ function turn(i) {
   };
   // tapping a measurement opens the field that sets it
   const field = (g) => {
-    if (pane !== "room") setPane("room", $("dock").querySelector('[data-open="room"]'));
+    if (pane !== "room") setPane("room", $("dmore"));
     openField(g.dataset.f);
   };
   svg.addEventListener("click", (e) => {
@@ -4944,7 +5187,7 @@ const cardHead = (name, extra = "") =>
   `<div class="hd"><h3><button data-ren aria-label="Rename ${esc(name)}"><span>${esc(name)}</span>${PENCIL}</button>${extra}</h3><button data-a="d" class="main">Done</button></div>`;
 function renameTargets() {
   if (sel === "bb") return [S.board];
-  if (sel?.startsWith("w:")) return S.inv.filter((i) => "w:" + i.id === sel);
+  if (/^[wf]:/.test(sel)) return S.inv.filter((i) => i.id === sel.slice(2));
   const i = S.items.find((k) => k.id === sel || "b:" + k.id === sel);
   return i ? [i] : [];
 }
@@ -5231,6 +5474,7 @@ function drawWireSel(e, i) {
   };
 }
 function drawSel() {
+  if (foundItem()) return drawFoundSel($("sel"), foundItem());
   if (sel?.startsWith("b:")) return drawBigSel($("sel"));
   if (sel?.startsWith("w:")) {
     const i =
@@ -6203,6 +6447,9 @@ const busyUI = (on) => {
   running = on;
   for (const k of ["addgo", "relay", "again", "fix"]) if ($(k)) $(k).disabled = on;
   $("stage").style.opacity = on ? 0.55 : 1;
+  // with no panel open there is nowhere else to say it
+  $("toast").textContent = on && !pane ? "Trying another arrangement…" : "";
+  drawDock();
 };
 // Runs the solver on the current room and applies the result.
 
@@ -6376,26 +6623,58 @@ const more = (m) => {
   if (m.length)
     $("res").insertAdjacentHTML("beforeend", "<ul>" + m.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>");
 };
-$("again").onclick = async () => {
+// After Organize: keep the new arrangement, try another, or put everything back.
+
+let review = null;
+const reviewing = () => review && review.core === core();
+// runs the solver, and on success closes the panel so the result can be seen
+async function organize(another) {
   if (running) return;
+  const before = reviewing() ? review.before : snapS(),
+    was = core();
   push();
-  await relayout([], "", true);
+  const ok = await relayout([], "", another);
   more(settle());
   if (S.nm?.n === "New arrangement") named("New arrangement");
   save();
   lastSel = sel;
-  all();
+  if (ok && core() !== was) {
+    review = { before, core: core() };
+    sel = null;
+    if (view === "inv") view = "3d";
+    setPane("");
+  } else {
+    // nothing changed: say why, in the panel this was started from
+    const k = $("res").closest("[data-pane]").dataset.pane;
+    if (pane !== k) setPane(k);
+    else all();
+  }
+}
+$("again").onclick = () => organize(true);
+$("relay").onclick = () => organize();
+$("another").onclick = () => organize(true);
+$("keepit").onclick = () => {
+  // if this began as one of your own layouts, offer its name, so keeping it updates that layout
+  const n = JSON.parse(review.before).n?.n;
+  askName(true, saved.some((x) => x.name === n) ? n : "");
 };
-$("relay").onclick = async () => {
-  if (running) return;
+$("putback").onclick = () => {
+  if (running || !review) return;
   push();
-  await relayout([]);
-  more(settle());
-  if (S.nm?.n === "New arrangement") named("New arrangement");
+  unsnap(review.before);
+  review = null;
   save();
-  lastSel = sel;
   all();
 };
+$("rvmsg").onclick = () => setPane("chk", $("rvmsg"));
+function drawReview() {
+  if (review && !reviewing()) review = null;
+  if (!review) return;
+  const n = [...S.test.rules, ...S.test.goals].filter((x) => x.f.length).length;
+  $("rvmsg").innerHTML =
+    TI(!n) +
+    `<span>New arrangement, ${n ? n + (n > 1 ? " things" : " thing") + " to fix" : "all good"}</span>`;
+}
 // What happens when an item is added.
 
 $("add").onsubmit = async (e) => {
@@ -6742,13 +7021,14 @@ $("odet").onchange = (e) => setShow({ det: e.target.checked });
 // The layout name, the inventory toggle, and trouble spots.
 
 function drawWf() {
-  $("wf").hidden = !(tab === "layout" && S.today && view !== "inv");
-  if (tab === "layout" && view === "inv") {
-    $("wfk").hidden = false;
-    $("wfk").innerHTML = invNote();
-    return;
-  }
-  $("wfc").checked = UI.wf;
+  if (view === "inv") $("seenote").innerHTML = invNote();
+  // I only know where each thing sat at the start, so they can't be placed in any other layout
+  $("wfc").checked = UI.wf && S.today;
+  $("wfc").disabled = !S.today;
+  $("wfgo").hidden = !!S.today;
+  $("wfn").textContent = S.today
+    ? "Everything where it was when the furniture went in."
+    : "Only in the starting layout, because that’s where each one’s position is known.";
   const w = wires();
   $("wfk").hidden = !w.length;
   if (w.length) {
@@ -6772,6 +7052,11 @@ $("wfc").onchange = (e) => {
   UI.wf = e.target.checked;
   saveUI();
   all();
+};
+$("wfgo").onclick = () => {
+  UI.wf = true;
+  saveUI();
+  revertToStart();
 };
 function drawName() {
   $("modet").textContent = layName();
@@ -7134,6 +7419,7 @@ function invEdit(i) {
       save();
       drawInv();
       drawSheet();
+      afterEdit(i);
     },
     n
       ? null
@@ -7143,12 +7429,14 @@ function invEdit(i) {
           save();
           drawInv();
           drawSheet();
+          afterEdit(i);
         },
   );
 }
 $("list").onclick = (e) => {
   const b = e.target.closest("button");
-  if (b) invEdit(S.inv.find((i) => i.id === b.dataset.i));
+  const i = b && S.inv.find((k) => k.id === b.dataset.i);
+  if (i && !showPlace(i)) invEdit(i);
 };
 $("addi").onclick = () => invEdit();
 for (const k of ["q", "fc", "fs", "fg"]) $(k).addEventListener("input", drawInv);
@@ -7252,25 +7540,34 @@ function drawSaveButton() {
     // anything that isn’t stored yet can be saved, including what Organize just made
     changed = mine || ready ? (S.nm ? S.nm.s !== core() : !S.pre) : true,
     homes = mine && S.inv.some((i) => mine.homes?.[i.id] !== undefined && mine.homes[i.id] !== i.h);
+  $("tostart").disabled = S.pre === "now" || (S.nm?.n === PRE.now.n && S.nm.s === core());
   $("svnow").disabled = !(changed || homes);
   $("svnow").setAttribute("aria-label", mine ? "Save changes to " + mine.name : "Save this layout");
 }
-function askName(open) {
+function askName(open, name) {
   $("svrow").hidden = open;
   $("svform").hidden = !open;
+  $("keep").classList.toggle("naming", open);
   if (!open) return;
   const e = $("svname");
-  e.value = currentSave() || !S.nm || Object.values(PRE).some((p) => p.n === S.nm.n) ? "" : S.nm.n;
+  e.value = name ?? (currentSave() || !S.nm || Object.values(PRE).some((p) => p.n === S.nm.n) ? "" : S.nm.n);
   e.focus();
 }
 let savedNote = 0;
 async function saveAs(name) {
   askName(false);
   await saveLayout(name);
+  review = null;
+  layoutMenu(false);
+  all();
   // the note goes in the button itself, so nothing moves
   $("svnow").textContent = "Saved";
   clearTimeout(savedNote);
-  savedNote = setTimeout(() => ($("svnow").textContent = "Save"), 1800);
+  if (compact.matches) $("toast").textContent = "Saved “" + name + "”";
+  savedNote = setTimeout(() => {
+    $("svnow").textContent = "Save";
+    if (!running) $("toast").textContent = "";
+  }, 1800);
 }
 $("svnow").onclick = () => {
   const c = currentSave();
@@ -7294,6 +7591,21 @@ $("svform").onkeydown = (e) => {
   e.stopPropagation();
   $("svno").click();
 };
+// how the room was when the furniture was first put in, whatever has been locked or moved since. Undo brings it back
+function revertToStart() {
+  if (running) return;
+  push();
+  const lock = S.board.lock;
+  apply(S, "now");
+  Object.assign(S.board, BOARD, { lock });
+  sel = null;
+  named(PRE.now.n);
+  S.start = snapS();
+  save();
+  layoutMenu(false);
+  all();
+}
+$("tostart").onclick = revertToStart;
 // Saves and opens backup files.
 
 $("bksave").onclick = async () => {
@@ -7483,7 +7795,7 @@ $("chips").onclick = $("saved").onclick = async (e) => {
 // one quiet line that says what can be done here, until something is picked or opened
 function drawTip() {
   $("tip").textContent =
-    sel || pane || page !== "room"
+    sel || pane || page !== "room" || $("dock").dataset.mode !== "look"
       ? ""
       : view === "plan"
         ? UI.show.fur === "none"
@@ -7509,9 +7821,10 @@ function all() {
   }
   if (!renaming) drawSel();
   placeCard();
-  drawTip();
   drawTray();
   drawTest();
+  drawDock();
+  drawTip();
   drawSizes();
   drawSaved();
   drawSheet();
@@ -7592,6 +7905,40 @@ function drawTips(open = tipsPinned) {
     drawTips();
   };
 }
+// The buttons at the bottom of the room, which change with what you are doing.
+//
+// look: the views, Organize and a menu. start: the room is empty, so the first two steps. review: after Organize.
+// While something is picked or a panel is open, that is all there is to deal with, so the buttons step aside.
+// They keep their space while hidden, so the room doesn't move.
+
+function drawDock() {
+  drawReview();
+  const d = $("dock");
+  d.dataset.mode = review ? "review" : view !== "inv" && !S.items.some((i) => i.on) ? "start" : "look";
+  d.classList.toggle("away", !!(sel || pane));
+  for (const k of ["another", "putback", "keepit"]) $(k).disabled = running;
+}
+// small menus that open from a three-dot button
+function popMenu(button, menu) {
+  const set = (open) => {
+    menu.classList.toggle("open", open);
+    button.setAttribute("aria-expanded", open);
+  };
+  button.onclick = () => set(!menu.classList.contains("open"));
+  document.addEventListener("pointerdown", (e) => {
+    if (!menu.contains(e.target) && !button.contains(e.target)) set(false);
+  });
+  menu.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    set(false);
+    button.focus();
+  });
+  return set;
+}
+const moreMenu = popMenu($("dmore"), $("dmenu")),
+  layoutMenu = popMenu($("lmore"), $("keep"));
+$("dmenu").addEventListener("click", () => moreMenu(false));
 // The three pages (Room, Inventory, What Goes Where), and the panels that open over the room.
 
 const PANES = {
@@ -7599,7 +7946,7 @@ const PANES = {
   chk: "Checks",
   arr: "Organize",
   add: "Add item",
-  show: "What to show",
+  show: "Names and outlines",
   see: "What to show",
   room: "Measurements",
 };
@@ -7631,11 +7978,13 @@ function setPane(k, from) {
     }
     $("right").scrollTop = 0;
     $("right").focus({ preventScroll: true });
-  } else if (opener) {
+  }
+  show();
+  // the button that opened it is only back once everything has been drawn
+  if (!k && opener) {
     opener.focus({ preventScroll: true });
     opener = null;
   }
-  show();
 }
 function setPage(k) {
   page = k;
@@ -7658,7 +8007,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-open]");
   if (!b || running) return;
   const k = b.dataset.open === "show" && view === "inv" ? "see" : b.dataset.open;
-  setPane(pane === k ? "" : k, b);
+  setPane(pane === k ? "" : k, b.closest("#dmenu") ? $("dmore") : b);
 });
 $("pclose").onclick = () => setPane("");
 document.addEventListener("keydown", (e) => {
@@ -7747,7 +8096,11 @@ $("astrip").onchange = () => {
 document.addEventListener(
   "click",
   (e) => {
-    if (!e.target.closest("#presets button,#chips button,#reset,#relay,#again,#fix,#addgo,#tray button"))
+    if (
+      !e.target.closest(
+        "#presets button,#chips button,#reset,#tostart,#wfgo,#relay,#again,#fix,#addgo,#tray button",
+      )
+    )
       return;
     if (UI.show.fur === "none") setShow({ fur: "full" });
     if (view === "inv") go("3d");
@@ -7764,7 +8117,7 @@ const ro = new ResizeObserver(() => {
   view === "plan" ? draw() : ren();
 });
 ro.observe($("stage"));
-for (const m of [small, short]) m.addEventListener("change", all);
+for (const m of [small, short, compact]) m.addEventListener("change", all);
 const mo = new MutationObserver(() => draw3());
 mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 }
