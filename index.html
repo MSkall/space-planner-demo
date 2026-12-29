@@ -443,6 +443,7 @@ body {
   display: flex;
 }
 #steps b {
+  flex: none;
   display: grid;
   place-items: center;
   width: 26px;
@@ -866,7 +867,7 @@ button.write {
   border-radius: 2px;
   margin-right: 4px;
 }
-/* phones: the views and Tips are in the menu, so there is one row of buttons */
+/* phones: the views, Tips and Organize are in the menu, so there is a single button */
 #dtips {
   display: none;
 }
@@ -883,6 +884,23 @@ button.write {
     margin-bottom: 6px;
     border-radius: 0;
     border-bottom: 1px solid var(--line);
+  }
+  /* Tips can be tall enough to reach the buttons at the top */
+  #helpw {
+    z-index: 4;
+  }
+  #dmenu #org {
+    justify-content: center;
+    min-height: 50px;
+    margin-top: 6px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 17px;
+  }
+  #dmorew {
+    margin-left: auto;
   }
   #dmenu .seg {
     flex-direction: row;
@@ -971,9 +989,8 @@ button.write {
     left: var(--l);
     right: var(--r);
     transform: none;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-content: end;
+    display: flex;
+    align-items: flex-end;
     gap: 8px;
     min-height: 54px;
   }
@@ -981,12 +998,13 @@ button.write {
     min-height: 54px;
   }
   #steps {
+    flex: 1;
     gap: 8px;
   }
   #steps button {
-    flex: 1;
-    padding: 0 4px;
-    gap: 7px;
+    flex: auto;
+    padding: 0 2px;
+    gap: 6px;
     font-size: 15px;
   }
   #dmore {
@@ -994,7 +1012,7 @@ button.write {
     min-height: 54px;
   }
   #review {
-    grid-column: 1 / -1;
+    flex: 1;
     flex-direction: column;
     align-items: stretch;
     padding: 8px;
@@ -1021,8 +1039,14 @@ button.write {
     padding-left: var(--l);
     padding-right: var(--r);
   }
+  /* in the space beside the button */
   #tip {
-    bottom: calc(var(--b) + 62px);
+    left: var(--l);
+    right: calc(var(--r) + 64px);
+    bottom: calc(var(--b) + 27px);
+    transform: translateY(50%);
+    width: auto;
+    max-width: none;
     font-size: 15px;
   }
   #helpw {
@@ -1097,14 +1121,16 @@ button.write {
     flex-direction: row-reverse;
   }
   #keep {
-    top: calc(var(--t) + 50px);
+    top: calc(var(--t) + 54px);
   }
   #helpw {
     left: calc(var(--l) + 110px);
   }
   #tipbox {
-    width: 380px;
-    bottom: 50px;
+    width: calc(100vw - var(--l) - var(--r) - 184px);
+    max-height: calc(100vh - 20px);
+    overflow: auto;
+    bottom: 0;
   }
   #tip {
     display: none;
@@ -1137,11 +1163,6 @@ button.write {
   }
   #left.paged #tabs button {
     padding: 0 14px;
-  }
-  #lname,
-  #lmore,
-  #tools button {
-    min-height: 44px;
   }
   #chk i {
     display: none;
@@ -1176,12 +1197,32 @@ button.write {
     font-size: 14px;
   }
   #dmore {
-    width: 100%;
-    min-height: 40px;
+    width: 54px;
+    min-height: 54px;
   }
+  /* two columns, because there is little height */
   #dmenu {
     right: calc(100% + 8px);
     bottom: 0;
+    width: 360px;
+  }
+  #dmenu.open {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #dmenu #viewbar,
+  #dmenu #org {
+    grid-column: 1 / -1;
+  }
+  #review {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px;
+  }
+  #review > div button {
+    flex: none;
+    padding: 0 12px;
   }
   #dock[data-mode="review"] {
     left: calc(var(--l) + 164px);
@@ -1201,10 +1242,10 @@ button.write {
   #sel {
     left: auto;
     right: var(--r);
-    top: calc(var(--t) + 50px);
+    top: calc(var(--t) + 54px);
     bottom: auto;
     width: 330px;
-    max-height: calc(100% - var(--t) - var(--b) - 50px);
+    max-height: calc(100% - var(--t) - var(--b) - 54px);
     border-radius: 14px;
     border-width: 1px;
   }
@@ -1714,7 +1755,7 @@ dialog label {
 <div id="vchip" class="float" hidden><span id="vname"></span><button id="vopt">Options</button><button id="vdone" class="main">Done</button></div>
 <div id="dock" data-mode="look">
 <div id="viewbar" class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
-<button class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
+<button id="org" class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
 <div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add furniture</button></div>
 <div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add item</button><button data-open="show">Names and outlines</button><button data-open="pics">Pictures and views</button><button id="dtips">Tips</button></div></div>
 <div id="review" class="float" data-when="review"><button id="rvmsg"></button><div><button id="keepit" class="main">Keep it</button><button id="another">Try another</button><button id="putback">Put it back</button></div></div>
@@ -3397,7 +3438,7 @@ function insets() {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
     },
-    // in 3D the card for an item floats over the room, so picking and letting go never moves it
+    // in 3D the card for an item, and the one after Organize, float over the room so that it never moves
     fixed = view === "3d",
     card = at("right") || (!fixed && at("sel")) || null,
     dock = at("dock"),
@@ -3409,14 +3450,13 @@ function insets() {
           l: (card && view === "plan" ? top : at("tabs")).right - s.left + 8,
           r: Math.max(card ? s.right - card.left + 10 : 0, 136),
           t: 8,
-          b: at("vchip") ? s.bottom - at("vchip").top + 6 : review ? s.bottom - dock.top + 6 : 12,
+          b: at("vchip") ? s.bottom - at("vchip").top + 6 : review && !fixed ? s.bottom - dock.top + 6 : 12,
         };
   if (small.matches)
     return {
       l: 0,
       r: 0,
       t: (at("vchip") || top).bottom - s.top + 6,
-      // the card after Organize is taller than the usual buttons, but in 3D the room stays where it was
       b: s.bottom - Math.min(card?.top ?? 1e4, fixed ? dock.bottom - 54 : dock.top) + 10,
     };
   const left = card && card.left < s.width / 3,
@@ -8863,7 +8903,7 @@ function drawTips(open = tipsPinned) {
 }
 // The buttons at the bottom of the room, which change with what you are doing.
 //
-// look: the views, Organize and a menu. start: the room is empty, so the first two steps. review: after Organize.
+// look: the views, Organize and a menu, or on a phone just the menu with the others in it. start: the room is empty, so the first two steps. review: after Organize.
 // While something is picked or a panel is open, that is all there is to deal with, so the buttons step aside.
 // They keep their space while hidden, so the room doesn't move.
 
@@ -8895,11 +8935,14 @@ function popMenu(button, menu) {
 const moreMenu = popMenu($("dmore"), $("dmenu")),
   layoutMenu = popMenu($("lmore"), $("keep"));
 $("dmenu").addEventListener("click", () => moreMenu(false));
-// on a phone the views and Tips go in the menu, which leaves one row of buttons
+// on a phone the views, Tips and Organize go in the menu, which leaves a single button
 function placeViewButtons() {
   const menu = small.matches;
   if (menu) $("dmenu").prepend($("viewbar"));
   else $("dock").prepend($("viewbar"));
+  if (menu) $("dmenu").append($("org"));
+  else $("viewbar").after($("org"));
+  $("org").classList.toggle("float", !menu);
   $("viewbar").classList.toggle("float", !menu);
 }
 placeViewButtons();
