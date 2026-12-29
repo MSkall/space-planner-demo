@@ -1649,6 +1649,58 @@ dialog label {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+#invdo {
+  margin: 14px 0 0;
+}
+.done {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: none;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.done[hidden] {
+  display: none;
+}
+#dform .stack {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+#dform .plain {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+#dform .plain li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+#dform .plain span {
+  display: block;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+#dform details ul {
+  margin: 4px 0 12px;
+  padding-left: 18px;
+}
+#dform fieldset {
+  margin: 14px 0;
+  padding: 0;
+  border: 0;
+}
+#dform legend {
+  padding: 0;
+  font-weight: 700;
+}
+#dform .set {
+  margin: 0;
+  font-weight: 400;
+}
 </style>
 <main id="left">
 <h1 class="vh">Mud room planner</h1>
@@ -1739,7 +1791,9 @@ dialog label {
 <section class="page" id="g-inv" aria-labelledby="cnt" hidden><div class="wrap">
  <div class="ph"><h2 id="cnt">Inventory</h2><div class="row"><button data-m="room">See it in the room</button><button data-m="floor">Lay it all out</button></div></div>
  <p>A sample inventory. Tap anything to see its place in the room or edit it. Contents of closed or cloudy bins are marked, since I can’t see inside.</p>
- <div id="filters"><input id="q" type="search" placeholder="Search" aria-label="Search inventory"><select id="fc" aria-label="Category"></select><select id="fs" aria-label="Season"></select><select id="fg" aria-label="Arrange by"><option value="g">Arrange by category</option><option value="h">Arrange by where it goes</option></select><button id="addi" class="main">Add an item</button></div>
+ <div class="row" id="invdo"><button id="addi" class="main">Add an item</button><button id="sheets">Import or export</button><input type="file" id="shfile" accept=".xlsx,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+ <div id="filters"><input id="q" type="search" placeholder="Search" aria-label="Search inventory"><select id="fc" aria-label="Category"></select><select id="fs" aria-label="Season"></select><select id="fg" aria-label="Arrange by"><option value="g">Arrange by category</option><option value="h">Arrange by where it goes</option></select></div>
+ <p id="imported" class="done" role="status" hidden><span></span><button type="button" id="unimport">Undo</button></p>
  <details id="del" hidden><summary></summary><div class="row"></div></details>
  <div id="list"></div>
 </div></section>
@@ -2319,6 +2373,28 @@ const startInv = (old) => {
   }
   return o;
 };
+// How many of a thing there are, and its size.
+
+// the size someone gave it, or the estimate from the photos
+const sizeOf = (i) => i.size || SPOT[+i.id.slice(1) - 1]?.d || null,
+  withCount = (i) => i.n + (i.qty > 1 ? " ×" + i.qty : ""),
+  okSide = (n) => n > 0 && n <= 600,
+  sameSize = (a, b) => !!a && !!b && a.every((n, k) => Math.abs(n - b[k]) < 0.01),
+  tidy = (n) => Math.round(n * 100) / 100;
+// "12 x 8 x 6", in any of the ways the rest of the planner takes a measurement
+function parseSize(t) {
+  const p = t.split(/\s*(?:[x×*,]|\bby\b)\s*/i).map(parse);
+  return p.length === 3 && p.every(okSide) ? p.map(tidy) : null;
+}
+const parseCount = (t) => (/^\d+(\.0+)?$/.test(t) && +t >= 1 && +t <= 9999 ? +t : null);
+function setCount(i, n) {
+  if (n > 1) i.qty = n;
+  else delete i.qty;
+}
+function setSize(i, d) {
+  if (d && !sameSize(d, sizeOf({ id: i.id }))) i.size = d;
+  else delete i.size;
+}
 // What a planner file contains, how a new one starts, and how a ready-made layout is applied.
 
 const LS = {
@@ -3734,7 +3810,7 @@ function drawLabs() {
 
 // size on the floor: thin hanging things, such as coats and umbrellas, lie flat
 function flat(i) {
-  const s = SPOT[+i.id.slice(1) - 1]?.d || [12, 12, 12],
+  const s = sizeOf(i) || [12, 12, 12],
     o = [...s].sort((a, b) => a - b);
   return o[0] <= 5 && s[2] === o[2] && o[2] > 9
     ? { w: o[1], d: o[2], h: o[0] }
@@ -5539,9 +5615,10 @@ function drawBigSel(e) {
 }
 function drawWireSel(e, i) {
   const x = SPOT[+i.id.slice(1) - 1] || { u: "", p: [0, 0, 0], d: 0 },
+    d = sizeOf(i),
     u = S.items.find((k) => k.id === x.u);
   e.hidden = false;
-  e.innerHTML = `${cardHead(i.n)}<p class="soft">${esc(i.g)}, in ${esc(groupOf(i.g))}. ${x.d ? "Now: " : "You added this"}${esc(!x.d ? "" : u ? "on or by the " + midName(u) : x.p[1] < 0 ? "in the closet" : "on the floor or a wall")}${i.ph ? ", IMG_00" + esc(i.ph) : ""}.</p><p>Planned home: <b>${esc(homeName(i.h) || "You decide")}</b></p><p class="soft">${x.d ? `About ${dims({ w: x.d[0], d: x.d[1], h: x.d[2] })}, estimated.` : 'No size yet, so it’s drawn as a 12" box.'}${i.t ? " " + esc(i.t) + "." : ""}</p><div class="row"><button data-a="e">Edit item</button></div>`;
+  e.innerHTML = `${cardHead(i.n)}<p class="soft">${esc(i.g)}, in ${esc(groupOf(i.g))}. ${x.d ? "Now: " : "You added this"}${esc(!x.d ? "" : u ? "on or by the " + midName(u) : x.p[1] < 0 ? "in the closet" : "on the floor or a wall")}${i.ph ? ", IMG_00" + esc(i.ph) : ""}.</p><p>Planned home: <b>${esc(homeName(i.h) || "You decide")}</b>${i.qty > 1 ? ` · ${i.qty} of them` : ""}</p><p class="soft">${d ? (i.size ? `${dims({ w: d[0], d: d[1], h: d[2] })}.` : `About ${dims({ w: d[0], d: d[1], h: d[2] })}, estimated.`) : 'No size yet, so it’s drawn as a 12" box.'}${i.t ? " " + esc(i.t) + "." : ""}</p><div class="row"><button data-a="e">Edit item</button></div>`;
   e.onclick = (v) => {
     const k = v.target.closest("button")?.dataset.a;
     if (k === "d") {
@@ -5699,36 +5776,44 @@ function unit(i) {
 
 function dlg(title, fs, ok, del) {
   const f = $("dform");
-  f.innerHTML =
+  popUp(
     `<h2>${esc(title)}</h2>` +
-    fs
-      .map(
-        ([k, l, v, o]) =>
-          `<label>${esc(l)}${
-            o
-              ? `<select id="d-${k}">${Object.entries(o)
-                  .map(
-                    ([a, b]) => `<option value="${esc(a)}" ${a === v ? "selected" : ""}>${esc(b)}</option>`,
-                  )
-                  .join("")}</select>`
-              : `<input id="d-${k}" value="${esc(v)}">`
-          }</label>`,
-      )
-      .join("") +
-    `<p id="derr" role="alert" style="color:var(--red)"></p><div class="row"><button class="main" type="submit">Save</button><button type="button" id="dno">Cancel</button>${del ? '<button type="button" id="ddel">Delete</button>' : ""}</div>`;
+      fs
+        .map(
+          ([k, l, v, o]) =>
+            `<label>${esc(l)}${
+              o
+                ? `<select id="d-${k}">${Object.entries(o)
+                    .map(
+                      ([a, b]) => `<option value="${esc(a)}" ${a === v ? "selected" : ""}>${esc(b)}</option>`,
+                    )
+                    .join("")}</select>`
+                : `<input id="d-${k}" value="${esc(v)}">`
+            }</label>`,
+        )
+        .join("") +
+      `<p id="derr" role="alert" style="color:var(--red)"></p><div class="row"><button class="main" type="submit">Save</button><button type="button" id="dno">Cancel</button>${del ? '<button type="button" id="ddel">Delete</button>' : ""}</div>`,
+  );
   f.onsubmit = (e) => {
     e.preventDefault();
     const er = ok(Object.fromEntries(fs.map(([k]) => [k, $("d-" + k).value])));
     if (er) $("derr").textContent = er;
     else $("dlg").close();
   };
-  $("dno").onclick = () => $("dlg").close();
   if (del)
     $("ddel").onclick = () => {
       del();
       $("dlg").close();
     };
+}
+// opens the pop-up with these contents. The button with the id dno closes it
+function popUp(html) {
   const d = $("dlg");
+  $("dform").innerHTML = html;
+  $("dform").onsubmit = (e) => e.preventDefault();
+  $("dform").onchange = null;
+  $("dno").onclick = () => d.close();
+  if (d.open) return;
   // iPhones before iOS 15.4 have no pop-up support, so show it as a plain box
   if (d.showModal) d.showModal();
   else {
@@ -7333,7 +7418,7 @@ function sheetData() {
       bs = S.boxes.filter((x) => x.u === i.id);
     if (!i.on && !its.length) continue;
     const by = {};
-    its.forEach((v) => (by[v.h.match(/\d$/)?.[0] || 0] ??= []).push(v.n));
+    its.forEach((v) => (by[v.h.match(/\d$/)?.[0] || 0] ??= []).push(withCount(v)));
     bs.forEach((x) => (by[x.l] ??= []).push(x.name + " (" + dims(x) + ")" + (x.l ? "" : ", on top")));
     o.push({
       id: i.on && i.id,
@@ -7346,7 +7431,7 @@ function sheetData() {
     });
   }
   for (const h of ["rod", "cshelf", "cfloor", "hooks", "tall", "cork", "out", "ask", "toss"]) {
-    const n = S.inv.filter((v) => v.h === h).map((v) => v.n);
+    const n = S.inv.filter((v) => v.h === h).map(withCount);
     if (n.length) o.push({ t: homeName(h), w: h === "cork" ? boardWhere() : "", c: [["", n]] });
   }
   return o.map((a) => ({
@@ -7409,6 +7494,7 @@ $("del").onclick = (e) => {
   drawSheet();
 };
 function drawInv() {
+  drawImported();
   $("del").hidden = !S.del.length;
   $("del").children[0].textContent = "Deleted items (" + S.del.length + ")";
   $("del").children[1].innerHTML = S.del
@@ -7454,7 +7540,7 @@ function drawInv() {
   const hs = Object.values(homeNames());
   if (by === "h") ks.sort((a, b) => hs.indexOf(a) - hs.indexOf(b));
   const sec = (k, l) =>
-    `<section><h3>${esc(k)}<small class="soft">${l.length}</small></h3>${l.map((i) => `<button data-i="${esc(i.id)}">${esc(i.n)}<span>${esc([by === "g" ? homeName(i.h) : i.g, SEAS[i.s], i.ph && "IMG 00" + i.ph].filter(Boolean).join(" · "))}${i.t ? "<br>" + esc(i.t) : ""}</span></button>`).join("")}</section>`;
+    `<section><h3>${esc(k)}<small class="soft">${l.length}</small></h3>${l.map((i) => `<button data-i="${esc(i.id)}">${esc(withCount(i))}<span>${esc([by === "g" ? homeName(i.h) : i.g, SEAS[i.s], i.ph && "IMG 00" + i.ph].filter(Boolean).join(" · "))}${i.t ? "<br>" + esc(i.t) : ""}</span></button>`).join("")}</section>`;
   $("list").innerHTML = !v.length
     ? "<p>" +
       (f === "c:Gardening" && !q && !s
@@ -7483,16 +7569,25 @@ function invEdit(i) {
       ["ng", "Or a new category", ""],
       ["s", "Season", i?.s || "all", SEAS],
       ["h", "Where it goes", i?.h || "ask", homeNames()],
+      ["qty", "How many", i?.qty || 1],
+      ["size", "Size in inches: width x depth x height", (i && sizeOf(i)?.join(" x ")) || ""],
       ["t", "Note", i?.t || ""],
     ],
     (v) => {
       if (!v.n.trim()) return "Give it a name.";
+      const count = parseCount(v.qty.trim() || "1"),
+        size = v.size.trim() ? parseSize(v.size.trim()) : null;
+      if (!count) return "How many needs a whole number.";
+      if (v.size.trim() && !size)
+        return "Write the size as three numbers, like 12 x 8 x 6, or leave it blank.";
       if (n) {
         i = { id: "i" + Date.now(), ph: "" };
         S.inv.push(i);
       }
-      const { ng, ...rest } = v;
+      const { ng, qty, size: typed, ...rest } = v;
       Object.assign(i, rest, { n: v.n.trim(), g: ng.trim().slice(0, 40) || v.g });
+      setCount(i, count);
+      setSize(i, size);
       save();
       drawInv();
       drawSheet();
@@ -7784,6 +7879,535 @@ $("bkfile").onchange = async (e) => {
   } catch {
     m("That file isn’t a planner backup.");
   }
+};
+// Reads and writes Excel files, and reads CSV. An .xlsx file is a zip of XML pages, so no library is needed.
+
+const xmlText = (v) => esc(String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")),
+  colName = (n) => (n > 25 ? colName(Math.floor(n / 26) - 1) : "") + String.fromCharCode(65 + (n % 26));
+const CRC = Array.from({ length: 256 }, (_, n) => {
+  for (let k = 0; k < 8; k++) n = n & 1 ? (n >>> 1) ^ 0xedb88320 : n >>> 1;
+  return n >>> 0;
+});
+// files: [name, text]. Nothing is compressed, which every spreadsheet app accepts
+function zipped(files) {
+  const enc = new TextEncoder(),
+    parts = [],
+    index = [];
+  let at = 0;
+  for (const [name, text] of files) {
+    const n = enc.encode(name),
+      d = enc.encode(text);
+    let c = 0xffffffff;
+    for (const b of d) c = CRC[(c ^ b) & 255] ^ (c >>> 8);
+    c = (c ^ 0xffffffff) >>> 0;
+    const head = (sig, size) => {
+      const v = new DataView(new ArrayBuffer(size)),
+        o = size === 46 ? 2 : 0;
+      v.setUint32(0, sig, true);
+      if (o) v.setUint16(4, 20, true);
+      v.setUint16(4 + o, 20, true);
+      v.setUint16(6 + o, 0x800, true); // names are UTF-8
+      v.setUint16(12 + o, 0x21, true); // 1 January 1980, the earliest date a zip can hold
+      v.setUint32(14 + o, c, true);
+      v.setUint32(18 + o, d.length, true);
+      v.setUint32(22 + o, d.length, true);
+      v.setUint16(26 + o, n.length, true);
+      if (o) v.setUint32(42, at, true);
+      return new Uint8Array(v.buffer);
+    };
+    index.push(head(0x02014b50, 46), n);
+    parts.push(head(0x04034b50, 30), n, d);
+    at += 30 + n.length + d.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(
+    12,
+    index.reduce((a, b) => a + b.length, 0),
+    true,
+  );
+  end.setUint32(16, at, true);
+  return new Blob([...parts, ...index, end.buffer], { type: XLSX });
+}
+const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  // cell looks: 1 header, 2 title, 3 quiet
+  LOOK = { head: 1, title: 2, soft: 3 };
+// sheets: { name, widths, rows, head, lists }. A cell is a value or [value, look].
+// lists puts a dropdown on a column: { col, from, strict }, with from like "Lists!$A$2:$A$9"
+function writeXlsx(sheets) {
+  const top = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',
+    ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',
+    rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+    pkg = "http://schemas.openxmlformats.org/package/2006",
+    type = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  const cell = (c, r, k) => {
+    const [v, look] = Array.isArray(c) ? c : [c],
+      a = `r="${colName(k)}${r + 1}"${look ? ` s="${LOOK[look]}"` : ""}`;
+    if (v === "" || v === null || v === undefined) return look ? `<c ${a}/>` : "";
+    return typeof v === "number"
+      ? `<c ${a}><v>${v}</v></c>`
+      : `<c ${a} t="inlineStr"><is><t xml:space="preserve">${xmlText(v)}</t></is></c>`;
+  };
+  const sheet = (s) =>
+    `${top}<worksheet ${ns}><sheetViews><sheetView workbookViewId="0"${s.head ? '><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView>' : "/>"}</sheetViews>` +
+    `<cols>${s.widths.map((w, k) => `<col min="${k + 1}" max="${k + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>` +
+    `<sheetData>${s.rows.map((r, n) => `<row r="${n + 1}">${r.map((c, k) => cell(c, n, k)).join("")}</row>`).join("")}</sheetData>` +
+    (s.lists
+      ? `<dataValidations count="${s.lists.length}">${s.lists
+          .map(
+            (l) =>
+              `<dataValidation type="list" allowBlank="1"${l.strict ? ' showErrorMessage="1" errorTitle="Pick from the list" error="Choose one of the options in the dropdown."' : ""} sqref="${colName(l.col)}2:${colName(l.col)}${ROWS + 1}"><formula1>${xmlText(l.from)}</formula1></dataValidation>`,
+          )
+          .join("")}</dataValidations>`
+      : "") +
+    "</worksheet>";
+  const font = (x) => `<font>${x}<name val="Arial"/></font>`,
+    fill = (x) => `<fill><patternFill ${x}</fill>`,
+    xf = (f, b) =>
+      `<xf numFmtId="0" fontId="${f}" fillId="${b}" borderId="0" xfId="0" applyFont="1" applyFill="1"/>`;
+  return zipped([
+    [
+      "[Content_Types].xml",
+      `${top}<Types xmlns="${pkg}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${type}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${type}styles+xml"/>${sheets.map((_, n) => `<Override PartName="/xl/worksheets/sheet${n + 1}.xml" ContentType="${type}worksheet+xml"/>`).join("")}</Types>`,
+    ],
+    [
+      "_rels/.rels",
+      `${top}<Relationships xmlns="${pkg}/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    ],
+    [
+      "xl/workbook.xml",
+      `${top}<workbook ${ns} xmlns:r="${rel}"><sheets>${sheets.map((s, n) => `<sheet name="${xmlText(s.name)}" sheetId="${n + 1}" r:id="rId${n + 1}"/>`).join("")}</sheets></workbook>`,
+    ],
+    [
+      "xl/_rels/workbook.xml.rels",
+      `${top}<Relationships xmlns="${pkg}/relationships">${sheets.map((_, n) => `<Relationship Id="rId${n + 1}" Type="${rel}/worksheet" Target="worksheets/sheet${n + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,
+    ],
+    [
+      "xl/styles.xml",
+      `${top}<styleSheet ${ns}><fonts count="4">${font('<sz val="11"/>')}${font('<b/><sz val="11"/><color rgb="FFFFFFFF"/>')}${font('<b/><sz val="16"/>')}${font('<sz val="10"/><color rgb="FF8A8F99"/>')}</fonts><fills count="3">${fill('patternType="none"/>')}${fill('patternType="gray125"/>')}${fill('patternType="solid"><fgColor rgb="FF15171C"/></patternFill>')}</fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4">${xf(0, 0)}${xf(1, 2)}${xf(2, 0)}${xf(3, 0)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+    ],
+    ...sheets.map((s, n) => [`xl/worksheets/sheet${n + 1}.xml`, sheet(s)]),
+  ]);
+}
+
+// The words shown when a file can't be read
+class SheetError extends Error {}
+// opens a zip and gives back a reader for the pages inside
+function unzipped(buf) {
+  const v = new DataView(buf),
+    names = new Map();
+  let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new SheetError("That file looks damaged. Download it again and retry.");
+  for (let n = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true); n--; ) {
+    const len = v.getUint16(p + 28, true);
+    names.set(new TextDecoder().decode(new Uint8Array(buf, p + 46, len)), p);
+    p += 46 + len + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return {
+    has: (n) => names.has(n),
+    async xml(n) {
+      const p = names.get(n),
+        at = v.getUint32(p + 42, true),
+        start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true),
+        raw = new Uint8Array(buf, start, v.getUint32(p + 20, true));
+      if (v.getUint32(p + 24, true) > 6e7) throw new SheetError("That sheet is too big to open here.");
+      let text;
+      if (!v.getUint16(p + 10, true)) text = new TextDecoder().decode(raw);
+      else {
+        let un;
+        try {
+          un = new DecompressionStream("deflate-raw");
+        } catch {
+          throw new SheetError("This browser can’t open Excel files. Save the sheet as CSV and import that.");
+        }
+        text = await new Response(new Blob([raw]).stream().pipeThrough(un)).text();
+      }
+      return new DOMParser().parseFromString(text, "application/xml");
+    },
+  };
+}
+async function readXlsx(buf) {
+  const z = unzipped(buf),
+    all = (e, n) => [...e.getElementsByTagNameNS("*", n)],
+    // the letters of a cell, without pronunciation guides
+    words = (e) =>
+      all(e, "t")
+        .filter((t) => t.parentNode.localName !== "rPh")
+        .map((t) => t.textContent)
+        .join("");
+  if (!z.has("xl/workbook.xml"))
+    throw new SheetError("That isn’t an Excel file. From Numbers, use Export and pick Excel.");
+  const book = await z.xml("xl/workbook.xml"),
+    links = new Map(
+      all(await z.xml("xl/_rels/workbook.xml.rels"), "Relationship").map((r) => [
+        r.getAttribute("Id"),
+        r.getAttribute("Target"),
+      ]),
+    ),
+    shared = z.has("xl/sharedStrings.xml") ? all(await z.xml("xl/sharedStrings.xml"), "si").map(words) : [],
+    out = [];
+  for (const s of all(book, "sheet")) {
+    const to = links.get([...s.attributes].find((a) => a.localName === "id")?.value) || "",
+      path = to[0] === "/" ? to.slice(1) : "xl/" + to;
+    if (!z.has(path)) continue;
+    const rows = [];
+    for (const r of all(await z.xml(path), "row")) {
+      const n = (+r.getAttribute("r") || rows.length + 1) - 1,
+        cells = [];
+      if (n > 20000) break;
+      for (const c of all(r, "c")) {
+        const ref = c.getAttribute("r")?.match(/^[A-Z]+/)?.[0],
+          k = ref ? [...ref].reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0) - 1 : cells.length,
+          t = c.getAttribute("t"),
+          val = all(c, "v")[0]?.textContent ?? "";
+        if (k > 200) continue;
+        cells[k] = t === "s" ? (shared[+val] ?? "") : t === "inlineStr" ? words(c) : t === "e" ? "" : val;
+      }
+      rows[n] = Array.from(cells, (x) => x ?? "");
+    }
+    out.push({ name: s.getAttribute("name"), rows: Array.from(rows, (r) => r || []) });
+  }
+  return out;
+}
+function readCsv(buf) {
+  const b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+  let t;
+  if (b[0] === 0xff && b[1] === 0xfe) t = new TextDecoder("utf-16le").decode(buf);
+  else
+    try {
+      t = new TextDecoder("utf-8", { fatal: true }).decode(buf);
+    } catch {
+      t = new TextDecoder("windows-1252").decode(buf);
+    }
+  // commas, semicolons or tabs, whichever the first line uses most
+  const line = t.split(/\r?\n/, 1)[0].replace(/"[^"]*"/g, ""),
+    by = [",", ";", "\t"].sort((x, y) => line.split(y).length - line.split(x).length)[0],
+    rows = [[""]];
+  let quoted = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i],
+      r = rows[rows.length - 1];
+    if (quoted) {
+      if (c !== '"') r[r.length - 1] += c;
+      else if (t[i + 1] === '"') {
+        r[r.length - 1] += c;
+        i++;
+      } else quoted = false;
+    } else if (c === '"' && !r[r.length - 1]) quoted = true;
+    else if (c === by) r.push("");
+    else if (c === "\n") rows.push([""]);
+    else if (c !== "\r") r[r.length - 1] += c;
+  }
+  return [{ name: "", rows }];
+}
+async function readSheets(file) {
+  if (file.size > 2e7) throw new SheetError("That file is too big to open here.");
+  const buf = await file.arrayBuffer(),
+    b = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+  if (b[0] === 0x50 && b[1] === 0x4b) return readXlsx(buf);
+  if (b[0] === 0xd0 && b[1] === 0xcf)
+    throw new SheetError("That’s an older or locked Excel file. Save it as .xlsx without a password.");
+  if (!/\.(csv|tsv|txt)$/i.test(file.name)) throw new SheetError("Pick an Excel (.xlsx) or CSV file.");
+  return readCsv(buf);
+}
+// Moves the inventory in and out of a spreadsheet: the template, the export, and the import with its preview.
+
+const ROWS = 1000,
+  // column: [key, title, width, other headings it answers to]
+  COLS = [
+    ["n", "Name", 38, "item|itemname|thing|description|product|title"],
+    ["g", "Category", 24, "type|kind|group"],
+    ["qty", "How many", 11, "quantity|qty|count|number|amount"],
+    ["s", "Season", 12, "when"],
+    ["h", "Where it goes", 36, "place|location|where|home|storage|spot|shelf"],
+    ["w", "Width (in)", 11, "w"],
+    ["d", "Depth (in)", 11, "d|length|l"],
+    ["z", "Height (in)", 11, "h"],
+    ["t", "Note", 44, "notes|comment|comments|details"],
+    ["id", "ID (leave as is)", 16, "id"],
+  ],
+  plain = (t) =>
+    String(t)
+      .toLowerCase()
+      .replace(/\(.*?\)/g, "")
+      .replace(/[^\p{L}\p{N}]/gu, ""),
+  sheetCats = () => [...new Set([...Object.values(CATN), ...S.inv.map((i) => i.g)])];
+
+function inventoryBook(items) {
+  const cols = items ? COLS : COLS.slice(0, -1),
+    lists = [sheetCats(), Object.values(SEAS), Object.values(homeNames())],
+    from = (k) => `Lists!$${colName(k)}$2:$${colName(k)}$${lists[k].length + 1}`,
+    text = (t, look) => [[t, look]],
+    rows = (items || []).map((i) => {
+      const d = sizeOf(i) || ["", "", ""];
+      return [
+        i.n,
+        i.g,
+        i.qty || 1,
+        SEAS[i.s] || SEAS.all,
+        homeName(i.h) || homeName("ask"),
+        ...d,
+        i.t || "",
+        [i.id, "soft"],
+      ];
+    });
+  return writeXlsx([
+    {
+      name: "Inventory",
+      head: 1,
+      widths: cols.map((c) => c[2]),
+      rows: [cols.map((c) => [c[1], "head"]), ...rows],
+      lists: [
+        { col: 1, from: from(0) },
+        { col: 3, from: from(1), strict: 1 },
+        { col: 4, from: from(2), strict: 1 },
+      ],
+    },
+    {
+      name: "How to fill this in",
+      widths: [38, 24, 11, 12, 36, 11, 11, 11, 40],
+      rows: [
+        text("How to fill this in", "title"),
+        text("Put one item on each row of the Inventory tab."),
+        text("Only the name is needed. Leave anything else blank."),
+        text("Category: pick one, or type your own."),
+        text("Season and Where it goes: pick from the dropdown."),
+        text("Sizes are in inches. You can also type 30 cm."),
+        text("Import the sheet from the Inventory page of the planner."),
+        [],
+        text("Examples", "title"),
+        COLS.slice(0, -1).map((c) => [c[1], "head"]),
+        ["Beach towels", "Towels", 4, "Summer", homeName("cshelf"), 14, 10, 8, "Rolled up"],
+        [
+          "Cordless drill",
+          "Tools and hardware",
+          1,
+          "All year",
+          homeName("mA4"),
+          10,
+          4,
+          9,
+          "Charger is in the bag",
+        ],
+        ["Board games", "Games", 6, "", "", "", "", "", ""],
+      ],
+    },
+    {
+      name: "Lists",
+      widths: [28, 14, 38],
+      rows: [
+        ["Category", "Season", "Where it goes"].map((t) => [t, "head"]),
+        ...Array.from({ length: Math.max(...lists.map((l) => l.length)) }, (_, n) =>
+          lists.map((l) => l[n] ?? ""),
+        ),
+      ],
+    },
+  ]);
+}
+
+// Works out what an import would do, without doing it.
+function readInventory(sheets) {
+  let head = null;
+  for (const s of sheets) {
+    for (let r = 0; r < Math.min(10, s.rows.length) && !head; r++) {
+      const at = {},
+        cm = {};
+      s.rows[r].forEach((c, k) => {
+        const p = plain(c),
+          col = COLS.find((x) => plain(x[1]) === p || (p && x[3].split("|").includes(p)));
+        if (!col || at[col[0]] !== undefined) return;
+        at[col[0]] = k;
+        cm[col[0]] = /\bcm\b/i.test(c);
+      });
+      if (at.n !== undefined) head = { at, cm, r, s };
+    }
+    if (head) break;
+  }
+  if (!head)
+    throw new SheetError("I couldn’t find a Name column. Start from the template, or add that heading.");
+  const { at, cm } = head,
+    issues = [],
+    found = [],
+    used = new Set(),
+    find = (o, t, norm = plain) => Object.keys(o).find((k) => norm(o[k]) === norm(t)),
+    cats = sheetCats(),
+    made = [];
+  let next = Math.max(Date.now(), ...S.inv.map((i) => +i.id.slice(1) + 1 || 0));
+  head.s.rows.slice(head.r + 1).forEach((r, k) => {
+    const row = head.r + k + 2,
+      val = (c) => (at[c] === undefined ? undefined : String(r[at[c]] ?? "").trim()),
+      n = val("n");
+    if (!n) {
+      if (["g", "h", "t", "w"].some((c) => val(c))) issues.push(`Row ${row} has no name, so it’s skipped.`);
+      return;
+    }
+    if (found.length >= ROWS) {
+      if (found.length === ROWS && !issues.full) {
+        issues.full = 1;
+        issues.push(`Only the first ${ROWS} items are imported.`);
+      }
+      return;
+    }
+    const say = (t) => issues.push(`Row ${row}, ${n.slice(0, 40)}: ${t}`),
+      old =
+        S.inv.find((i) => i.id === val("id") && !used.has(i)) ||
+        S.inv.find((i) => plain(i.n) === plain(n) && !used.has(i)),
+      i = old ? clone(old) : { id: "i" + next++, ph: "", g: "Other", s: "all", h: "ask", t: "" };
+    if (old) used.add(old);
+    i.n = n.slice(0, 120);
+    const g = val("g");
+    if (g) {
+      i.g = cats.find((c) => plain(c) === plain(g)) || g.slice(0, 40);
+      if (!cats.includes(i.g)) {
+        cats.push(i.g);
+        made.push(i.g);
+      }
+    }
+    const s = val("s");
+    if (s) {
+      const w = { any: "all", all: "all", rainy: "wet", wet: "wet", cold: "cold", warm: "warm" },
+        f = find(SEAS, s) || w[plain(s)];
+      if (f) i.s = f;
+      else
+        say(
+          `“${s.slice(0, 40)}” isn’t a season here, so ${old ? "it’s left alone" : "it’s set to All year"}.`,
+        );
+    } else if (s === "") i.s = "all";
+    const h = val("h");
+    if (h) {
+      const f = find(homeNames(), h) || find(HOMES, h);
+      if (f) i.h = f;
+      else
+        say(
+          `“${h.slice(0, 40)}” isn’t a place here, so ${old ? "its place stays the same" : "you can pick one later"}.`,
+        );
+    } else if (h === "") i.h = "ask";
+    const q = val("qty");
+    if (q) {
+      const c = parseCount(q);
+      if (c) setCount(i, c);
+      else say(`“${q.slice(0, 40)}” isn’t a count, so ${old ? "it’s left alone" : "it’s set to 1"}.`);
+    } else if (q === "") setCount(i, 1);
+    const d = ["w", "d", "z"].map(val);
+    if (d.some(Boolean)) {
+      const p = d.map((v, k) => tidy(parse(v || "") / (cm["wdz"[k]] && /^[\d.]+$/.test(v) ? 2.54 : 1)));
+      if (p.every(okSide)) setSize(i, p);
+      else say("it needs a width, depth and height, so its size is left out.");
+    } else if (d.every((v) => v === "")) setSize(i, null);
+    const t = val("t");
+    if (t !== undefined) i.t = t.slice(0, 400);
+    const same = (a, b) =>
+      ["n", "g", "s", "h"].every((k) => a[k] === b[k]) &&
+      (a.t || "") === (b.t || "") &&
+      (a.qty || 1) === (b.qty || 1) &&
+      JSON.stringify(sizeOf(a)) === JSON.stringify(sizeOf(b));
+    found.push({ i, old, kind: !old ? "new" : same(i, old) ? "same" : "changed" });
+  });
+  if (!found.length)
+    throw new SheetError("There are no items in that sheet yet. Put one on each row, then import it.");
+  return { found, issues, made, gone: S.inv.filter((i) => !used.has(i)).length };
+}
+
+const some = (n, one, many = one + "s") => n + " " + (n === 1 ? one : many);
+function openSheets(message = "") {
+  popUp(`<h2>Import or export</h2>
+    <p>List what you own in a spreadsheet, then bring it in here. It works with Excel, Google Sheets and Numbers.</p>
+    <div class="stack"><button type="button" id="shget">Get the template</button><button type="button" id="shin" class="main">Import a sheet</button><button type="button" id="shout">Export my inventory</button></div>
+    <p class="soft">From Google Sheets, choose File, Download, Microsoft Excel. You can export, make changes, and import the same file again.</p>
+    <p id="shmsg" role="status">${esc(message)}</p><div class="row"><button type="button" id="dno">Close</button></div>`);
+  const give = async (name, items) => {
+    const r = await saveFile(name, inventoryBook(items));
+    if ($("shmsg"))
+      $("shmsg").textContent = {
+        saved: "File saved.",
+        declined: "The file wasn’t saved.",
+        failed: "Saving files isn’t available here. Open the planner in its own tab and try again.",
+      }[r];
+  };
+  $("shget").onclick = () => give("inventory-template.xlsx");
+  $("shout").onclick = () => give("my-inventory.xlsx", S.inv);
+  $("shin").onclick = () => $("shfile").click();
+}
+$("sheets").onclick = () => openSheets();
+$("shfile").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    previewImport(f.name, readInventory(await readSheets(f)));
+  } catch (x) {
+    openSheets(
+      x instanceof SheetError ? x.message : "I couldn’t read that file. Try saving it again as .xlsx.",
+    );
+  }
+};
+function previewImport(name, { found, issues, made, gone }) {
+  const of = (k) => found.filter((x) => x.kind === k),
+    fresh = of("new"),
+    changed = of("changed"),
+    names = (l) =>
+      l
+        .slice(0, 4)
+        .map((x) => esc(x.i.n))
+        .join(", ") + (l.length > 4 ? ` and ${l.length - 4} more` : ""),
+    line = (l, t) => (l.length ? `<li><b>${t}</b><span>${names(l)}</span></li>` : "");
+  popUp(`<h2>${esc(name)}</h2><ul class="plain">
+    ${line(fresh, some(fresh.length, "new item"))}${line(changed, some(changed.length, "item") + " to update")}
+    ${of("same").length ? `<li><b>${some(of("same").length, "item")} already here</b></li>` : ""}
+    ${made.length ? `<li><b>${some(made.length, "new category", "new categories")}</b><span>${esc(made.slice(0, 6).join(", "))}${made.length > 6 ? "…" : ""}</span></li>` : ""}</ul>
+    ${issues.length ? `<details ${issues.length < 4 ? "open" : ""}><summary>${some(issues.length, "thing")} to check</summary><ul class="soft">${issues.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
+    ${gone ? `<fieldset><legend>${some(gone, "other item")} in your inventory</legend><label class="set"><input type="radio" name="shmode" value="add" checked><span>Keep ${gone === 1 ? "it" : "them"}</span></label><label class="set"><input type="radio" name="shmode" value="swap"><span>Remove ${gone === 1 ? "it" : "them"}, so only this sheet is left</span></label></fieldset>` : ""}
+    <div class="row"><button type="submit" class="main" id="shgo">Import</button><button type="button" id="dno">Cancel</button></div>`);
+  const swap = () => document.querySelector("[name=shmode]:checked")?.value === "swap",
+    nothing = () => !fresh.length && !changed.length && !swap();
+  $("dform").onchange = () => ($("shgo").disabled = nothing());
+  $("shgo").disabled = nothing();
+  $("dform").onsubmit = (e) => {
+    e.preventDefault();
+    if (nothing()) return;
+    const was = clone(S.inv),
+      out = swap();
+    S.inv = out
+      ? found.map((x) => x.i)
+      : [...S.inv.map((i) => found.find((x) => x.old === i)?.i || i), ...fresh.map((x) => x.i)];
+    const did = [
+      fresh.length && "added " + some(fresh.length, "item"),
+      changed.length && "updated " + changed.length,
+      out && "removed " + gone,
+    ].filter(Boolean);
+    LS.set("mudroom-import", {
+      was,
+      now: JSON.stringify(S.inv),
+      text: `Imported the sheet: ${did.join(", ")}.`,
+    });
+    afterImport();
+    $("dlg").close();
+  };
+}
+function afterImport() {
+  sel = null;
+  for (const k of ["q", "fc", "fs"]) $(k).value = "";
+  save();
+  all();
+  drawInv();
+}
+// Undo stays, even after a reload, until something in the inventory changes
+function drawImported() {
+  const o = LS.get("mudroom-import"),
+    on = !!o && o.now === JSON.stringify(S.inv);
+  if (o && !on) LS.set("mudroom-import", null);
+  $("imported").hidden = !on;
+  if (on) $("imported").firstElementChild.textContent = o.text;
+}
+$("unimport").onclick = () => {
+  const o = LS.get("mudroom-import");
+  if (!o) return;
+  S.inv = o.was;
+  LS.set("mudroom-import", null);
+  afterImport();
 };
 // Loads and deletes saved layouts.
 
