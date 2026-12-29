@@ -759,7 +759,8 @@ button.write {
   text-align: center;
   text-wrap: balance;
 }
-/* Showcase: the three actions along the top with Edit, and the views at the bottom, where they are while editing */
+/* Showcase: the three actions along the top, and the views at the bottom, where they are while editing. Edit is in the
+   corner the menu was in, so the way back is where you came from */
 #caseview,
 #bareoff,
 #barebar {
@@ -782,8 +783,17 @@ button.write {
 }
 #bareoff {
   right: var(--r);
-  top: var(--t);
-  min-height: 48px;
+  bottom: var(--b);
+  height: 52px;
+}
+/* centered on the same line as the views and Edit */
+#left.bare #helpw {
+  bottom: calc(var(--b) + (52px - var(--help, 48px)) / 2);
+}
+@media (max-width: 819px), (max-height: 520px) {
+  #left.bare {
+    --help: 44px;
+  }
 }
 #barebar {
   top: var(--t);
@@ -904,6 +914,21 @@ button.write {
 .menu button.on {
   background: var(--fill);
   color: var(--ink);
+}
+/* a line and a quiet label, so it doesn't read as one of the layouts */
+#chipw:not([hidden]) {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+#right #chipw h3 {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+#msg:empty {
+  display: none;
 }
 .menu.links {
   margin: 14px -8px 8px;
@@ -1158,12 +1183,6 @@ button.write {
     width: auto;
     max-height: 50%;
     padding: 14px;
-  }
-}
-/* room for Edit beside the actions on the narrowest phones */
-@media (max-width: 400px) {
-  #barebar button {
-    padding: 0 11px;
   }
 }
 /* over the Layers panel there is only a little height, so the tips use the full width */
@@ -1945,13 +1964,13 @@ dialog label {
 <div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
 <div id="phead"><h2 id="ptitle"></h2><button id="pclose" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <section data-pane="lay">
- <div class="menu" id="presets"></div><div id="chipw"><h3>Saved</h3><div class="menu" id="chips"></div></div>
+ <div class="menu" id="presets"></div><div id="chipw"><h3>Saved layouts</h3><div class="menu" id="chips"></div></div>
  <div class="slot"><div id="res" role="status"></div></div>
  <p id="msg" role="status" class="soft"></p>
  <details><summary>About this layout</summary><p id="pnote" class="soft"></p></details>
  <details><summary>Delete saved layouts</summary><ul class="saved" id="saved"></ul></details>
- <details><summary>Backup file</summary><p class="soft">Holds your measurements, layouts, settings and inventory. Use it to move them to another copy of this planner.</p>
- <div class="row" style="margin-top:10px"><button type="button" id="bksave">Save backup</button><button type="button" id="bkopen">Open backup</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p id="bkmsg" role="status" class="soft"></p></details>
+ <details><summary>Load or save a backup</summary><p class="soft">A backup is a file with everything in it: layouts, measurements, settings and inventory. Loading one replaces what’s open and adds its saved layouts to your list.</p>
+ <div class="row" style="margin-top:10px"><button type="button" id="bkopen">Load a backup</button><button type="button" id="bksave">Save a backup</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p id="bkmsg" role="status" class="soft"></p></details>
 </section>
 <section data-pane="chk"><div id="tres"></div><div class="slot"></div><div class="foot" id="fixrow"><button class="write" id="fix"></button></div></section>
 <section data-pane="arr"><p class="soft">Check what you care about. Everything that isn’t locked may move, and Undo brings it back.</p>
@@ -5645,6 +5664,7 @@ const act = (f) => {
 };
 $("undo").onclick = () => {
   if (past.length && !running) {
+    msg("");
     fut.push(snapU());
     unsnap(past.pop());
     S.pre = null;
@@ -5693,6 +5713,7 @@ $("reset").onclick = () => {
 };
 $("redo").onclick = () => {
   if (fut.length && !running) {
+    msg("");
     past.push(snapU());
     unsnap(fut.pop());
     S.pre = null;
@@ -7539,12 +7560,14 @@ $("presets").innerHTML = Object.entries(PRE)
 function drawPresets() {
   for (const b of $("presets").children) {
     b.textContent = layoutText(PRE[b.dataset.p].n);
-    b.classList.toggle("on", b.dataset.p === S.pre);
+    const n = PRE[b.dataset.p].n;
+    b.classList.toggle("on", b.dataset.p === S.pre && (!S.nm || [n, n + " (adjusted)"].includes(S.nm.n)));
   }
 }
 $("presets").onclick = async (e) => {
   const k = e.target.dataset.p;
   if (!k || running) return;
+  msg("");
   push();
   sel = null;
   $("res").innerHTML = "";
@@ -7552,8 +7575,8 @@ $("presets").onclick = async (e) => {
   named(PRE[k].n);
   S.start = snapS();
   save();
-  if (small.matches) setPane("");
-  else all();
+  // the panel stays open, so you can go from one layout to the next
+  all();
   // a locked thing can clash with a ready-made layout, so shift the rest around it
   if (had && k !== "now" && k !== "bare" && check().some((x) => x.lv === "bad")) {
     const nm = PRE[k].n;
@@ -8356,10 +8379,12 @@ function note(t, ms = 2000) {
 let loaded = null;
 const drawChips = () => {
   $("chipw").hidden = !saved.length;
+  // by name, because a copy of a ready-made layout looks the same as the original
+  const open = currentSave();
   $("chips").innerHTML = saved
     .map(
       (s) =>
-        `<button data-l="${esc(s.id)}" class="${loaded ? (loaded.id === s.id && loaded.s === core() ? "on" : "") : !S.pre && S.nm?.n === s.name && S.nm.s === core() ? "on" : ""}">${esc(s.name)}</button>`,
+        `<button data-l="${esc(s.id)}" class="${s === open && S.nm.s === core() ? "on" : ""}">${esc(s.name)}</button>`,
     )
     .join("");
 };
@@ -8396,7 +8421,7 @@ async function saveLayout(name) {
   save();
   loaded = { id: rec.id, s: core() };
   all();
-  msg((old ? "Updated “" : "Saved “") + rec.name + "”" + (db ? "." : " in this browser."));
+  msg("");
   if (db)
     try {
       await db.doc("layouts/" + rec.id).set(rec);
@@ -8474,6 +8499,7 @@ $("svform").onkeydown = (e) => {
 // how the room was when the furniture was first put in, whatever has been locked or moved since. Undo brings it back
 function revertToStart() {
   if (running) return;
+  msg("");
   push();
   const lock = S.board.lock;
   apply(S, "now");
@@ -8541,7 +8567,7 @@ $("bkfile").onchange = async (e) => {
     all();
     if (db) for (const x of add) await db.doc("layouts/" + x.id).set(x);
     m(
-      "Opened the backup" +
+      "Loaded the backup" +
         (add.length ? " and added " + add.length + " saved layout" + (add.length > 1 ? "s" : "") : "") +
         ".",
     );
@@ -9087,6 +9113,7 @@ $("chips").onclick = $("saved").onclick = async (e) => {
   if (d.l) {
     if (running) return;
     const s = saved.find((x) => x.id === d.l);
+    msg("");
     push();
     const it = S.items,
       bn = S.board.name;
@@ -9117,14 +9144,9 @@ $("chips").onclick = $("saved").onclick = async (e) => {
     save();
     loaded = { id: s.id, s: core() };
     all();
-    msg(
-      "Loaded “" +
-        s.name +
-        "”." +
-        (JSON.stringify(s.room) !== JSON.stringify(S.room)
-          ? " Room measurements have changed since it was saved."
-          : ""),
-    );
+    // the list shows which layout is open, so only something unexpected needs saying
+    if (JSON.stringify(s.room) !== JSON.stringify(S.room))
+      msg("The room’s measurements have changed since “" + s.name + "” was saved.");
   } else if (d.d) {
     if (arm !== d.d) {
       arm = d.d;
@@ -9832,6 +9854,25 @@ document.addEventListener("click", (e) => {
   setPane(pane === k ? "" : k, b.closest("#dmenu") ? $("dmore") : b);
 });
 $("pclose").onclick = () => setPane("");
+// A tap on the room puts away a panel you were only looking through. Dragging to turn the room doesn't, and neither
+// does a tap while you are filling something in.
+{
+  let at = null;
+  addEventListener(
+    "pointerdown",
+    (e) => {
+      const looking = ["lay", "show", "see", "chk"].includes(pane) && !running;
+      at = looking && e.isPrimary && $("stage").contains(e.target) ? { x: e.clientX, y: e.clientY } : null;
+    },
+    true,
+  );
+  addEventListener("pointerup", (e) => {
+    const p = at;
+    at = null;
+    if (p && pane && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) setPane("");
+  });
+  addEventListener("pointercancel", () => (at = null));
+}
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || $("dlg").open) return;
   if (pane) setPane("");
