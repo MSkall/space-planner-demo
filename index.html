@@ -1641,23 +1641,93 @@ th {
   display: flex;
   justify-content: space-between;
 }
-#list button {
-  display: block;
-  width: 100%;
-  border: 0;
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+.entry > button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+.entry > :is([data-i], [data-f], [data-bx]:first-child) {
+  flex: 1;
+  min-width: 0;
+  border: 0;
   border-radius: 0;
   padding: 9px 0;
   text-align: left;
+  font-size: inherit;
   font-weight: 500;
   line-height: 1.35;
   background: none;
 }
-#list button span {
+.entry b {
+  flex: 1;
+  padding: 9px 0;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.entry input {
+  flex: none;
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+  margin: 0 4px 0 0;
+  accent-color: var(--ink);
+}
+.entry span {
   display: block;
   font-size: 14px;
   color: var(--soft);
   font-weight: 400;
+}
+#kinds {
+  max-width: 340px;
+  margin-bottom: 14px;
+}
+#furn .cols {
+  columns: 340px;
+  column-gap: 36px;
+  margin-top: 14px;
+}
+#furn section {
+  margin: 0 0 22px;
+}
+#furn h3 {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+}
+#pickbar {
+  position: sticky;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 8px;
+  border-radius: 14px;
+}
+#pickbar[hidden] {
+  display: none;
+}
+#pickbar b {
+  flex: 1;
+  padding-left: 6px;
+  white-space: nowrap;
+}
+#pickto {
+  width: 112px;
+}
+#pickdel {
+  color: var(--red);
 }
 dialog {
   border: 1px solid var(--edge);
@@ -1757,7 +1827,7 @@ dialog label {
 <div id="viewbar" class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
 <button id="org" class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
 <div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add furniture</button></div>
-<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add item</button><button data-open="show">Names and outlines</button><button data-open="pics">Pictures and views</button><button id="dtips">Tips</button></div></div>
+<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add furniture</button><button data-open="show">Names and outlines</button><button data-open="pics">Pictures and views</button><button id="dtips">Tips</button></div></div>
 <div id="review" class="float" data-when="review"><button id="rvmsg"></button><div><button id="keepit" class="main">Keep it</button><button id="another">Try another</button><button id="putback">Put it back</button></div></div>
 </div>
 <p id="tip"></p>
@@ -1789,12 +1859,13 @@ dialog label {
 
 </form>
  <div class="slot"></div>
- <h3>Not in the room</h3><p class="soft">Tap one to put it back.</p><div class="row tray" id="tray"></div></section>
+ <h3>Not in the room</h3><p class="soft">Tap one to put it back.</p><div class="row tray" id="tray"></div>
+ <h3>Adding something small?</h3><p class="soft">Coats, tools and other things you keep on shelves go in your belongings.</p><div class="row"><button type="button" id="tobel">Add a belonging</button></div></section>
 <section data-pane="show">
  <h3>Furniture</h3><div class="seg" id="ofur" role="group" aria-label="Furniture"><button data-v="full">Solid</button><button data-v="wire">Outlines</button><button data-v="none">Hidden</button></div>
  <label class="set"><input type="checkbox" id="olab"><span>Names</span></label>
  <label class="set" id="odetw"><input type="checkbox" id="odet"><span>Drafting details<small>Item widths, foot grid, light switch, closet rod and ceiling slope.</small></span></label>
- <label class="set"><input type="checkbox" id="wfc"><span>Inventory items<small id="wfn"></small></span></label>
+ <label class="set"><input type="checkbox" id="wfc"><span>Belongings<small id="wfn"></small></span></label>
  <button type="button" id="wfgo">Revert to start and show them</button>
  <p id="wfk" hidden></p>
  <p class="soft">The room’s own measurements always show in the top-down view.</p>
@@ -1810,7 +1881,7 @@ dialog label {
  <p class="soft">This shows everything you own, whatever layout you’re working on.</p>
  <p id="seenote"></p>
  <div class="row"><button data-m="floor">Laid out</button><button data-m="room">Where it started</button></div>
- <div id="astrip"><label><input type="checkbox" id="abig">Large items</label><label><input type="checkbox" id="ainv">Inventory items</label><select id="aout" aria-label="How large items are drawn"><option value="1">Large items: outlines</option><option value="">Large items: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
+ <div id="astrip"><label><input type="checkbox" id="abig">Furniture</label><label><input type="checkbox" id="ainv">Belongings</label><select id="aout" aria-label="How furniture is drawn"><option value="1">Furniture: outlines</option><option value="">Furniture: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
 </section>
 <section data-pane="room">
  <p class="soft">Change any number and the plan redraws. Type inches (42), feet and inches (3' 6") or centimeters (90 cm).</p>
@@ -1824,19 +1895,28 @@ dialog label {
  <li><b>Room door hinge.</b> I drew it 6" from wall A. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from wall A, under the switch.</li>
  <li><b>Wall B ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
  </ol></details>
- <details><summary>Large item sizes, in inches</summary>
+ <details><summary>Furniture sizes, in inches</summary>
  <p class="soft">Tap a name to correct its size.</p>
  <table id="sizes"></table></details>
 </section>
 </div>
 <section class="page" id="g-inv" aria-labelledby="cnt" hidden><div class="wrap">
+ <div class="seg" id="kinds" role="group" aria-label="What to list"><button data-kind="inv">Belongings</button><button data-kind="fur">Furniture</button></div>
  <div class="ph"><h2 id="cnt">Inventory</h2><div class="row"><button data-m="room">See it in the room</button><button data-m="floor">Lay it all out</button></div></div>
+ <details id="del" hidden><summary></summary><div class="row"></div></details>
+ <div id="belong">
  <p>A sample inventory. Tap anything to see its place in the room or edit it. Contents of closed or cloudy bins are marked, since I can’t see inside.</p>
- <div class="row" id="invdo"><button id="addi" class="main">Add an item</button><button id="sheets">Import or export</button><input type="file" id="shfile" accept=".xlsx,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+ <div class="row" id="invdo"><button id="addi" class="main">Add an item</button><button id="pick">Select</button><button id="sheets">Import or export</button><input type="file" id="shfile" accept=".xlsx,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
  <div id="filters"><input id="q" type="search" placeholder="Search" aria-label="Search inventory"><select id="fc" aria-label="Category"></select><select id="fs" aria-label="Season"></select><select id="fg" aria-label="Arrange by"><option value="g">Arrange by category</option><option value="h">Arrange by where it goes</option></select></div>
  <p id="imported" class="done" role="status" hidden><span></span><button type="button" id="unimport">Undo</button></p>
- <details id="del" hidden><summary></summary><div class="row"></div></details>
  <div id="list"></div>
+ <div id="pickbar" class="float" hidden><b id="pickn" role="status"></b><button id="pickall">All</button><select id="pickto" aria-label="Move the selected items to"></select><button id="pickdel">Delete</button></div>
+ </div>
+ <div id="furnw" hidden>
+ <p>Shelves, cabinets, fridges and other big things that stand in the room. Tap one to see where it is.</p>
+ <div class="row"><button id="addfur" class="main">Add furniture</button></div>
+ <div id="furn"></div>
+ </div>
 </div></section>
 <section class="page" id="g-place" aria-labelledby="ptt" hidden><div class="wrap">
  <div class="ph"><h2 id="ptt">What Goes Where</h2><button id="copy">Copy as text</button></div>
@@ -2477,7 +2557,7 @@ function apply(s, k) {
     p = PRE[k].p(R.L - R.lip, R.W, R);
   for (const i of s.items) {
     const q = p[i.id];
-    i.on = !!q;
+    i.on = !!q && !i.gone;
     if (q) [i.x, i.y, i.r] = q;
   }
   s.pre = k;
@@ -2656,6 +2736,9 @@ const keepNames = (from) => {
     if (k) {
       i.name = k.name;
       i.lab = k.lab;
+      // so does being deleted
+      delete i.gone;
+      if (k.gone) Object.assign(i, { gone: 1, on: false });
     }
   }
 };
@@ -3861,9 +3944,11 @@ function floorPlan(asp) {
   const bl = [];
   if (UI.iv.big)
     bl.push({
-      t: "Large items",
+      t: "Furniture",
       c: g3?.dark ? "#ffffff" : "#15171c",
-      l: [...S.items].sort((a, b) => b.d - a.d).map((i) => ({ big: i, w: i.w, d: i.d, h: i.h })),
+      l: myFurniture()
+        .sort((a, b) => b.d - a.d)
+        .map((i) => ({ big: i, w: i.w, d: i.d, h: i.h })),
     });
   if (UI.iv.inv)
     for (const g in GROUPS) {
@@ -4092,11 +4177,11 @@ function invNote() {
     n = S.inv.length,
     pl = inToday(() => wires().length),
     room = Math.round((L() * R().W) / 144),
-    B = a(S.items, (i) => i),
+    B = a(myFurniture(), (i) => i),
     I = a(S.inv, flat);
   return (
-    (isFloor() || !UI.iv.inv ? "" : `<b>${pl} of ${n} inventory entries shown.</b> `) +
-    `Set down side by side with no gaps and nothing stacked, the ${S.items.length} large items would cover about <b>${B} sq ft</b> and the ${n} inventory entries about <b>${I} sq ft</b>. Your floor is about ${room} sq ft, not counting the closet. Inventory sizes are estimated from the photos, and some entries are groups drawn as one box. ` +
+    (isFloor() || !UI.iv.inv ? "" : `<b>${pl} of ${n} belongings shown.</b> `) +
+    `Set down side by side with no gaps and nothing stacked, the ${myFurniture().length} pieces of furniture would cover about <b>${B} sq ft</b> and the ${n} belongings about <b>${I} sq ft</b>. Your floor is about ${room} sq ft, not counting the closet. Their sizes are estimated from the photos, and some entries are groups drawn as one box. ` +
     Object.keys(GROUPS)
       .map((g) => {
         const c = S.inv.filter((i) => groupOf(i.g) === g).length;
@@ -5710,7 +5795,7 @@ function drawSel() {
       : ""
   }<p class="soft">${esc(where(i))}</p>
  <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Turn</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x">Take out</button>${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}</div>
- <details ${kept ? "open" : ""}><summary>More</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div><button data-a="s">Edit size</button><label class="use">How often it’s used<select id="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : ""}${S.boxes
+ <details ${kept ? "open" : ""}><summary>More</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div><button data-a="s">Edit or delete</button><label class="use">How often it’s used<select id="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : ""}${S.boxes
    .filter((x) => x.u === i.id)
    .map(
      (x) => `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
@@ -5802,14 +5887,7 @@ function unit(i) {
       save();
       all();
     },
-    !n && i.mine
-      ? () => {
-          push();
-          S.items = S.items.filter((k) => k !== i);
-          save();
-          all();
-        }
-      : null,
+    n ? null : () => deleteFurniture(i),
   );
 }
 // The pop-up form the other forms use.
@@ -6564,7 +6642,7 @@ async function solve(list, fresh, ms, opt = {}) {
     return { ok, items: w, score: best };
   });
 }
-// The Add item form.
+// The Add furniture form.
 
 const TYPES = {
   box: {
@@ -6605,8 +6683,8 @@ const XF = {
   pri: ["How often it’s used", "1", { 1: "Sometimes", 2: "Often", 0: "Rarely" }],
   pow: ["Needs an outlet", "no", { no: "No", yes: "Yes" }],
 };
-function drawAdd(ty = "box") {
-  const off = S.items.filter((i) => !i.on),
+function drawAdd(ty = "shelf") {
+  const off = S.items.filter((i) => !i.on && !i.gone),
     old = off.find((i) => i.id === ty),
     t = TYPES[ty] || null;
   if (!t && !old) return drawAdd();
@@ -6621,7 +6699,7 @@ function drawAdd(ty = "box") {
       }</label>`;
   const d = old ? [old.w, old.d, old.h] : t.d;
   $("addf").innerHTML =
-    `<label class="wide">Type of item<select id="a-type">${Object.entries(TYPES)
+    `<label class="wide">Type<select id="a-type">${Object.entries(TYPES)
       .map(([k, v]) => op(k, v.n))
       .join(
         "",
@@ -7010,7 +7088,7 @@ $("add").onsubmit = async (e) => {
   save();
   lastSel = sel;
   all();
-  const keep = TYPES[ty] ? ty : "box";
+  const keep = TYPES[ty] ? ty : "shelf";
   drawAdd(keep);
 };
 // Room measurements.
@@ -7065,7 +7143,7 @@ function drawRoomForm() {
 function drawSizes() {
   $("sizes").innerHTML =
     "<tr><th>Item<th>Wide<th>Deep<th>Tall</tr>" +
-    S.items
+    myFurniture()
       .map(
         (i) =>
           `<tr><td><button data-i="${esc(i.id)}">${esc(i.name)}</button>${i.est ? ' <small class="soft">estimated</small>' : ""}<td>${frac(i.w)}<td>${frac(i.d)}<td>${frac(i.h)}</tr>`,
@@ -7244,7 +7322,7 @@ function drawWf() {
       w.length +
       " of " +
       S.inv.length +
-      " inventory entries.</b> Positions and sizes are estimated from the photos. Tap one for details. " +
+      " belongings.</b> Positions and sizes are estimated from the photos. Tap one for details. " +
       Object.entries(n)
         .map(([g, c]) => `<span><i style="background:${GROUPS[g][0]}"></i>${esc(g)} ${c}</span>`)
         .join(" ");
@@ -7425,7 +7503,7 @@ $("fix").onclick = () => $(tried() ? "again" : "relay").click();
 // Units that are not in the room.
 
 function drawTray() {
-  const o = S.items.filter((i) => !i.on),
+  const o = myFurniture().filter((i) => !i.on),
     x = S.boxes.filter((k) => !k.u);
   $("tray").innerHTML =
     o.map((i) => `<button data-i="${esc(i.id)}">${esc(i.name)}</button>`).join("") +
@@ -7436,13 +7514,7 @@ function drawTray() {
     if (!b || running) return;
     if (b.dataset.b) return boxEdit(S.boxes.find((k) => k.id === b.dataset.b));
     const i = S.items.find((k) => k.id === b.dataset.i);
-    act(() => {
-      i.on = true;
-      i.nu = 1;
-      i.r = 0;
-      place(i, L() / 2 - i.w / 2, R().W / 2 - i.d / 2);
-      sel = i.id;
-    });
+    putInRoom(i);
   };
 }
 // The list of what goes where.
@@ -7463,7 +7535,9 @@ function sheetData() {
     o.push({
       id: i.on && i.id,
       t: i.name,
-      w: i.on ? where(i) : "Not in this layout. These things need another home:",
+      w: i.on
+        ? where(i)
+        : (i.gone ? "You deleted this." : "Not in this layout.") + " These things need another home:",
       off: !i.on,
       c: Object.keys(by)
         .sort()
@@ -7517,6 +7591,59 @@ $("copy").onclick = async () => {
   }
   setTimeout(() => ($("copy").textContent = "Copy as text"), 1800);
 };
+// Picking several belongings at once, to delete or move them together.
+
+let picked = null;
+const deleteBelongings = (l) => {
+  const gone = l.map((i) => ({ i, at: S.inv.indexOf(i) })).sort((a, b) => a.at - b.at);
+  S.del = [...gone, ...S.del].slice(0, 1000);
+  S.inv = S.inv.filter((i) => !l.includes(i));
+};
+function setPicking(on) {
+  picked = on ? new Set() : null;
+  drawInv();
+}
+function drawPicked() {
+  const n = picked?.size || 0;
+  $("pickbar").hidden = !picked;
+  $("pick").textContent = picked ? "Done" : "Select";
+  if (!picked) return;
+  $("pickn").textContent = n + " selected";
+  $("pickdel").disabled = $("pickto").disabled = !n;
+  $("pickto").innerHTML =
+    '<option value="">Move to…</option>' +
+    Object.entries(homeNames())
+      .map(([k, v]) => `<option value="${k}">${esc(v)}</option>`)
+      .join("");
+}
+$("pick").onclick = () => setPicking(!picked);
+$("pickall").onclick = () => {
+  const boxes = [...$("list").querySelectorAll("[data-pick]")],
+    all = boxes.every((b) => b.checked);
+  for (const b of boxes) {
+    b.checked = !all;
+    all ? picked.delete(b.dataset.pick) : picked.add(b.dataset.pick);
+  }
+  drawPicked();
+};
+$("list").onchange = (e) => {
+  const id = e.target.dataset.pick;
+  if (!id) return;
+  e.target.checked ? picked.add(id) : picked.delete(id);
+  drawPicked();
+};
+const finishPicked = (f) => {
+  f(S.inv.filter((i) => picked.has(i.id)));
+  save();
+  picked = null;
+  drawInv();
+  drawSheet();
+};
+$("pickdel").onclick = () => finishPicked(deleteBelongings);
+$("pickto").onchange = (e) => {
+  const h = e.target.value;
+  if (h) finishPicked((l) => l.forEach((i) => (i.h = h)));
+};
 // The Inventory tab: search, filters, sections, editing and restoring.
 
 $("fs").innerHTML =
@@ -7527,19 +7654,41 @@ $("fs").innerHTML =
 $("del").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b) return;
-  const [x] = S.del.splice(+b.dataset.k, 1);
-  S.inv.splice(Math.min(x.at, S.inv.length), 0, x.i);
+  if (kind === "fur") return restoreFurniture(S.items.filter((i) => i.gone)[+b.dataset.k]);
+  // all: put everything back, first ones first so each lands where it was
+  const back =
+    b.dataset.k === "all" ? S.del.splice(0).sort((p, q) => p.at - q.at) : S.del.splice(+b.dataset.k, 1);
+  for (const x of back) S.inv.splice(Math.min(x.at, S.inv.length), 0, x.i);
   save();
   drawInv();
   drawSheet();
 };
+function drawDeleted(names) {
+  $("del").hidden = !names.length;
+  $("del").children[0].textContent = "Deleted (" + names.length + ")";
+  $("del").children[1].innerHTML =
+    (names.length > 1 && kind === "inv" ? '<button data-k="all" class="main">Restore all</button>' : "") +
+    names.map((n, k) => `<button data-k="${k}">Restore “${esc(n)}”</button>`).join("");
+}
+// which side is showing: small belongings, or furniture
+let kind = "inv";
+function setKind(k) {
+  kind = k;
+  picked = null;
+  drawInv();
+}
+$("kinds").onclick = (e) => e.target.dataset.kind && setKind(e.target.dataset.kind);
 function drawInv() {
+  for (const b of $("kinds").children) {
+    b.classList.toggle("on", b.dataset.kind === kind);
+    b.setAttribute("aria-pressed", b.dataset.kind === kind);
+  }
+  $("belong").hidden = kind !== "inv";
+  $("furnw").hidden = kind !== "fur";
+  drawPicked();
+  if (kind === "fur") return drawFurniture();
   drawImported();
-  $("del").hidden = !S.del.length;
-  $("del").children[0].textContent = "Deleted items (" + S.del.length + ")";
-  $("del").children[1].innerHTML = S.del
-    .map((x, k) => `<button data-k="${k}">Restore “${esc(x.i.n)}”</button>`)
-    .join("");
+  drawDeleted(S.del.map((x) => x.i.n));
   const q = $("q").value.trim().toLowerCase(),
     s = $("fs").value,
     by = $("fg").value,
@@ -7569,8 +7718,7 @@ function drawInv() {
           .toLowerCase()
           .includes(q)),
   );
-  $("cnt").textContent =
-    v.length + (v.length === S.inv.length ? " entries in the inventory" : " matching entries");
+  $("cnt").textContent = v.length + (v.length === S.inv.length ? " belongings" : " matching belongings");
   for (const i of v) {
     const k = by === "g" ? i.g : homeName(i.h);
     m.has(k) || m.set(k, []);
@@ -7579,8 +7727,14 @@ function drawInv() {
   const ks = [...m.keys()];
   const hs = Object.values(homeNames());
   if (by === "h") ks.sort((a, b) => hs.indexOf(a) - hs.indexOf(b));
-  const sec = (k, l) =>
-    `<section><h3>${esc(k)}<small class="soft">${l.length}</small></h3>${l.map((i) => `<button data-i="${esc(i.id)}">${esc(withCount(i))}<span>${esc([by === "g" ? homeName(i.h) : i.g, SEAS[i.s], i.ph && "IMG 00" + i.ph].filter(Boolean).join(" · "))}${i.t ? "<br>" + esc(i.t) : ""}</span></button>`).join("")}</section>`;
+  const about = (i) =>
+      `${esc(withCount(i))}<span>${esc([by === "g" ? homeName(i.h) : i.g, SEAS[i.s], i.ph && "IMG 00" + i.ph].filter(Boolean).join(" · "))}${i.t ? "<br>" + esc(i.t) : ""}</span>`,
+    row = (i) =>
+      picked
+        ? `<label class="entry"><input type="checkbox" data-pick="${esc(i.id)}" ${picked.has(i.id) ? "checked" : ""}><b>${about(i)}</b></label>`
+        : `<div class="entry"><button data-i="${esc(i.id)}">${about(i)}</button><button data-e="${esc(i.id)}" aria-label="Edit ${esc(i.n)}">Edit</button></div>`,
+    sec = (k, l) =>
+      `<section><h3>${esc(k)}<small class="soft">${l.length}</small></h3>${l.map(row).join("")}</section>`;
   $("list").innerHTML = !v.length
     ? "<p>" +
       (f === "c:Gardening" && !q && !s
@@ -7602,7 +7756,7 @@ function invEdit(i) {
   const n = !i,
     gs = [...new Set([...Object.values(CATN), ...S.inv.map((k) => k.g)])];
   dlg(
-    n ? "Add an item" : "Edit item",
+    n ? "Add a belonging" : "Edit item",
     [
       ["n", "Name", i?.n || ""],
       ["g", "Category", i?.g || gs[0], Object.fromEntries(gs.map((g) => [g, g]))],
@@ -7636,8 +7790,7 @@ function invEdit(i) {
     n
       ? null
       : () => {
-          S.del = [{ i, at: S.inv.indexOf(i) }, ...S.del].slice(0, 50);
-          S.inv = S.inv.filter((k) => k !== i);
+          deleteBelongings([i]);
           save();
           drawInv();
           drawSheet();
@@ -7646,12 +7799,92 @@ function invEdit(i) {
   );
 }
 $("list").onclick = (e) => {
-  const b = e.target.closest("button");
-  const i = b && S.inv.find((k) => k.id === b.dataset.i);
-  if (i && !showPlace(i)) invEdit(i);
+  const d = e.target.closest("button")?.dataset,
+    i = d && S.inv.find((k) => k.id === (d.i || d.e));
+  if (i && (d.e || !showPlace(i))) invEdit(i);
 };
 $("addi").onclick = () => invEdit();
 for (const k of ["q", "fc", "fs", "fg"]) $(k).addEventListener("input", drawInv);
+// The Furniture side of the Inventory page: everything big, whether or not it's in this layout.
+//
+// Deleting furniture only marks it as gone, because the ready-made and saved layouts still mention it.
+
+const myFurniture = () => S.items.filter((i) => !i.gone),
+  holds = (i) => S.inv.filter((v) => unitOf(v.h) === i.id).length;
+function deleteFurniture(i) {
+  act(() => {
+    Object.assign(i, { gone: 1, on: false, lock: false });
+    for (const x of S.boxes) if (x.u === i.id) x.u = null;
+    sel = null;
+  });
+}
+function restoreFurniture(i) {
+  act(() => delete i.gone);
+}
+function putInRoom(i) {
+  act(() => {
+    i.on = true;
+    i.nu = 1;
+    i.r = 0;
+    place(i, L() / 2 - i.w / 2, R().W / 2 - i.d / 2);
+    sel = i.id;
+  });
+}
+function showFurniture(id) {
+  if (UI.show.fur === "none") setShow({ fur: "full" });
+  setPage("room");
+  focusOn(id);
+  show();
+}
+function drawFurniture() {
+  const all = myFurniture(),
+    row = (i) =>
+      `<div class="entry"><button data-f="${esc(i.id)}">${esc(i.name)}<span>${esc([dims(i), holds(i) && `holds ${some(holds(i), "thing")}`].filter(Boolean).join(" · "))}</span></button>${i.on ? "" : `<button data-put="${esc(i.id)}">Put in room</button>`}<button data-fe="${esc(i.id)}" aria-label="Edit ${esc(i.name)}">Edit</button></div>`,
+    box = (x) =>
+      `<div class="entry"><button data-bx="${esc(x.id)}">${esc(x.name)}<span>${esc([dims(x), x.u ? spotName(x) : "not placed"].join(" · "))}</span></button><button data-bx="${esc(x.id)}" aria-label="Edit ${esc(x.name)}">Edit</button></div>`,
+    part = (t, l, f) =>
+      l.length
+        ? `<section><h3>${t}<small class="soft">${l.length}</small></h3>${l.map(f).join("")}</section>`
+        : "";
+  $("cnt").textContent = some(all.length, "piece of furniture", "pieces of furniture");
+  $("furn").innerHTML =
+    '<div class="cols">' +
+    part(
+      "In the room",
+      all.filter((i) => i.on),
+      row,
+    ) +
+    part(
+      "Not in this layout",
+      all.filter((i) => !i.on),
+      row,
+    ) +
+    part("Boxes on shelves", S.boxes, box) +
+    "</div>";
+  const gone = S.items.filter((i) => i.gone);
+  drawDeleted(gone.map((i) => i.name));
+}
+$("furn").onclick = (e) => {
+  const d = e.target.closest("button")?.dataset;
+  if (!d || running) return;
+  const of = (id) => S.items.find((i) => i.id === id);
+  if (d.fe) unit(of(d.fe));
+  else if (d.bx) boxEdit(S.boxes.find((x) => x.id === d.bx));
+  else if (d.put) {
+    setPage("room");
+    putInRoom(of(d.put));
+  } else if (of(d.f).on) showFurniture(d.f);
+  else unit(of(d.f));
+};
+$("addfur").onclick = () => {
+  setPage("room");
+  setPane("add");
+};
+$("tobel").onclick = () => {
+  setPage("inv");
+  setKind("inv");
+  invEdit();
+};
 // Saves the draft as you work.
 
 let tm = 0,
@@ -8376,6 +8609,7 @@ $("shfile").onchange = async (e) => {
   const f = e.target.files[0];
   e.target.value = "";
   if (!f) return;
+  if ($("shmsg")) $("shmsg").textContent = "";
   try {
     previewImport(f.name, readInventory(await readSheets(f)));
   } catch (x) {
@@ -8462,6 +8696,8 @@ $("chips").onclick = $("saved").onclick = async (e) => {
       bn = S.board.name;
     S.items = clone(s.items);
     keepNames(it);
+    // furniture added since that layout was saved is still yours, just not in it
+    for (const i of it) if (!S.items.some((k) => k.id === i.id)) S.items.push({ ...i, on: false });
     resize(S.items);
     if (!S.items.some((i) => i.id === "ch")) S.items.push(clone(ITEMS.find((i) => i.id === "ch")));
     S.today = false;
@@ -8616,6 +8852,7 @@ function all() {
   drawSizes();
   drawSaved();
   drawSheet();
+  if (page === "inv") drawInv();
   // the selected item's card and the open panel change how much of the view is free
   if (tab !== "items") view === "plan" ? draw() : ren();
   $("undo").disabled = !past.length;
@@ -8957,7 +9194,7 @@ const PANES = {
   lay: "Layouts",
   chk: "Checks",
   arr: "Organize",
-  add: "Add item",
+  add: "Add furniture",
   show: "Names and outlines",
   pics: "Pictures and views",
   see: "What to show",
