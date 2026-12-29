@@ -263,12 +263,7 @@ body {
   display: flex;
   gap: 8px;
 }
-#lmore {
-  display: none;
-  flex: none;
-  min-height: 48px;
-}
-#lname {
+button.two {
   min-height: 48px;
   display: flex;
   align-items: center;
@@ -276,12 +271,28 @@ body {
   font-size: 17px;
   font-weight: 700;
 }
-#lname span {
+/* the current layout in small letters, over what the button opens */
+button.two {
+  text-align: left;
+  line-height: 1.2;
+}
+button.two small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--soft);
+}
+button.two small b {
+  font-weight: 600;
+}
+button.two span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#lname svg {
+button.two svg {
   flex: none;
 }
 /* the check, undo and redo never move; Reset has its own place below them */
@@ -489,40 +500,6 @@ body {
   bottom: calc(100% + 8px);
   min-width: 210px;
 }
-/* an open menu goes over the suggestion bar */
-#dmenu {
-  z-index: 1;
-}
-/* after Organize: sits above the other buttons and blocks nothing */
-#review {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 12px;
-  white-space: nowrap;
-}
-#review[hidden] {
-  display: none;
-}
-#review span {
-  padding: 0 8px 0 12px;
-  color: var(--soft);
-}
-#review button {
-  border: 0;
-  min-height: 44px;
-  padding: 0 12px;
-}
-#rvno {
-  display: grid;
-  place-items: center;
-  width: 42px;
-}
 #recbar {
   position: absolute;
   z-index: 3;
@@ -549,20 +526,8 @@ body {
 #recbar button {
   border: 0;
 }
-#left.rec #barebar {
-  display: none;
-}
 #left.rec #three {
   pointer-events: none;
-}
-.pick {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 12px 0;
-}
-.pick button {
-  padding: 0 6px;
 }
 #vid {
   display: block;
@@ -623,10 +588,8 @@ button.write {
   background: var(--bg);
   color: var(--ink);
 }
-#lname i {
+button.two i {
   font-style: normal;
-  font-weight: 500;
-  color: var(--soft);
 }
 #tip {
   position: absolute;
@@ -728,7 +691,7 @@ button.write {
   display: none;
 }
 /* only the room: for screenshots, or just to look */
-#left.bare > :not(#stage, #barebar, #recbar, #toast, h1) {
+#left.bare > :not(#stage, #vwname, #bareoff, #barebar, #recbar, #helpw, #right, #toast, h1) {
   display: none !important;
 }
 #left.bare #plan {
@@ -750,26 +713,65 @@ button.write {
   text-align: center;
   text-wrap: balance;
 }
+/* Showcase: views, Edit, Tips and the three actions, one in each corner and along the bottom */
+#vwname,
+#bareoff,
 #barebar {
   position: absolute;
   z-index: 3;
+}
+#left:not(.bare) > :is(#vwname, #bareoff, #barebar) {
+  display: none;
+}
+#vwname {
+  left: var(--l);
+  top: var(--t);
+  max-width: calc(100% - 110px);
+}
+#bareoff {
+  right: var(--r);
+  top: var(--t);
+  min-height: 48px;
+}
+#barebar {
   left: 50%;
   bottom: var(--b);
   transform: translateX(-50%);
   display: flex;
   gap: 6px;
-  padding: 6px;
+  padding: 2px;
   border-radius: 14px;
-  transition: opacity 0.3s;
 }
 #barebar button {
   border: 0;
   min-height: 48px;
   white-space: nowrap;
 }
-#barebar.gone {
+#left.bare > :is(#vwname, #bareoff, #barebar, #helpw) {
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+#left:is(.casehid, .rec) > :is(#vwname, #bareoff, #barebar, #helpw) {
+  visibility: hidden;
   opacity: 0;
-  pointer-events: none;
+}
+#views [data-v].on {
+  border-color: var(--ink);
+}
+@media (min-width: 820px), (max-height: 520px) and (orientation: landscape) {
+  #left.bare #right {
+    left: var(--l);
+    right: auto;
+    top: calc(var(--t) + 56px);
+    width: 330px;
+    max-height: calc(100% - var(--t) - var(--b) - 56px);
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #left.bare #helpw {
+    left: var(--l);
+  }
 }
 #views > div {
   display: flex;
@@ -977,35 +979,28 @@ button.write {
     text-align: center;
   }
 }
-/* the layout buttons fold into a menu beside the name */
+/* saving moves into the Layouts panel */
 @media (max-width: 1100px), (max-height: 520px) {
-  #lmore {
-    display: grid;
-  }
   #keep {
-    display: none;
-    z-index: 4;
-  }
-  #keep.open,
-  #keep.naming {
-    display: block;
+    position: static;
+    margin: 4px 0 6px;
   }
   #svrow {
-    flex-direction: column;
-    gap: 0;
-    min-width: 200px;
-    padding: 7px;
-    background: var(--bg);
-    border: 1px solid var(--edge);
-    border-radius: 14px;
-    box-shadow: 0 6px 24px #0000002e;
+    flex-wrap: wrap;
+    gap: 6px;
   }
-  #keep #svrow button {
-    min-height: 46px;
-    border: 0;
+  #svrow button {
+    flex: 1 1 auto;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  #svrow .float,
+  #svform.float {
     box-shadow: none;
-    text-align: left;
-    background: none;
+  }
+  #svform[hidden],
+  #svrow[hidden] {
+    display: none;
   }
 }
 /* tablets and narrow windows: the pages get their own row */
@@ -1017,9 +1012,6 @@ button.write {
   #lhead,
   #tools {
     top: calc(var(--t) + 58px);
-  }
-  #keep {
-    top: calc(var(--t) + 114px);
   }
   #vchip {
     top: calc(var(--t) + 116px);
@@ -1044,8 +1036,7 @@ button.write {
     --r: max(10px, env(safe-area-inset-right));
     --t: max(12px, env(safe-area-inset-top));
   }
-  #chk i,
-  #lname i {
+  #chk i {
     display: none;
   }
   #chk b:empty::after {
@@ -1077,28 +1068,8 @@ button.write {
     width: 54px;
     min-height: 54px;
   }
-  /* between Tips and the menu */
-  #review {
-    left: 52px;
-    right: 62px;
-    bottom: 2px;
-    transform: none;
-    justify-content: space-between;
-  }
-  #review span {
-    display: none;
-  }
-  #review button {
-    flex: 1 1 auto;
-    padding: 0 4px;
-    font-size: 15px;
-  }
-  #review #rvno {
-    flex: 0 0 34px;
-    padding: 0;
-  }
   #lhead {
-    max-width: calc(100% - 104px);
+    max-width: calc(100% - 112px);
   }
   #tabs {
     left: var(--l);
@@ -1133,11 +1104,6 @@ button.write {
   }
   #left[data-dock="away"] #helpw {
     display: none;
-  }
-  #svform {
-    width: calc(100vw - var(--l) - var(--r));
-    position: relative;
-    z-index: 1;
   }
   #svform input {
     width: auto;
@@ -1189,10 +1155,7 @@ button.write {
     --b: max(10px, env(safe-area-inset-bottom));
   }
   #lhead {
-    max-width: 262px;
-  }
-  #lname i {
-    display: none;
+    max-width: 300px;
   }
   #lhead,
   #tools {
@@ -1201,9 +1164,6 @@ button.write {
   /* one row, with Reset at the far end so the others stay put */
   #tools {
     flex-direction: row-reverse;
-  }
-  #keep {
-    top: calc(var(--t) + 54px);
   }
   #helpw {
     left: calc(var(--l) + 110px);
@@ -1294,12 +1254,6 @@ button.write {
   #dmenu #viewbar,
   #dmenu #org {
     grid-column: 1 / -1;
-  }
-  #review {
-    left: auto;
-    right: 62px;
-    bottom: 2px;
-    transform: none;
   }
   #vchip {
     left: calc(var(--l) + 164px);
@@ -1898,7 +1852,7 @@ dialog label {
 <nav id="tabs" aria-label="Pages"><button data-page="room">Room</button><button data-page="inv">Inventory</button><button data-page="place">What Goes Where</button></nav>
 <div id="stage"><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas></div>
 <p id="toast" role="status"></p>
-<div id="lhead"><button id="lname" class="float" data-open="lay" aria-expanded="false" aria-label="Layouts"><span><i>Layout: </i><b id="modet"></b></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><button id="lmore" class="float ic" aria-label="Save and other layout options" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>
+<div id="lhead"><button id="lname" class="float two" data-open="lay" aria-expanded="false"><span><small><i>Current layout: </i><b id="modet"></b></small>Layouts</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>
 <div id="tools"><button id="chk" class="float" data-open="chk" aria-expanded="false"></button><div class="pair"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button></div><button id="reset" class="float" hidden>Reset</button></div>
 <div id="keep"><div id="svrow" class="pair"><button id="svnow" class="float">Save</button><button id="svnew" class="float">Save as new</button><button id="tostart" class="float">Revert to start</button></div><form id="svform" class="float" hidden><input id="svname" aria-label="Layout name" placeholder="Name this layout" maxlength="60" enterkeyhint="done"><button class="main">Save</button><button type="button" id="svno">Cancel</button></form></div>
 <div id="helpw"><div id="tipbox" class="float" hidden></div><button id="help" class="float" aria-expanded="false" aria-controls="tipbox"><b aria-hidden="true">?</b><span>Tips</span></button></div>
@@ -1907,17 +1861,18 @@ dialog label {
 <div id="viewbar" class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
 <button id="org" class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
 <div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add furniture</button></div>
-<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add furniture</button><button data-open="show">Names and outlines</button><button data-open="case">Showcase</button></div></div>
-<div id="review" class="float" role="group" aria-label="Suggested arrangement" hidden><span>Suggestion</span><button id="another">Try another</button><button id="putback">Put it back</button><button id="rvno" aria-label="Hide these buttons"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add furniture</button><button data-open="show">Names and outlines</button><button id="gocase">Showcase</button></div></div>
 </div>
 <p id="tip"></p>
-<div id="barebar" class="float" role="group" aria-label="Showcase" hidden><button id="barespin">Spin</button><button id="barerec">Video</button><button id="baresnap">Picture</button><button id="bareoff">Show UI</button></div>
+<button id="vwname" class="float two" data-open="case" aria-expanded="false"><span><small><i></i><b></b></small>Views</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+<button id="bareoff" class="float">Edit</button>
+<div id="barebar" class="float" role="group" aria-label="Showcase"><button id="barespin">Spin</button><button id="barerec">Video</button><button id="baresnap">Picture</button></div>
 <div id="recbar" class="float" hidden><i aria-hidden="true"></i><span id="recmsg"></span><button id="recstop">Cancel</button></div>
 <div id="sel" class="float" hidden></div>
 <div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
 <div id="phead"><h2 id="ptitle"></h2><button id="pclose" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <section data-pane="lay">
- <div class="menu" id="presets"></div><div id="chipw"><h3>Saved</h3><div class="menu" id="chips"></div></div>
+ <h3>Ready-made</h3><div class="menu" id="presets"></div><div id="chipw"><h3>Saved</h3><div class="menu" id="chips"></div></div>
  <div class="slot"><div id="res" role="status"></div></div>
  <p id="msg" role="status" class="soft"></p>
  <details><summary>About this layout</summary><p id="pnote" class="soft"></p></details>
@@ -1929,12 +1884,12 @@ dialog label {
 <section data-pane="arr"><p class="soft">Check what you care about. Everything that isn’t locked may move, and Undo brings it back.</p>
  <p class="soft">Each piece also has its own rules, such as how much of it can be blocked. Tap it in the room, then <b>Placement rules</b>.</p>
  <h3>What matters to you</h3><div id="ogoals"></div><h3>Options</h3><div id="oopts"></div>
-<details id="locks"><summary></summary><p class="soft">Checked things stay put when you load a layout, reset or rearrange.</p><div></div></details>
+<details id="locks"><summary></summary><p class="soft">Checked things stay put when you load a layout or rearrange.</p><div></div></details>
 
   <details><summary>Always on</summary><p class="soft"><small> no blocked doors; no piece blocked more than its own rules allow; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the <span data-nm="wp">Whirlpool</span> can go on the short cabinet; the <span data-nm="ch">chair</span> keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
  
  <div class="slot"></div>
- <div class="foot"><button type="button" class="write" id="relay">Organize the room</button><button type="button" id="again" hidden>Try another</button></div></section>
+ <div class="foot"><button type="button" class="write" id="relay">Organize the room</button></div></section>
 <section data-pane="add">
  <form id="add"> <div class="fields" id="addf"></div><p class="soft" id="addn"></p>
  <div class="row"><button class="write" type="submit" id="addgo">Add to the room</button></div>
@@ -1953,11 +1908,8 @@ dialog label {
  <p class="soft">The room’s own measurements always show in the top-down view.</p>
 </section>
 <section data-pane="case">
- <p class="soft">Show this layout to someone, starting from the angle you’re looking at now.</p>
- <div class="pick"><button type="button" id="spin">Spin the room</button><button type="button" id="record">Record a video</button><button type="button" id="snap">Save a picture</button><button type="button" id="gobare">Hide UI</button></div>
- <p class="soft">The video is one full turn in 3D and takes 12 seconds. Turn names on or off first under Names and outlines.</p>
- <h3>Saved views</h3><div id="views"></div>
- <div class="row"><button type="button" id="saveview">Save this view</button></div>
+ <div class="row"><button type="button" id="savevw">Save</button><button type="button" id="saveview">Save as new</button></div>
+ <div id="views"></div>
  <p class="soft">A view remembers the angle and what’s showing. It works with any layout.</p>
 </section>
 <section data-pane="see">
@@ -2615,9 +2567,12 @@ const LS = {
     } catch {}
   },
 };
+// the placement rules kept on each piece: see rules/item-rules.js
+const OWN_RULES = ["blk", "okm", "mv", "cl", "pri"];
 const fresh = () => {
   const s = {
     v: 1,
+    whole: 1,
     t: 0,
     room: clone(ROOM),
     seen: {},
@@ -2732,6 +2687,22 @@ const upgrade = (s) => {
   // this ready-made layout was renamed
   if (s.nm?.n.startsWith("As it is today")) s.nm.n = s.nm.n.replace("As it is today", PRE.now.n);
   if (typeof s.start === "string") s.start = s.start.replace('"n":"As it is today', '"n":"' + PRE.now.n);
+  // Reset used to cover only places and sizes. Whatever else had changed by then stays as it is
+  if (s.start && !s.whole) {
+    const o = JSON.parse(s.start);
+    o.u = s.outs;
+    for (const i of o.i) {
+      const k = s.items.find((x) => x.id === i.id);
+      if (!k) continue;
+      for (const f of ["name", "lab", "lock", "gone", ...OWN_RULES])
+        if (k[f] === undefined) delete i[f];
+        else i[f] = k[f];
+      if (i.gone) i.on = false;
+    }
+    if (o.w) Object.assign(o.w, { name: s.board.name, lock: s.board.lock });
+    s.start = JSON.stringify(o);
+  }
+  s.whole = 1;
   return s;
 };
 // What is open right now: the draft (S), the view and the selected item.
@@ -2905,7 +2876,6 @@ const overWin = (b, top) => {
 // Every kind starts with a sensible rule, and people can change it for one piece on its card. A rule belongs to
 // the piece, not to a layout: see keepNames in core/names.js.
 
-const OWN_RULES = ["blk", "okm", "mv", "cl", "pri"];
 // kind: [open floor needed in front, share of the front that can be blocked]
 const CLR = {
   fridge: [19, 0.05],
@@ -3716,6 +3686,8 @@ function insets() {
   const s = $("stage").getBoundingClientRect();
   // another page is showing, so the controls are hidden
   if (page !== "room" || clean) return { l: 24, r: 24, t: 24, b: 24 };
+  // in Showcase the room keeps its place whether or not the controls are showing
+  if (bare) return short.matches ? { l: 24, r: 24, t: 52, b: 52 } : { l: 12, r: 12, t: 82, b: 82 };
   const at = (id) => {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
@@ -3753,7 +3725,7 @@ function insets() {
       (at("vchip") || (keep && !beside ? keep : top.top > at("tabs").top + 20 ? top : at("tabs"))).bottom -
       s.top +
       8,
-    b: s.bottom - (fixed ? dock.top : (at("review")?.top ?? dock.top)) + 12,
+    b: s.bottom - dock.top + 12,
   };
 }
 // draw into the uncovered part, and let the picture run on behind the controls
@@ -5228,6 +5200,7 @@ function ren() {
   aim(c, w, h, z, 0, f.dy);
   g3.r.render(g3.s, c);
   drawLabs();
+  if (bare && !spinning && !recording) drawViewName();
 }
 // at most one redraw per screen refresh, however many finger movements arrive
 let due = false;
@@ -5332,6 +5305,7 @@ const unsnap = (j) => {
   S.split = !!o.p;
   S.today = !!o.d;
   S.nm = o.n;
+  if (o.st) S.start = o.st;
 };
 const snapS = () =>
   JSON.stringify({
@@ -5353,11 +5327,37 @@ const coreOf = (S, stk) =>
     stk,
   ]);
 const core = () => coreOf(S, cfg("stk"));
-// whether anything has moved since the layout was loaded or saved
+// Everything Reset puts back: places, sizes, names, rules, locks, outlets, boxes and the bulletin board. Things
+// that were added since don't count while they are out of the room, because Reset leaves them there.
+const wholeOf = (o, first = o) => {
+  const had = (l, x) => l.some((k) => k.id === x.id),
+    num = (v) => (typeof v === "number" ? +v.toFixed(2) : v),
+    pick = (x, keys) => keys.map((k) => num(x[k]) ?? null);
+  return JSON.stringify([
+    o.i
+      .filter((x) => x.on || had(first.i, x))
+      .map((x) => [
+        ...pick(x, ["id", "name", "lab", "w", "d", "h", "n", "gap", "pw", ...OWN_RULES]),
+        !!x.lock,
+        !!x.gone,
+        !!x.on && pick(x, ["x", "y", "r"]),
+      ])
+      .sort(),
+    o.b
+      .filter((x) => x.u || had(first.b, x))
+      .map((x) => pick(x, ["id", "name", "w", "d", "h", "wt", "u", "l", "o", "rot"]))
+      .sort(),
+    o.w && [...pick(o.w, ["wall", "p", "w", "h", "top", "name"]), !!o.w.lock],
+    o.u.map((x) => [x.wall, num(x.p), num(outletZ(x))]),
+    o.k,
+  ]);
+};
+// whether anything has changed since the layout was loaded, saved or organized
 const canReset = () => {
   if (!S.start) return !S.pre;
-  const o = JSON.parse(S.start);
-  return coreOf({ items: o.i, boxes: o.b, board: o.w || S.board }, o.k ?? cfg("stk")) !== core();
+  const o = JSON.parse(S.start),
+    now = JSON.parse(snapS());
+  return wholeOf(o) !== wholeOf(now, o);
 };
 const named = (n) => {
     sync();
@@ -5374,8 +5374,10 @@ const named = (n) => {
       : S.pre
         ? layoutText(PRE[S.pre].n)
         : "Your layout",
+  // undo also remembers what Reset would go back to, so undoing Organize or a loaded layout undoes that too
+  snapU = () => JSON.stringify({ ...JSON.parse(snapS()), st: S.start }),
   push = () => {
-    past.push(snapS());
+    past.push(snapU());
     if (past.length > 60) past.shift();
     fut = [];
   };
@@ -5592,7 +5594,7 @@ const act = (f) => {
 };
 $("undo").onclick = () => {
   if (past.length && !running) {
-    fut.push(snapS());
+    fut.push(snapU());
     unsnap(past.pop());
     S.pre = null;
     save();
@@ -5612,27 +5614,18 @@ function keepLocks(f) {
   if (b) S.board = b;
   return k.length || b;
 }
-// back to the layout last loaded; anything added since stays available under "Not in the room"
+// back to exactly how things were when this layout was loaded, saved or organized. Anything added since is still
+// yours, out of the room
 $("reset").onclick = () => {
   if (running) return;
   push();
-  const it = S.items,
-    bx = S.boxes,
-    bn = S.board.name,
-    outs = S.outs;
-  keepLocks(() => {
-    if (S.start) unsnap(S.start);
-    else apply(S, S.pre || "rec");
-  });
-  // names and outlets belong to the room, not to a layout
-  keepNames(it);
-  if (bn) S.board.name = bn;
-  S.outs = outs;
-  const has = (l, x) => l.some((k) => k.id === x.id);
-  for (const i of it) if (!has(S.items, i)) S.items.push({ ...i, on: false });
-  for (const x of bx) if (!has(S.boxes, x)) S.boxes.push({ ...x, u: null });
+  const { items, boxes } = S,
+    has = (l, x) => l.some((k) => k.id === x.id);
+  if (S.start) unsnap(S.start);
+  else apply(S, S.pre || "rec");
+  for (const i of items) if (!has(S.items, i)) S.items.push({ ...i, on: false });
+  for (const x of boxes) if (!has(S.boxes, x)) S.boxes.push({ ...x, u: null });
   sel = null;
-  review = null;
   $("res").innerHTML = "";
   S.pre =
     Object.keys(PRE).find((k) => {
@@ -5649,7 +5642,7 @@ $("reset").onclick = () => {
 };
 $("redo").onclick = () => {
   if (fut.length && !running) {
-    past.push(snapS());
+    past.push(snapU());
     unsnap(fut.pop());
     S.pre = null;
     save();
@@ -7060,7 +7053,7 @@ function tell(ok, h, li = [], p = "") {
 }
 const busyUI = (on) => {
   running = on;
-  for (const k of ["addgo", "relay", "again", "fix"]) if ($(k)) $(k).disabled = on;
+  for (const k of ["addgo", "relay", "fix"]) if ($(k)) $(k).disabled = on;
   $("stage").style.opacity = on ? 0.55 : 1;
   // with no panel open there is nowhere else to say it
   $("toast").textContent = on && !pane ? "Trying another arrangement…" : "";
@@ -7105,7 +7098,11 @@ async function relayout(adds, what, again, gentle) {
     fresh = new Set([...adds.map((i) => i.id), ...S.items.filter((i) => i.on && i.nu).map((i) => i.id)]),
     was = new Map(S.items.map((i) => [i.id, [i.x, i.y, i.r]])),
     opt = again
-      ? { free, seed: 1 + Math.floor(Math.random() * 1e6), avoid: Object.fromEntries(was) }
+      ? {
+          free,
+          seed: 1 + Math.floor(Math.random() * 1e6),
+          avoid: again === true ? Object.fromEntries(was) : again,
+        }
       : { free };
   busyUI(true);
   tell(true, "Working out a layout…");
@@ -7238,26 +7235,40 @@ const more = (m) => {
   if (m.length)
     $("res").insertAdjacentHTML("beforeend", "<ul>" + m.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>");
 };
-// After Organize: the result is a suggestion. It goes into the room like any other change, and a small bar offers
-// another one or a way back for as long as it's useful. Nothing has to be decided, and everything else still works.
+// Running Organize. The result goes into the room like any other change, so Undo takes it back, and running it
+// again gives a different arrangement.
 
-let review = null;
-// a: true for a different result from last time. onBar: asked for from the bar, so the way back stays the same
-async function organize(another, onBar) {
+const FRESH = "New arrangement";
+// where Organize last started from and what it came up with, and the layout that was open at the time
+let last = null;
+async function organize() {
   if (running) return;
-  const before = onBar && review ? review.before : snapS(),
-    was = core();
+  const from = core(),
+    was = S.nm?.n,
+    // after an Undo, steer away from the arrangement that was just turned down
+    another = was === FRESH || (last?.from === from && last.gave);
   push();
   const ok = await relayout([], "", another);
   more(settle());
-  if (S.nm?.n === "New arrangement") named("New arrangement");
+  if (S.nm?.n === FRESH) named(FRESH);
+  // the result is a new starting point, so Reset comes back to it
+  if (ok && core() !== from) S.start = snapS();
   save();
   lastSel = sel;
-  if (ok && core() !== was) {
-    review = { before, start: S.start };
+  if (ok && core() !== from) {
+    last = {
+      from: was === FRESH ? last?.from : from,
+      began: was === FRESH ? last?.began : was,
+      gave: Object.fromEntries(S.items.map((i) => [i.id, [i.x, i.y, i.r]])),
+    };
     sel = null;
     if (view === "inv") view = "3d";
     setPane("");
+    if (!UI.hinted.org) {
+      UI.hinted.org = 1;
+      saveUI();
+      note("Undo puts it back. Organize again for a different one.", 4500);
+    }
   } else {
     // nothing changed: say why, in the panel this was started from
     const k = $("res").closest("[data-pane]").dataset.pane;
@@ -7265,49 +7276,10 @@ async function organize(another, onBar) {
     else all();
   }
 }
-$("again").onclick = () => organize(true);
-$("relay").onclick = () => organize();
-$("another").onclick = () => organize(true, true);
-// back to the layout from before the suggestion. Names, rules and outlets changed since then stay
-$("putback").onclick = () => {
-  if (running || !review) return;
-  push();
-  const { items, boxes, outs } = S,
-    name = S.board.name;
-  unsnap(review.before);
-  keepNames(items);
-  S.outs = outs;
-  if (name) S.board.name = name;
-  const has = (l, x) => l.some((k) => k.id === x.id);
-  for (const i of items) if (!has(S.items, i)) S.items.push({ ...i, on: false });
-  for (const x of boxes) if (!has(S.boxes, x)) S.boxes.push({ ...x, u: null });
-  review = null;
-  sel = null;
-  save();
-  all();
-};
-$("rvno").onclick = () => {
-  review = null;
-  all();
-};
-// saving it offers the name of the layout it began as, if that was one of yours
-const suggestedName = () => {
-  if (!review) return undefined;
-  const n = JSON.parse(review.before).n?.n;
-  return saved.some((x) => x.name === n) ? n : "";
-};
-function drawReview() {
-  if (review) {
-    const o = JSON.parse(review.before);
-    // it has been undone, saved, or replaced by another layout
-    if (
-      review.start !== S.start ||
-      coreOf({ items: o.i, boxes: o.b, board: o.w || S.board }, o.k ?? cfg("stk")) === core()
-    )
-      review = null;
-  }
-  $("review").hidden = !review;
-}
+$("relay").onclick = organize;
+// saving a new arrangement offers the name of the layout it began as, if that was one of yours
+const beganAs = () =>
+  S.nm?.n === FRESH ? (saved.some((x) => x.name === last?.began) ? last.began : "") : undefined;
 // What happens when an item is added.
 
 $("add").onsubmit = async (e) => {
@@ -7692,7 +7664,12 @@ $("wfgo").onclick = () => {
   revertToStart();
 };
 function drawName() {
-  $("modet").textContent = layName();
+  // something Organize just made has no name of its own until it's saved
+  const unsaved = !S.nm ? !S.pre : S.nm.n === FRESH;
+  const edited = layName().endsWith(" (edited)");
+  $("modet").textContent = layName().replace(/ \(edited\)$/, "");
+  $("lname").querySelector("i").textContent =
+    "Layout" + (unsaved ? " (Not Saved)" : edited ? " (EDITED)" : "") + ": ";
   $("lname").title = $("pname").textContent = layName();
 }
 // marks trouble on the plan as you drag; the Checks panel has the details
@@ -7868,7 +7845,7 @@ $("tres").onclick = (e) => {
   }
 };
 // fixing means rearranging everything that isn't locked
-$("fix").onclick = () => $(tried() ? "again" : "relay").click();
+$("fix").onclick = () => organize();
 // Units that are not in the room.
 
 function drawTray() {
@@ -8314,12 +8291,12 @@ async function saveFile(filename, blob) {
 }
 // a short message over the room
 let noteTimer = 0;
-function note(t) {
+function note(t, ms = 2000) {
   $("toast").textContent = t;
   clearTimeout(noteTimer);
   noteTimer = setTimeout(() => {
     if ($("toast").textContent === t) $("toast").textContent = "";
-  }, 2000);
+  }, ms);
 }
 // Names, lists and saves layouts.
 
@@ -8409,22 +8386,18 @@ let savedNote = 0;
 async function saveAs(name) {
   askName(false);
   await saveLayout(name);
-  review = null;
-  layoutMenu(false);
   all();
   // the note goes in the button itself, so nothing moves
   $("svnow").textContent = "Saved";
   clearTimeout(savedNote);
-  if (compact.matches) $("toast").textContent = "Saved “" + name + "”";
   savedNote = setTimeout(() => {
     $("svnow").textContent = "Save";
-    if (!running) $("toast").textContent = "";
   }, 1800);
 }
 $("svnow").onclick = () => {
   const c = currentSave();
   if (c) saveAs(c.name);
-  else askName(true, suggestedName());
+  else askName(true, beganAs());
 };
 $("svnew").onclick = () => askName(true);
 $("svform").onsubmit = (e) => {
@@ -8454,7 +8427,6 @@ function revertToStart() {
   named(PRE.now.n);
   S.start = snapS();
   save();
-  layoutMenu(false);
   all();
 }
 $("tostart").onclick = revertToStart;
@@ -9190,15 +9162,7 @@ function hintDone() {
 }
 function drawTip() {
   const show =
-    !(
-      sel ||
-      pane ||
-      bare ||
-      page !== "room" ||
-      $("dock").dataset.mode !== "look" ||
-      review ||
-      UI.hinted[view]
-    ) &&
+    !(sel || pane || bare || page !== "room" || $("dock").dataset.mode !== "look" || UI.hinted[view]) &&
     (view !== "inv" || isFloor());
   $("tip").textContent = show ? HINTS[view] : "";
   if (show) hintTimer ||= setTimeout(hintDone, 7000);
@@ -9236,6 +9200,7 @@ function all() {
   $("redo").disabled = !fut.length;
   $("reset").hidden = !canReset();
   drawSaveButton();
+  if (bare) drawViewName();
   drawTips();
   drawPresets();
   $("pnote").textContent = S.pre
@@ -9244,47 +9209,59 @@ function all() {
       ? "This is your saved layout “" + (saved.find((x) => x.id === loaded.id)?.name || "") + "”."
       : "This isn’t one of the ready-made layouts. Save it to keep it.";
 }
-// Hide UI: only the room, and saving that as a picture.
+// Showcase: only the room, with a few controls around it for showing a layout to someone. This file has the screen
+// itself and saving a picture. showcase.js has the spin and the video.
 
-// while clean, the room gets the whole screen: insets() leaves only a small margin
+// while clean, only a small margin is left around the room, for a picture
 let clean = false,
   bare = false,
-  bareTimer = 0;
-// a small bar shows for a moment, then gets out of the way so a phone's own screenshot is clean too
-function showBareBar() {
-  clearTimeout(bareTimer);
-  $("barebar").classList.remove("gone");
-  bareTimer = setTimeout(() => $("barebar").classList.add("gone"), 3000);
+  hideTimer = 0;
+// the controls stay until the room is tapped, or step aside by themselves while it spins
+function setControls(on) {
+  clearTimeout(hideTimer);
+  $("left").classList.toggle("casehid", !on);
+  if (on && spinning) hideTimer = setTimeout(() => setControls(false), 3000);
 }
 function setBare(on) {
-  bare = clean = on;
   if (!on) {
     recording?.stop();
     stopSpin();
   }
+  bare = on;
   $("left").classList.toggle("bare", on);
-  $("barebar").hidden = !on;
+  setControls(true);
+  tipsPinned = false;
   sel = null;
+  opener = null;
   if (pane) setPane("");
   else show();
-  if (on) {
-    showBareBar();
-    $("bareoff").focus({ preventScroll: true });
-  } else $("dmore").focus({ preventScroll: true });
+  $(on ? "barespin" : "dmore").focus({ preventScroll: true });
 }
-$("gobare").onclick = () => {
-  opener = null;
-  setBare(true);
-};
+$("gocase").onclick = () => setBare(true);
 $("bareoff").onclick = () => setBare(false);
-$("barebar").addEventListener("focusin", showBareBar);
+// a keyboard needs the controls
+addEventListener("keydown", () => bare && setControls(true), true);
 {
   let at = null;
-  $("stage").addEventListener("pointerdown", (e) => (at = [e.clientX, e.clientY]), true);
+  addEventListener(
+    "pointerdown",
+    (e) => {
+      // a tap that puts Tips away does only that
+      at = bare && $("stage").contains(e.target) && $("tipbox").hidden ? [e.clientX, e.clientY] : null;
+    },
+    true,
+  );
   $("stage").addEventListener(
     "pointerup",
     (e) => {
-      if (bare && at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 7) showBareBar();
+      if (!at || Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 6) return;
+      if (pane) return setPane("");
+      const hide = !$("left").classList.contains("casehid");
+      setControls(!hide);
+      if (!hide || UI.hinted.quiet) return;
+      UI.hinted.quiet = 1;
+      saveUI();
+      note("Tap again to bring the buttons back");
     },
     true,
   );
@@ -9388,7 +9365,7 @@ async function takePicture() {
   if (r === "saved") note("Picture saved");
   if (r === "failed") note("Pictures can’t be saved here. Take a screenshot instead.");
 }
-for (const k of ["snap", "baresnap"]) $(k).onclick = takePicture;
+$("baresnap").onclick = takePicture;
 // Showing a layout to someone: the room turns by itself, and one full turn can be saved as a video.
 //
 // No camera is involved. The video is a recording of the 3D drawing, so nothing else on the screen is in it.
@@ -9411,6 +9388,8 @@ function stopSpin() {
   cancelAnimationFrame(spinning);
   spinning = 0;
   $("barespin").textContent = "Spin";
+  setControls(true);
+  drawViewName();
 }
 // turns until stopped. Holding or dragging the room pauses it, and it carries on from there
 let handsOn = false;
@@ -9418,7 +9397,7 @@ $("three").addEventListener("pointerdown", () => (handsOn = true));
 for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => (handsOn = false));
 async function startSpin() {
   if (!(await goIn3d())) return;
-  if (!bare) setBare(true);
+  if (pane) setPane("");
   cancelAnimationFrame(turning);
   cancelAnimationFrame(spinning);
   $("barespin").textContent = "Stop";
@@ -9432,11 +9411,8 @@ async function startSpin() {
     spinning = requestAnimationFrame(step);
   };
   spinning = requestAnimationFrame(step);
+  setControls(true);
 }
-$("spin").onclick = () => {
-  opener = null;
-  startSpin();
-};
 $("barespin").onclick = () => (spinning ? stopSpin() : startSpin());
 
 // MP4 opens everywhere, so it comes first. Some browsers can only make WebM
@@ -9453,13 +9429,11 @@ const videoType = () =>
 async function recordTurn() {
   if (recording) return;
   const type = videoType();
-  if (!type) return note("This browser can’t make videos. Use Spin and your phone’s screen recording.");
-  const wasBare = bare;
-  opener = null;
+  if (!type) return note("This browser can’t make videos. Use Spin and record your screen instead.");
   if (!(await goIn3d())) return;
   stopSpin();
   cancelAnimationFrame(turning);
-  if (!bare) setBare(true);
+  if (pane) setPane("");
   const cv = $("three"),
     // an upright phone gives a square video, and a wide screen a wide one
     [W, H] = cv.clientWidth < cv.clientHeight * 1.2 ? [1080, 1080] : [1920, 1080],
@@ -9468,7 +9442,11 @@ async function recordTurn() {
       g3.r.setPixelRatio(n);
       g3.w = 0;
     },
-    fit = () => Math.min(cv.width, (cv.height * W) / H),
+    // the same framing as on the screen, without the strips the controls sit in
+    fit = () => {
+      const edge = (2 * Math.max(0, insets().t - 24) * cv.height) / cv.clientHeight;
+      return Math.min(cv.width, ((cv.height - edge) * W) / H);
+    },
     from = cam.a,
     out = document.createElement("canvas");
   out.width = W;
@@ -9502,8 +9480,8 @@ async function recordTurn() {
           };
           mr.stop();
         }
-        if (!wasBare && bare) setBare(false);
-        else ren();
+        ren();
+        drawViewName();
       },
     });
   $("left").classList.add("rec");
@@ -9552,7 +9530,7 @@ function showVideo(blob) {
     recordTurn();
   };
 }
-for (const k of ["record", "barerec"]) $(k).onclick = recordTurn;
+$("barerec").onclick = recordTurn;
 $("recstop").onclick = () => recording?.stop();
 // a hidden page stops drawing, which would leave a frozen stretch in the video
 document.addEventListener("visibilitychange", () => {
@@ -9562,24 +9540,47 @@ document.addEventListener("visibilitychange", () => {
 });
 // Saved views: an angle, and what was showing. They work with any layout.
 
-function saveView() {
-  const names = new Set(S.views.map((v) => v.name));
-  let n = S.views.length + 1;
-  while (names.has("View " + n)) n++;
-  S.views.push({
-    id: "v" + Date.now(),
-    name: "View " + n,
-    view,
-    cam: { ...cam },
-    floor: { ...camF },
-    show: { ...UI.show },
-    iv: { ...UI.iv },
-  });
+// the view opened or saved last, and whether what's showing still matches it
+let atView = null;
+const viewNow = () => ({ view, cam: { ...cam }, floor: { ...camF }, show: { ...UI.show }, iv: { ...UI.iv } }),
+  sameView = (v) => {
+    const n = viewNow(),
+      near = (a, b) => Math.abs(a - b) < 0.01;
+    return (
+      v.view === n.view &&
+      JSON.stringify([v.show, v.view === "inv" && v.iv]) ===
+        JSON.stringify([n.show, n.view === "inv" && n.iv]) &&
+      (v.view === "plan" ||
+        (Math.cos(v.cam.a - n.cam.a) > 0.9999 && near(v.cam.b, n.cam.b) && near(v.cam.d, n.cam.d))) &&
+      (v.view !== "inv" || Object.keys(v.floor).every((k) => near(v.floor[k], n.floor[k])))
+    );
+  };
+function drawViewName() {
+  const v = S.views.find((x) => x.id === atView),
+    same = v && sameView(v);
+  $("vwname").querySelector("i").textContent = !v ? "View (Not Saved)" : same ? "View: " : "View (EDITED): ";
+  $("vwname").querySelector("b").textContent = v ? v.name : "";
+  $("savevw").disabled = !!same;
+}
+// Save updates the view you opened. With none open, or for Save as new, it adds one
+function saveView(asNew) {
+  let v = !asNew && S.views.find((x) => x.id === atView);
+  if (v) Object.assign(v, viewNow());
+  else {
+    const names = new Set(S.views.map((x) => x.name));
+    let n = S.views.length + 1;
+    while (names.has("View " + n)) n++;
+    v = { id: "v" + Date.now(), name: "View " + n, ...viewNow() };
+    S.views.push(v);
+  }
+  atView = v.id;
   save();
   drawViews();
-  note("Saved as View " + n);
+  note("Saved as " + v.name);
 }
 function openView(v) {
+  stopSpin();
+  atView = v.id;
   Object.assign(UI.show, v.show);
   Object.assign(UI.iv, v.iv);
   saveUI();
@@ -9591,11 +9592,12 @@ function openView(v) {
   if (view !== "plan") turnTo(v.cam.a, v.cam.b, v.cam.d);
 }
 function drawViews() {
+  drawViewName();
   $("views").innerHTML = S.views.length
     ? S.views
         .map(
           (v) =>
-            `<div><button data-v="${esc(v.id)}">${esc(v.name)}<small>${{ plan: "Top down", "3d": "3D", inv: "Laid out" }[v.view] || ""}</small></button><button data-e="${esc(v.id)}" aria-label="Rename or delete ${esc(v.name)}">Edit</button></div>`,
+            `<div><button data-v="${esc(v.id)}" class="${v.id === atView ? "on" : ""}">${esc(v.name)}<small>${{ plan: "Top down", "3d": "3D", inv: "Laid out" }[v.view] || ""}</small></button><button data-e="${esc(v.id)}" aria-label="Rename or delete ${esc(v.name)}">Edit</button></div>`,
         )
         .join("")
     : '<p class="soft">None yet. Turn the room how you like it, then save it here.</p>';
@@ -9621,15 +9623,27 @@ $("views").onclick = (e) => {
     },
   );
 };
-$("saveview").onclick = saveView;
+$("savevw").onclick = () => saveView();
+$("saveview").onclick = () => saveView(true);
 // The question mark in the corner: tips for the view you are in, on hover or tap.
 
 function tipList() {
   const list = viewTips();
-  if (small.matches) list.splice(1, 0, "Tap empty space to hide the buttons, and again to bring them back.");
+  if (small.matches && !bare)
+    list.splice(1, 0, "Tap empty space to hide the buttons, and again to bring them back.");
   return list;
 }
 function viewTips() {
+  if (bare)
+    return [
+      "Drag to turn the room, and pinch or scroll to zoom. Everything starts from the angle you leave it at.",
+      "Spin turns the room until you stop it. Hold the room to pause.",
+      "Video records one full turn, 12 seconds long.",
+      "Picture saves what you see. None of the buttons are in it.",
+      "Views keeps angles you like, so you can come back to them with any layout.",
+      "Tap the room to hide the buttons, and again to bring them back.",
+      "To leave out the names, tap Edit, then the three dots, then Names and outlines.",
+    ];
   if (view === "inv")
     return [
       isFloor()
@@ -9693,17 +9707,15 @@ function drawTips(open = tipsPinned) {
 // The buttons at the bottom of the room, which change with what you are doing.
 //
 // look: the views, Organize and a menu, or on a phone just the menu with the others in it. start: the room is empty, so the first
-// two steps. After Organize a small bar joins them: see solver/review.js.
+// two steps.
 // While something is picked or a panel is open, that is all there is to deal with, so the buttons step aside.
 // They keep their space while hidden, so the room doesn't move.
 
 function drawDock() {
-  drawReview();
   const d = $("dock");
   d.dataset.mode = view !== "inv" && !S.items.some((i) => i.on) ? "start" : "look";
   d.classList.toggle("away", !!(sel || pane));
   $("left").dataset.dock = d.classList.contains("away") ? "away" : d.dataset.mode;
-  for (const k of ["another", "putback"]) $(k).disabled = running;
 }
 // small menus that open from a three-dot button
 function popMenu(button, menu) {
@@ -9723,8 +9735,7 @@ function popMenu(button, menu) {
   });
   return set;
 }
-const moreMenu = popMenu($("dmore"), $("dmenu")),
-  layoutMenu = popMenu($("lmore"), $("keep"));
+const moreMenu = popMenu($("dmore"), $("dmenu"));
 $("dmenu").addEventListener("click", () => moreMenu(false));
 // on a phone the views and Organize go in the menu, which leaves a single button
 function placeViewButtons() {
@@ -9738,6 +9749,13 @@ function placeViewButtons() {
 }
 placeViewButtons();
 small.addEventListener("change", placeViewButtons);
+// where there's no room beside the layout name, saving moves into the Layouts panel
+function placeSaveButtons() {
+  if (compact.matches) document.querySelector('[data-pane="lay"]').prepend($("keep"));
+  else $("tools").after($("keep"));
+}
+placeSaveButtons();
+compact.addEventListener("change", placeSaveButtons);
 // The three pages (Room, Inventory, What Goes Where), and the panels that open over the room.
 
 const PANES = {
@@ -9746,7 +9764,7 @@ const PANES = {
   arr: "Organize",
   add: "Add furniture",
   show: "Names and outlines",
-  case: "Showcase",
+  case: "Views",
   see: "What to show",
   room: "Measurements",
 };
@@ -9814,8 +9832,8 @@ document.addEventListener("click", (e) => {
 $("pclose").onclick = () => setPane("");
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || $("dlg").open) return;
-  if (bare) setBare(false);
-  else if (pane) setPane("");
+  if (pane) setPane("");
+  else if (bare) setBare(false);
   else if (page !== "room") setPage("room");
   else if (sel) {
     sel = null;
@@ -9944,9 +9962,7 @@ document.addEventListener(
   "click",
   (e) => {
     if (
-      !e.target.closest(
-        "#presets button,#chips button,#reset,#tostart,#wfgo,#relay,#again,#fix,#addgo,#tray button",
-      )
+      !e.target.closest("#presets button,#chips button,#reset,#tostart,#wfgo,#relay,#fix,#addgo,#tray button")
     )
       return;
     if (UI.show.fur === "none") setShow({ fur: "full" });
