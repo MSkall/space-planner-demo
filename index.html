@@ -447,12 +447,18 @@ body {
 #dock[data-mode="start"] [data-when~="start"] {
   display: flex;
 }
+/* a white bar of plain words, with the open view in gray */
 .bar {
-  padding: 5px;
+  padding: 3px;
   border-radius: 14px;
 }
 .bar .seg {
   flex: 1;
+  padding: 0;
+  background: none;
+}
+.bar .seg button.on {
+  background: var(--fill);
 }
 .big {
   align-items: center;
@@ -742,14 +748,6 @@ button.write {
 #caseview {
   left: var(--l);
   top: var(--t);
-  padding: 3px;
-}
-#caseview .seg {
-  padding: 0;
-  background: none;
-}
-#caseview .seg button.on {
-  background: var(--fill);
 }
 #barebar button:disabled {
   opacity: 0.35;
@@ -930,7 +928,7 @@ button.write {
   border-radius: 2px;
   margin-right: 4px;
 }
-/* phones: the views and Organize are in the menu, so there is a single button, with Tips in the other corner */
+/* phones: Tips, the views and the menu, in one row */
 @media (max-width: 819px), (max-height: 520px) {
   #help {
     min-width: 44px;
@@ -943,13 +941,6 @@ button.write {
   }
   #tipbox {
     bottom: 52px;
-  }
-  #dmenu #viewbar {
-    display: block;
-    padding: 0 0 6px;
-    margin-bottom: 6px;
-    border-radius: 0;
-    border-bottom: 1px solid var(--line);
   }
   /* Tips can be tall enough to reach the buttons at the top */
   #helpw {
@@ -967,14 +958,6 @@ button.write {
   }
   #dmorew {
     margin-left: auto;
-  }
-  #dmenu .seg {
-    flex-direction: row;
-  }
-  #dmenu .seg button {
-    min-height: 44px;
-    padding: 0 12px;
-    text-align: center;
   }
 }
 /* saving moves into the Layouts panel */
@@ -1049,6 +1032,21 @@ button.write {
     gap: 8px;
     min-height: 54px;
   }
+  /* in the middle of the screen, whatever is on either side */
+  #viewbar {
+    position: absolute;
+    left: 50%;
+    bottom: 1px;
+    transform: translateX(-50%);
+  }
+  #viewbar .seg button {
+    padding: 0 11px;
+    font-size: 15.5px;
+  }
+  /* the first steps need the whole row */
+  #dock[data-mode="start"] #viewbar {
+    bottom: 64px;
+  }
   .big {
     min-height: 54px;
   }
@@ -1080,14 +1078,9 @@ button.write {
     padding-left: var(--l);
     padding-right: var(--r);
   }
-  /* in the space beside the button */
+  /* above the row of buttons */
   #tip {
-    left: calc(var(--l) + 50px);
-    right: calc(var(--r) + 62px);
-    bottom: calc(var(--b) + 27px);
-    transform: translateY(50%);
-    width: auto;
-    max-width: none;
+    bottom: calc(var(--b) + 62px);
     font-size: 15px;
   }
   #helpw {
@@ -1097,7 +1090,7 @@ button.write {
   #left[data-dock="start"] #helpw {
     bottom: calc(var(--b) + 64px);
   }
-  #left[data-dock="away"] #helpw {
+  #left[data-dock="away"]:not(.layers) #helpw {
     display: none;
   }
   #svform input {
@@ -1139,6 +1132,29 @@ button.write {
     width: auto;
     max-height: 50%;
     padding: 14px;
+  }
+}
+/* over the Layers panel there is only a little height, so the tips use the full width */
+@media (max-width: 819px) and (min-height: 521px) {
+  #left.layers #tipbox {
+    width: calc(100vw - var(--l) - var(--r));
+    max-width: none;
+    max-height: calc(40vh - 72px);
+    box-sizing: border-box;
+    overflow: auto;
+    padding: 10px 12px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  #left.layers #tipbox h2,
+  #left.layers #tipbox::after {
+    display: none;
+  }
+  #left.layers #tipbox ul {
+    margin: 0;
+  }
+  #left.layers #tipbox li + li {
+    margin-top: 3px;
   }
 }
 /* phone, sideways: the toolbar stands on the right so the room gets the full height */
@@ -1212,6 +1228,26 @@ button.write {
     gap: 6px;
     width: 116px;
   }
+  /* stacked over the menu, because the room needs the height */
+  #viewbar,
+  #dock[data-mode="start"] #viewbar {
+    position: static;
+    transform: none;
+  }
+  #viewbar .seg {
+    flex-direction: column;
+  }
+  #viewbar .seg button {
+    flex: none;
+    min-height: 40px;
+  }
+  /* an empty room has two more buttons here and nothing to lay out */
+  #dock[data-mode="start"] #viewbar button {
+    min-height: 34px;
+  }
+  #dock[data-mode="start"] #v-all {
+    display: none;
+  }
   #steps {
     flex-direction: column;
     padding: 2px;
@@ -1243,7 +1279,6 @@ button.write {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-  #dmenu #viewbar,
   #dmenu #org {
     grid-column: 1 / -1;
   }
@@ -1853,7 +1888,7 @@ dialog label {
 <div id="viewbar" class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
 <button id="org" class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
 <div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add furniture</button></div>
-<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add furniture</button><button data-open="show">Names and outlines</button><button id="gocase">Showcase</button></div></div>
+<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add furniture</button><button data-open="show">Layers</button><button id="gocase">Showcase</button></div></div>
 </div>
 <p id="tip"></p>
 <div id="caseview" class="float bar" role="group" aria-label="View"><div class="seg"><button data-case="plan">Top down</button><button data-case="3d">3D</button></div></div>
@@ -1893,14 +1928,13 @@ dialog label {
 <section data-pane="show">
  <h3>Furniture</h3><div class="seg" id="ofur" role="group" aria-label="Furniture"><button data-v="full">Solid</button><button data-v="wire">Outlines</button><button data-v="none">Hidden</button></div>
  <label class="set"><input type="checkbox" id="olab"><span>Names</span></label>
- <label class="set" id="odetw"><input type="checkbox" id="odet"><span>Drafting details<small>Item widths, foot grid, light switch, closet rod and ceiling slope.</small></span></label>
+ <label class="set"><input type="checkbox" id="oout"><span>Outlets</span></label>
+ <label class="set" id="odetw"><input type="checkbox" id="odet"><span>Drafting details</span></label>
  <label class="set"><input type="checkbox" id="wfc"><span>Belongings<small id="wfn"></small></span></label>
  <button type="button" id="wfgo">Revert to start and show them</button>
  <p id="wfk" hidden></p>
- <p class="soft">The room’s own measurements always show in the top-down view.</p>
 </section>
 <section data-pane="see">
- <p class="soft">This shows everything you own, whatever layout you’re working on.</p>
  <p id="seenote"></p>
  <div class="row"><button data-m="floor">Laid out</button><button data-m="room">Where it started</button></div>
  <div id="astrip"><label><input type="checkbox" id="abig">Furniture</label><label><input type="checkbox" id="ainv">Belongings</label><select id="aout" aria-label="How furniture is drawn"><option value="1">Furniture: outlines</option><option value="">Furniture: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
@@ -3207,7 +3241,7 @@ function where(i) {
 const UI = Object.assign({ wf: false, fold: false }, LS.get("mudroom-ui"));
 UI.iv = Object.assign({ m: "room", big: true, inv: true, out: true, lab: "g" }, UI.iv);
 UI.hinted ??= {};
-UI.show = Object.assign({ fur: "full", lab: true, det: false }, UI.show);
+UI.show = Object.assign({ fur: "full", lab: true, out: true, det: false }, UI.show);
 const saveUI = () => LS.set("mudroom-ui", UI);
 // Where each inventory entry stands today, and its box in the room.
 
@@ -3439,7 +3473,8 @@ function draw() {
     h +=
       `<path d="M${x - 3.4} ${y}l1.7 -2.95h3.4l1.7 2.95l-1.7 2.95h-3.4Z" fill="var(--bg)" stroke="var(--ink)" stroke-width=".5"/>` +
       T(x, y + 0.15, n, "middle", 0, 4);
-  S.outs.forEach((o, n) => {
+  // while measuring, outlets always show, because that is where they are added
+  (UI.show.out || room ? S.outs : []).forEach((o, n) => {
     const { x, y } = outletAt(o),
       [ox, oy] = {
         W: [-WALL - 3.6, y],
@@ -3700,7 +3735,11 @@ function insets() {
       l: 0,
       r: 0,
       t: (at("vchip") || top).bottom - s.top + 6 + (card || at("vchip") ? 0 : TITLE),
-      b: s.bottom - Math.min(card?.top ?? 1e4, fixed ? dock.bottom - 54 : dock.top) + 10,
+      // over the bottom row, with a line kept for the hint. In an empty room the views are on a row of their own
+      b:
+        s.bottom -
+        Math.min(card?.top ?? 1e4, fixed ? dock.bottom - 54 : dock.top, at("viewbar")?.top ?? 1e4) +
+        (card ? 10 : 34),
     };
   const left = card && card.left < s.width / 3,
     keep = card && !left && view === "plan" && !compact.matches && at("keep"),
@@ -4983,7 +5022,7 @@ function drawRoom3() {
     x.lineTo(59, 62);
     x.stroke();
     const tx = new T.CanvasTexture(c);
-    S.outs.forEach((o, n) => {
+    (UI.show.out ? S.outs : []).forEach((o, n) => {
       const { x: ox, y: oy } = outletAt(o),
         size = sel === "o:" + n ? 12 : 8,
         m = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: !!alone, transparent: true }));
@@ -5837,6 +5876,7 @@ function slideOutlet(o, x, y) {
   o.p = cl(Math.round((w === "W" || w === "E" ? y : x) * 2) / 2, a, z);
 }
 function addOutlet() {
+  if (!UI.show.out) setShow({ out: true });
   push();
   const [a, z] = outletSpan("N");
   S.outs.push({ wall: "N", p: Math.round((a + z) / 2) });
@@ -7589,7 +7629,7 @@ function drawGoals() {
   }
   for (const [k] of OPTS) $("s-" + k).checked = cfg(k);
 }
-// What the room views show: furniture solid, as outlines or hidden, names, and extra detail on the plan.
+// Layers: what is drawn. It never changes the room itself.
 
 function drawShowOptions() {
   for (const b of $("ofur").children) {
@@ -7598,12 +7638,13 @@ function drawShowOptions() {
     b.setAttribute("aria-pressed", on);
   }
   $("olab").checked = UI.show.lab;
+  $("oout").checked = UI.show.out;
   $("odet").checked = UI.show.det;
   $("odetw").hidden = view !== "plan";
 }
 function setShow(o) {
   Object.assign(UI.show, o);
-  if (UI.show.fur === "none") sel = null;
+  if (UI.show.fur === "none" || (!UI.show.out && sel?.startsWith("o:"))) sel = null;
   saveUI();
   show();
 }
@@ -7611,6 +7652,7 @@ $("ofur").onclick = (e) => {
   if (e.target.dataset.v) setShow({ fur: e.target.dataset.v });
 };
 $("olab").onchange = (e) => setShow({ lab: e.target.checked });
+$("oout").onchange = (e) => setShow({ out: e.target.checked });
 $("odet").onchange = (e) => setShow({ det: e.target.checked });
 // The layout name, the inventory toggle, and trouble spots.
 
@@ -9538,11 +9580,27 @@ document.addEventListener("visibilitychange", () => {
 
 function tipList() {
   const list = viewTips();
-  if (small.matches && !bare)
+  if (small.matches && !bare && !pane)
     list.splice(1, 0, "Tap empty space to hide the buttons, and again to bring them back.");
   return list;
 }
 function viewTips() {
+  if (pane === "show")
+    return [
+      "Layers change what you see, not the layout. Organize still counts what’s hidden.",
+      "Outlines let you see through the furniture.",
+      "Outlets are the yellow plugs.",
+      ...(view === "plan"
+        ? ["Drafting details: item widths, a 1-foot grid, light switch, closet rod and ceiling slope."]
+        : []),
+      "Showcase uses these layers too.",
+    ];
+  if (pane === "see")
+    return [
+      "This shows everything you own, whatever layout you’re working on.",
+      "Turn furniture or belongings off to see just the other.",
+      "Labels can name each kind of thing, or every item.",
+    ];
   if (bare)
     return [
       "In 3D, drag to turn the room, and pinch or scroll to zoom. Spin and Video start from the angle you leave it at.",
@@ -9550,7 +9608,7 @@ function viewTips() {
       "Video records one full turn, 12 seconds long.",
       "Picture saves what you see. None of the buttons are in it.",
       "Tap the room to hide the buttons, and again to bring them back.",
-      "To leave out the names, tap Edit, then the three dots, then Names and outlines.",
+      "To leave out names or outlets, tap Edit, then the three dots, then Layers.",
     ];
   if (view === "inv")
     return [
@@ -9564,13 +9622,13 @@ function viewTips() {
     return [
       "Drag to turn the room. Pinch or scroll to zoom.",
       "Tap an item to rename, turn or lock it. Focus shows it up close.",
-      "Yellow plugs are outlets, shown even behind furniture. Tap one to move it.",
+      ...(UI.show.out ? ["Yellow plugs are outlets, shown even behind furniture. Tap one to move it."] : []),
       "To move furniture, switch to Top down and drag.",
     ];
   return [
     "Drag furniture to move it. Tap it to rename, turn or lock it.",
     "Tap a blue measurement to change the size of the room.",
-    "Yellow plugs are outlets. Drag one along the walls, or tap it for its height.",
+    ...(UI.show.out ? ["Yellow plugs are outlets. Drag one along the walls, or tap it for its height."] : []),
     "A heavier edge is an item’s front. Ovals are 4 loose shoes.",
     ...(S.boxes.length ? ["A yellow number counts the boxes you added."] : []),
     ...(UI.show.det || tab === "room"
@@ -9583,7 +9641,17 @@ function viewTips() {
   ];
 }
 let tipsPinned = false;
+// Layers slides up over the corner on a phone, so there Tips sits just above it
+function placeTips() {
+  const layers = pane === "show" || pane === "see";
+  $("left").classList.toggle("layers", layers);
+  $("helpw").style.bottom =
+    layers && small.matches && !short.matches
+      ? $("left").getBoundingClientRect().bottom - $("right").getBoundingClientRect().top + 10 + "px"
+      : "";
+}
 function drawTips(open = tipsPinned) {
+  placeTips();
   $("tipbox").hidden = !open;
   $("help").setAttribute("aria-expanded", open);
   if (open)
@@ -9645,18 +9713,14 @@ function popMenu(button, menu) {
 }
 const moreMenu = popMenu($("dmore"), $("dmenu"));
 $("dmenu").addEventListener("click", () => moreMenu(false));
-// on a phone the views and Organize go in the menu, which leaves a single button
-function placeViewButtons() {
-  const menu = small.matches;
-  if (menu) $("dmenu").prepend($("viewbar"));
-  else $("dock").prepend($("viewbar"));
-  if (menu) $("dmenu").append($("org"));
+// on a phone Organize goes in the menu, which leaves the views in the middle, with Tips and the menu either side
+function placeOrganize() {
+  if (small.matches) $("dmenu").append($("org"));
   else $("viewbar").after($("org"));
-  $("org").classList.toggle("float", !menu);
-  $("viewbar").classList.toggle("float", !menu);
+  $("org").classList.toggle("float", !small.matches);
 }
-placeViewButtons();
-small.addEventListener("change", placeViewButtons);
+placeOrganize();
+small.addEventListener("change", placeOrganize);
 // where there's no room beside the layout name, saving moves into the Layouts panel
 function placeSaveButtons() {
   if (compact.matches) document.querySelector('[data-pane="lay"]').prepend($("keep"));
@@ -9671,8 +9735,8 @@ const PANES = {
   chk: "Checks",
   arr: "Organize",
   add: "Add furniture",
-  show: "Names and outlines",
-  see: "What to show",
+  show: "Layers",
+  see: "Layers",
   room: "Measurements",
 };
 let page = "room",
