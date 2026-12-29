@@ -259,7 +259,7 @@ body {
   z-index: 2;
   left: var(--l);
   top: var(--t);
-  max-width: min(320px, calc(100% - 190px));
+  max-width: min(360px, calc(100% - 200px));
   min-height: 48px;
   display: flex;
   align-items: center;
@@ -275,16 +275,102 @@ body {
 #lname svg {
   flex: none;
 }
+/* the check, undo and redo never move; Reset has its own place below them */
 #tools {
   position: absolute;
   z-index: 2;
   right: var(--r);
   top: var(--t);
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
 }
-#tools button {
+#tools button,
+#keep button {
   min-height: 48px;
+}
+.pair {
+  display: flex;
+  gap: 8px;
+}
+/* dimmed but not see-through, since the room runs on behind them */
+#tools button:disabled,
+#keep button:disabled {
+  opacity: 1;
+  color: color-mix(in srgb, var(--ink) 38%, var(--bg));
+  cursor: default;
+}
+#keep {
+  position: absolute;
+  z-index: 2;
+  left: var(--l);
+  top: calc(var(--t) + 56px);
+}
+#svnow {
+  min-width: 78px;
+}
+#svform {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+}
+#svform input {
+  width: 180px;
+}
+#svform button {
+  min-height: 44px;
+}
+#helpw {
+  position: absolute;
+  z-index: 2;
+  left: var(--l);
+  bottom: var(--b);
+}
+#help {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  justify-content: center;
+}
+#help b {
+  font-size: 19px;
+}
+#help span {
+  display: none;
+}
+#helpw:hover #help span,
+#help:focus-visible span,
+#help[aria-expanded="true"] span {
+  display: inline;
+}
+#tipbox {
+  position: absolute;
+  left: 0;
+  bottom: 54px;
+  width: 330px;
+  max-width: calc(100vw - 2 * var(--l));
+  padding: 16px 18px;
+}
+/* no gap to fall through on the way from the button to the text */
+#tipbox::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
+}
+#tipbox h2 {
+  font-size: 18px;
+}
+#tipbox ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+#tipbox li + li {
+  margin-top: 6px;
 }
 #chk {
   display: flex;
@@ -450,6 +536,8 @@ button.write {
 }
 #left.paged #dock,
 #left.paged #tools,
+#left.paged #keep,
+#left.paged #helpw,
 #left.paged #lname,
 #left.paged #vchip {
   display: none;
@@ -489,9 +577,10 @@ button.write {
   z-index: 3;
   box-sizing: border-box;
   right: var(--r);
-  top: calc(var(--t) + 60px);
+  /* below the buttons in the corner, with room kept for Reset */
+  top: calc(var(--t) + 168px);
   width: 360px;
-  max-height: calc(100% - var(--t) - var(--b) - 60px);
+  max-height: calc(100% - var(--t) - var(--b) - 168px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 18px 18px;
@@ -503,7 +592,9 @@ button.write {
 #right[data-on="lay"] {
   left: var(--l);
   right: auto;
+  top: calc(var(--t) + 56px);
   width: 330px;
+  max-height: calc(100% - var(--t) - var(--b) - 56px);
 }
 #right[data-on="room"] {
   width: 376px;
@@ -646,14 +737,23 @@ button.write {
   #tools {
     top: calc(var(--t) + 58px);
   }
-  #right,
-  #sel,
+  #keep {
+    top: calc(var(--t) + 114px);
+  }
   #vchip {
     top: calc(var(--t) + 116px);
   }
   #right,
   #sel {
-    max-height: calc(100% - var(--t) - var(--b) - 116px);
+    top: calc(var(--t) + 226px);
+  }
+  #right[data-on="lay"] {
+    top: calc(var(--t) + 114px);
+    max-height: calc(100% - var(--t) - var(--b) - 114px);
+  }
+  #right,
+  #sel {
+    max-height: calc(100% - var(--t) - var(--b) - 226px);
   }
 }
 /* phone, upright: a full-width toolbar, and panels that slide over the bottom */
@@ -694,6 +794,9 @@ button.write {
   .bar .seg {
     flex: 4 1 auto;
   }
+  #lname {
+    max-width: calc(100% - 110px);
+  }
   #tabs {
     left: var(--l);
     right: var(--r);
@@ -710,7 +813,20 @@ button.write {
   }
   #tip {
     bottom: calc(var(--b) + 116px);
+    max-width: calc(100% - 136px);
     font-size: 15px;
+  }
+  #helpw {
+    bottom: calc(var(--b) + 116px);
+  }
+  #svform {
+    width: calc(100vw - var(--l) - var(--r));
+    position: relative;
+    z-index: 1;
+  }
+  #svform input {
+    width: auto;
+    flex: 1;
   }
   .bar .seg button {
     min-height: 38px;
@@ -771,6 +887,29 @@ button.write {
   #lname,
   #tools {
     top: var(--t);
+  }
+  /* one row, with Reset at the far end so the others stay put */
+  #tools {
+    flex-direction: row-reverse;
+  }
+  #keep {
+    top: calc(var(--t) + 50px);
+  }
+  #keep button {
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  #helpw {
+    left: calc(var(--l) + 110px);
+  }
+  #help {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #tipbox {
+    width: 380px;
+    bottom: 50px;
   }
   #tip {
     display: none;
@@ -851,7 +990,7 @@ button.write {
     font-size: 15px;
   }
   #vchip {
-    left: calc(var(--l) + 112px);
+    left: calc(var(--l) + 164px);
     right: auto;
     top: auto;
     bottom: var(--b);
@@ -862,10 +1001,10 @@ button.write {
   #sel {
     left: auto;
     right: var(--r);
-    top: var(--t);
+    top: calc(var(--t) + 50px);
     bottom: auto;
     width: 330px;
-    max-height: calc(100% - var(--t) - var(--b));
+    max-height: calc(100% - var(--t) - var(--b) - 50px);
     border-radius: 14px;
     border-width: 1px;
   }
@@ -941,6 +1080,23 @@ th {
 }
 .hd > button {
   flex: none;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 0;
+}
+#opic {
+  cursor: grab;
+  touch-action: none;
+}
+#owallpic {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+}
+#sel .seg button {
+  padding: 0 4px;
 }
 .acts {
   display: flex;
@@ -1300,7 +1456,9 @@ dialog label {
 <div id="stage"><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas></div>
 <p id="toast" role="status"></p>
 <button id="lname" class="float" data-open="lay" aria-expanded="false" aria-label="Layouts"><span><i>Layout: </i><b id="modet"></b></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-<div id="tools"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button><button id="chk" class="float" data-open="chk" aria-expanded="false"></button></div>
+<div id="tools"><button id="chk" class="float" data-open="chk" aria-expanded="false"></button><div class="pair"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button></div><button id="reset" class="float" hidden>Reset</button></div>
+<div id="keep"><div id="svrow" class="pair"><button id="svnow" class="float">Save</button><button id="svnew" class="float">Save as new</button></div><form id="svform" class="float" hidden><input id="svname" aria-label="Layout name" placeholder="Name this layout" maxlength="60" enterkeyhint="done"><button class="main">Save</button><button type="button" id="svno">Cancel</button></form></div>
+<div id="helpw"><div id="tipbox" class="float" hidden></div><button id="help" class="float" aria-expanded="false" aria-controls="tipbox"><b aria-hidden="true">?</b><span>Tips</span></button></div>
 <div id="vchip" class="float" hidden><span id="vname"></span><button id="vopt">Options</button><button id="vdone" class="main">Done</button></div>
 <div id="dock"><div class="float bar" role="group" aria-label="Views"><small>Views</small><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div><button data-open="show" aria-expanded="false">Show</button></div><div class="float bar" role="group" aria-label="Edit"><small>Edit</small><button data-open="room" aria-expanded="false">Room size</button><button data-open="add" aria-expanded="false">Add item</button><button data-open="arr" aria-expanded="false">Organize</button></div></div>
 <p id="tip"></p>
@@ -1310,14 +1468,11 @@ dialog label {
 <section data-pane="lay">
  <div class="menu" id="presets"></div><div id="chipw"><h3>Saved</h3><div class="menu" id="chips"></div></div>
  <div class="slot"><div id="res" role="status"></div></div>
- <form class="row" id="savef"><input id="sname" aria-label="Layout name" placeholder="Name this layout" style="flex:1 1 120px;width:auto"><button>Save</button></form>
  <p id="msg" role="status" class="soft"></p>
- <div class="menu links"><button type="button" id="reset">Go back to how it was loaded</button></div>
  <details><summary>About this layout</summary><p id="pnote" class="soft"></p></details>
  <details><summary>Delete saved layouts</summary><ul class="saved" id="saved"></ul></details>
  <details><summary>Backup file</summary><p class="soft">Holds your measurements, layouts, settings and inventory. Use it to move them to another copy of this planner.</p>
  <div class="row" style="margin-top:10px"><button type="button" id="bksave">Save backup</button><button type="button" id="bkopen">Open backup</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p id="bkmsg" role="status" class="soft"></p></details>
- <details><summary>Tips</summary><p class="soft" id="hint"></p></details>
 </section>
 <section data-pane="chk"><div id="tres"></div><div class="slot"></div><div class="foot" id="fixrow"><button class="write" id="fix"></button></div></section>
 <section data-pane="arr"><p class="soft">Check what you care about. Everything that isn’t locked may move, and Undo brings it back.</p>
@@ -2732,7 +2887,7 @@ function draw() {
         S: [x, W + WALL + 3.6],
       }[o.wall],
       on = sel === "o:" + n;
-    outs += `<g class="it" data-i="o:${n}" tabindex="0" role="button" aria-label="Outlet on ${WALLS[o.wall].toLowerCase()}, ${esc(ft(o.p))}"><circle cx="${ox}" cy="${oy}" r="6.5" fill="transparent"/><circle cx="${ox}" cy="${oy}" r="${on ? 3.6 : 2.7}" fill="#f5df3d" stroke="${on ? "var(--blue)" : "#15171c"}" stroke-width="${on ? 1.2 : 0.6}"/><path d="M${ox - 0.9} ${oy - 1.1}v2.2M${ox + 0.9} ${oy - 1.1}v2.2" stroke="#15171c" stroke-width=".6"/></g>`;
+    outs += `<g class="it" data-i="o:${n}" tabindex="0" role="button" aria-label="Outlet on ${WALLS[o.wall].replace("W", "w")}, ${esc(ft(o.p))}"><circle cx="${ox}" cy="${oy}" r="6.5" fill="transparent"/><circle cx="${ox}" cy="${oy}" r="${on ? 3.6 : 2.7}" fill="#f5df3d" stroke="${on ? "var(--blue)" : "#15171c"}" stroke-width="${on ? 1.2 : 0.6}"/><path d="M${ox - 0.9} ${oy - 1.1}v2.2M${ox + 0.9} ${oy - 1.1}v2.2" stroke="#15171c" stroke-width=".6"/></g>`;
   });
   {
     const b = S.board,
@@ -2959,15 +3114,21 @@ function insets() {
     return {
       l: 0,
       r: 0,
-      t: (at("vchip") || top).bottom - s.top + 6,
+      t: (at("vchip") || at("keep") || top).bottom - s.top + 6,
       b: s.bottom - Math.min(card?.top ?? 1e4, (at("tip") || dock)?.top ?? 1e4) + 8,
     };
-  const left = card && card.left < s.width / 3;
+  const left = card && card.left < s.width / 3,
+    keep = card && !left && view === "plan" && at("keep"),
+    // beside an open card the plan moves over, so it has to clear the Save buttons too
+    beside = keep && card.left - keep.right > 520;
   return {
-    l: left ? card.right - s.left + 16 : 24,
+    l: left ? card.right - s.left + 16 : beside ? keep.right - s.left + 8 : 24,
     r: card && !left ? s.right - card.left + 16 : 24,
     // in a narrower window the layout name sits on a second row
-    t: (at("vchip") || (top.top > at("tabs").top + 20 ? top : at("tabs"))).bottom - s.top + 8,
+    t:
+      (at("vchip") || (keep && !beside ? keep : top.top > at("tabs").top + 20 ? top : at("tabs"))).bottom -
+      s.top +
+      8,
     b: s.bottom - (at("tip") || dock).top + 10,
   };
 }
@@ -3133,6 +3294,7 @@ function scene3() {
   const mat = (c, o = {}) => new T.MeshBasicMaterial({ color: c, ...back, ...o }),
     ed = new T.LineBasicMaterial({ color: 0x15171c }),
     faint = new T.LineBasicMaterial({ color: 0x8b8985 }),
+    pale = new T.LineBasicMaterial({ color: dark ? 0xaab3c4 : 0x4d5563, transparent: true, opacity: 0.3 }),
     gl = new T.LineBasicMaterial({ color: dark ? 0xaab3c4 : 0x4d5563 });
   const bx = (p, w, h, d, x, y, z, c, e = 1) => {
     const g = new T.BoxGeometry(w, h, d),
@@ -3143,19 +3305,19 @@ function scene3() {
     return m;
   };
   // the same boxes drawn as see-through outlines
-  const gh = (p, w, h, d, x, y, z) => {
+  const gh = (p, w, h, d, x, y, z, far) => {
     const g = new T.BoxGeometry(w, h, d),
       m = new T.Mesh(
         g,
         new T.MeshBasicMaterial({
           color: dark ? 0xffffff : 0x15171c,
           transparent: true,
-          opacity: 0.035,
+          opacity: far === true ? 0.05 : 0.035,
           depthWrite: false,
         }),
       );
     m.position.set(x, y, z);
-    m.add(new T.LineSegments(new T.EdgesGeometry(g), gl));
+    m.add(new T.LineSegments(new T.EdgesGeometry(g), far === true ? pale : gl));
     p.add(m);
     return m;
   };
@@ -3172,11 +3334,16 @@ function draw3() {
 }
 // 3D models of fridges, shelves, drawers and other units.
 
-function unitBody(bx, g, i) {
+// bold = the close-up: posts get outlines and shelves are thicker, so an open unit still reads as solid
+function unitBody(bx, g, i, bold) {
   const { w, d, h } = i;
   const posts = (c) => {
     for (const a of [-1, 1])
-      for (const e of [-1, 1]) bx(g, 1.2, h, 1.2, a * (w / 2 - 0.68), h / 2 - 0.05, e * (d / 2 - 0.68), c, 0);
+      for (const e of [-1, 1]) {
+        const t = bold ? 1.8 : 1.2,
+          k = t / 2 + 0.08;
+        bx(g, t, h, t, a * (w / 2 - k), h / 2 - 0.05, e * (d / 2 - k), c, bold ? 1 : 0);
+      }
   };
   if (i.kind === "chair") {
     const c = 0x33363f;
@@ -3189,7 +3356,9 @@ function unitBody(bx, g, i) {
     const c = { metal: 0xb9c1cb, black: 0x33363f, shoe: 0xdca06c, unit: 0xf5df3d }[i.kind];
     posts(c);
     if (i.kind === "shoe") for (let k = 0; k < 4; k++) bx(g, w, 1, d, 0, 4 + ((h - 4.5) * k) / 3, 0, c);
-    else for (let l = 1; l <= spec(i).n; l++) bx(g, w, 1, d, 0, levZ(i, l) - 0.5, 0, c);
+    else
+      for (let l = 1; l <= spec(i).n; l++)
+        bx(g, w, bold ? 1.6 : 1, d, 0, levZ(i, l) - (bold ? 0.8 : 0.5), 0, c);
   } else {
     const c =
       { fridge: 0x8b9098, file: 0xf0e8cf, drawer: 0xffffff, bins: 0xc79a6b, box: 0xf5df3d }[i.kind] ||
@@ -4088,9 +4257,9 @@ function drawRoom3() {
       const e = { W: [0.5, 0], E: [-0.5, 0], N: [0, 0.5], S: [0, -0.5] }[b.wall],
         side = b.wall === "W" || b.wall === "E";
       // outlines only while something else is in the close-up
-      const how = isoItem() ? gh : bx;
-      how(s, w, h, d, x, y, z, 0x8a5a34).raycast = () => {};
-      return how(s, side ? w : w - 3, h - 3, side ? d - 3 : d, x + e[0], y, z + e[1], c);
+      if (isoItem()) return gh(s, w, h, d, x, y, z, true);
+      bx(s, w, h, d, x, y, z, 0x8a5a34).raycast = () => {};
+      return bx(s, side ? w : w - 3, h - 3, side ? d - 3 : d, x + e[0], y, z + e[1], c);
     };
     (b.wall === "W"
       ? pin(1.2, b.h, b.w, X(0.8), z, Z(m))
@@ -4124,9 +4293,11 @@ function drawRoom3() {
     S.outs.forEach((o, n) => {
       const { x: ox, y: oy } = outletAt(o),
         size = sel === "o:" + n ? 12 : isoItem() ? 5 : 8,
-        m = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true }));
+        m = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: !!isoItem(), transparent: true }));
       m.scale.set(size, size, 1);
-      m.position.set(X(o.wall === "E" ? lx : ox), 13, Z(oy));
+      // the close-up hides outlets behind things, so there they stand clear of the wall they are on
+      const [ix, iy] = isoItem() ? { N: [0, 5], S: [0, -5], E: [-5, 0], W: [5, 0] }[o.wall] : [0, 0];
+      m.position.set(X((o.wall === "E" ? lx : ox) + ix), outletZ(o), Z(oy + iy));
       m.renderOrder = 8;
       if (all3) m.raycast = () => {};
       else m.userData.id = "o:" + n;
@@ -4204,7 +4375,12 @@ function drawRoom3() {
       for (const x of wr)
         if (x.s.u === i.id)
           wire(x, g, -w / 2 + x.s.p[0] + x.s.d[0] / 2, x.s.p[2], -d / 2 + x.s.p[1] + x.s.d[1] / 2);
-      if (!all3 || UI.iv.big) unitBody((all3 ? UI.iv.out : fur === "wire" || !inFocus(i)) ? gh : bx, g, i);
+      if (!all3 || UI.iv.big) {
+        const near = isoItem();
+        // in the close-up the chosen item is always solid, and the rest are plain, faint blocks
+        if (near && !inFocus(i)) gh(g, w, h, d, 0, h / 2, 0, true);
+        else unitBody((all3 ? UI.iv.out : fur === "wire" && !near) ? gh : bx, g, i, !!near);
+      }
       if (all3) {
         if (UI.iv.big) lab3(g, [0, h, 0], i.name, 0, "b:" + i.id);
         continue;
@@ -4435,16 +4611,28 @@ const snapS = () =>
     n: S.nm,
   });
 // what makes two layouts the same: places and sizes, whatever order the data was stored in
-const core = () =>
+const coreOf = (S, stk) =>
   JSON.stringify([
     S.items.filter((i) => i.on).map((i) => [i.id, +i.x.toFixed(2), +i.y.toFixed(2), i.r, i.w, i.d, i.h]),
     S.boxes.map((x) => [x.id, x.u, x.l, x.o, x.rot]),
     ["wall", "p", "w", "h", "top"].map((k) => S.board[k]),
-    cfg("stk"),
+    stk,
   ]);
+const core = () => coreOf(S, cfg("stk"));
+// whether anything has moved since the layout was loaded or saved
+const canReset = () => {
+  if (!S.start) return !S.pre;
+  const o = JSON.parse(S.start);
+  return coreOf({ items: o.i, boxes: o.b, board: o.w || S.board }, o.k ?? cfg("stk")) !== core();
+};
 const named = (n) => {
     sync();
     S.nm = { n, s: core() };
+  },
+  // a draft that was never named or loaded counts as the ready-made layout it shows
+  baseline = () => {
+    if (S.pre && !S.nm) named(PRE[S.pre].n);
+    if (S.pre) S.start ??= snapS();
   },
   layName = () =>
     S.nm
@@ -4801,13 +4989,31 @@ let renaming = false;
   });
 }
 // Outlets: where they are, moving them along the walls, and their card.
+//
+// p = distance along the wall, from wall A on walls B and D, and from wall D on walls A and C.
+// On the card everything is said as you see it facing the wall: left, right, up and down.
 
-// p = distance along the wall, from wall A on walls B and D, and from wall D on walls A and C
 const outletSpan = (w) => ({ W: [doorEnd(), R().W], E: [0, R().W], N: [R().closet, L()], S: [0, L()] })[w],
   outletAt = (o) =>
     ({ W: { x: 0, y: o.p }, E: { x: L(), y: o.p }, N: { x: o.p, y: 0 }, S: { x: o.p, y: R().W } })[o.wall],
+  outletZ = (o) => o.z ?? 13,
   WALLS = { N: "Wall A", E: "Wall B", S: "Wall C", W: "Wall D" };
 const outletOf = (id) => (id?.startsWith("o:") ? S.outs[+id.slice(2)] : null);
+// facing a wall: how long it is, which walls its ends meet, and whether p runs from the left or the right
+const facing = (w) =>
+  ({
+    N: { len: L() + R().lip, left: "D", right: "B", flip: false },
+    E: { len: R().W, left: "A", right: "C", flip: false },
+    S: { len: L() + R().lip, left: "B", right: "D", flip: true },
+    W: { len: R().W, left: "C", right: "A", flip: true },
+  })[w];
+const fromLeft = (o) => (facing(o.wall).flip ? facing(o.wall).len - o.p : o.p);
+function setOutlet(o, left, z = outletZ(o)) {
+  const f = facing(o.wall),
+    [a, b] = outletSpan(o.wall);
+  o.p = cl(f.flip ? f.len - left : left, a, b);
+  o.z = cl(z, 2, R().H - 4);
+}
 // the wall and the spot on it nearest to a point on the plan
 function slideOutlet(o, x, y) {
   const d = { W: x, E: L() - x, N: y, S: R().W - y };
@@ -4826,54 +5032,113 @@ function addOutlet() {
   sel = "o:" + (S.outs.length - 1);
   all();
 }
+// the wall seen straight on, with its doors and windows, so left and right are plain to see
+function wallPicture(o) {
+  const q = R(),
+    f = facing(o.wall),
+    H = q.H,
+    at = (p, w) => (f.flip ? f.len - p - w : p),
+    dh = Math.min(80, H - 4),
+    top = Math.min(q.sill + q.winH, H - q.sh - 1.5),
+    rect = (p, w, z0, z1, c) =>
+      `<rect x="${at(p, w)}" y="${H - z1}" width="${w}" height="${z1 - z0}" fill="${c}" stroke="var(--soft)" stroke-width=".6"/>`,
+    name = (p, w, z, t) =>
+      `<text x="${at(p, w) + w / 2}" y="${H - z}" text-anchor="middle" dominant-baseline="central" font-size="6.5" fill="var(--soft)">${t}</text>`,
+    glass = "color-mix(in srgb, #cfe2ee 60%, var(--bg))";
+  let s = "";
+  if (o.wall === "W") s = rect(q.dh, q.dw, 0, dh, "var(--fill)") + name(q.dh, q.dw, dh / 2, "Door");
+  if (o.wall === "N") s = rect(0, q.closet, 0, dh, "var(--fill)") + name(0, q.closet, dh / 2, "Closet");
+  if (o.wall === "S")
+    s = rect(q.w1, q.w1w, q.sill, top, glass) + name(q.w1, q.w1w, (q.sill + top) / 2, "Window 1");
+  if (o.wall === "E")
+    s = rect(q.w2, q.w2w, q.sill, top, glass) + name(q.w2, q.w2w, (q.sill + top) / 2, "Window 2");
+  const x = fromLeft(o),
+    y = H - outletZ(o);
+  return `<svg id="owallpic" viewBox="-1 -1 ${f.len + 2} ${H + 2}" role="img" aria-label="${WALLS[o.wall]}, seen facing it"><rect width="${f.len}" height="${H}" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>${s}<circle cx="${x}" cy="${y}" r="5.5" fill="#f5df3d" stroke="var(--blue)" stroke-width="1.6"/><path d="M${x - 1.8} ${y - 2.2}v4.4M${x + 1.8} ${y - 2.2}v4.4" stroke="#15171c" stroke-width="1.2"/></svg>
+ <p class="ends soft"><span>Wall ${f.left}</span><span>Wall ${f.right}</span></p>`;
+}
 function drawOutletSel(e, o) {
-  const side = o.wall === "N" || o.wall === "S",
-    steps = side
-      ? [
-          [-1, "←", "left"],
-          [1, "→", "right"],
-        ]
-      : [
-          [-1, "↑", "up"],
-          [1, "↓", "down"],
-        ];
   e.hidden = false;
-  e.innerHTML = `<div class="hd"><h3>Outlet</h3><button data-a="d" class="main">Done</button></div><p class="soft">Drag it along the walls in the top-down view, or set it here.</p>
- <div class="fields"><label>Wall<select id="owall">${Object.entries(WALLS)
-   .map(([k, n]) => `<option value="${k}" ${k === o.wall ? "selected" : ""}>${n}</option>`)
-   .join(
-     "",
-   )}</select></label><label>From wall ${side ? "D" : "A"}<input id="opos" value="${esc(ft(o.p))}"></label></div>
- <div class="acts">${steps.map(([n, s, w]) => `<button data-n="${n}" aria-label="Move ${w} 1 inch">${s}</button>`).join("")}<button data-a="x">Remove</button></div>`;
-  const put = (w, p) => {
-    const [a, z] = outletSpan(w);
+  e.innerHTML = `<div class="hd"><h3>Outlet on ${WALLS[o.wall].replace("W", "w")}</h3><button data-a="d" class="main">Done</button></div>
+ <div class="seg" role="group" aria-label="Which wall">${Object.entries(WALLS)
+   .map(
+     ([k, n]) =>
+       `<button data-w="${k}" class="${k === o.wall ? "on" : ""}" aria-pressed="${k === o.wall}">${n}</button>`,
+   )
+   .join("")}</div>
+ <p class="soft">Facing the wall. Drag the outlet, or use the arrows.</p>
+ <div id="opic">${wallPicture(o)}</div>
+ <div class="nudge">${[
+   ["-1,0", "←", "left"],
+   ["1,0", "→", "right"],
+   ["0,1", "↑", "up"],
+   ["0,-1", "↓", "down"],
+ ]
+   .map(([n, s, w]) => `<button data-n="${n}" aria-label="Move ${w} 1 inch">${s}</button>`)
+   .join("")}</div>
+ <div class="fields"><label>From the left corner<input id="opos" value="${esc(ft(fromLeft(o)))}"></label><label>Height off the floor<input id="ohigh" value="${esc(ft(outletZ(o)))}"></label></div>
+ <button data-a="x">Remove outlet</button>`;
+  const change = (f) => {
     push();
-    o.wall = w;
-    o.p = cl(p, a, z);
+    f();
     save();
     all();
   };
   e.onchange = (v) => {
-    if (v.target.id === "owall") put(v.target.value, o.p);
-    else if (v.target.id === "opos") {
-      const p = parse(v.target.value);
-      p >= 0 ? put(o.wall, p) : (v.target.value = ft(o.p));
-    }
+    const n = parse(v.target.value);
+    if (v.target.id === "opos") n >= 0 ? change(() => setOutlet(o, n)) : (v.target.value = ft(fromLeft(o)));
+    if (v.target.id === "ohigh")
+      n >= 0 ? change(() => setOutlet(o, fromLeft(o), n)) : (v.target.value = ft(outletZ(o)));
   };
   e.onclick = (v) => {
     const b = v.target.closest("button");
     if (!b) return;
-    if (b.dataset.n) put(o.wall, o.p + +b.dataset.n);
-    else if (b.dataset.a === "x") {
-      push();
-      S.outs.splice(+sel.slice(2), 1);
-      sel = null;
-      save();
-      all();
-    } else {
+    if (b.dataset.n) {
+      const [x, z] = b.dataset.n.split(",").map(Number),
+        k = b.dataset.n;
+      change(() => setOutlet(o, fromLeft(o) + x, outletZ(o) + z));
+      e.querySelector(`[data-n="${k}"]`)?.focus({ preventScroll: true });
+    } else if (b.dataset.w)
+      change(() => {
+        const left = fromLeft(o);
+        o.wall = b.dataset.w;
+        setOutlet(o, left);
+      });
+    else if (b.dataset.a === "x")
+      change(() => {
+        S.outs.splice(+sel.slice(2), 1);
+        sel = null;
+      });
+    else {
       sel = null;
       all();
     }
+  };
+  // dragging inside the picture of the wall
+  const pic = $("opic");
+  let was = null;
+  const move = (v) => {
+    const g = $("owallpic"),
+      p = new DOMPoint(v.clientX, v.clientY).matrixTransform(g.getScreenCTM().inverse());
+    setOutlet(o, Math.round(p.x * 2) / 2, Math.round((R().H - p.y) * 2) / 2);
+    pic.innerHTML = wallPicture(o);
+    $("opos").value = ft(fromLeft(o));
+    $("ohigh").value = ft(outletZ(o));
+    view === "plan" ? draw() : draw3();
+  };
+  pic.onpointerdown = (v) => {
+    was = snapS();
+    pic.setPointerCapture(v.pointerId);
+    move(v);
+  };
+  pic.onpointermove = (v) => was && move(v);
+  pic.onpointerup = pic.onpointercancel = () => {
+    if (!was) return;
+    past.push(was);
+    fut = [];
+    was = null;
+    save();
+    all();
   };
 }
 $("addout").onclick = addOutlet;
@@ -6909,32 +7174,96 @@ function drawSaved() {
       )
       .join("") || '<li class="soft">None yet. Saving records every position and what each shelf holds.</li>';
 }
-$("savef").onsubmit = async (e) => {
-  e.preventDefault();
-  const rec = {
-    id: "l" + Date.now(),
-    t: Date.now(),
-    name: $("sname").value.trim() || (S.pre ? PRE[S.pre].n : "Layout " + (saved.length + 1)),
-    room: clone(S.room),
-    items: clone(S.items),
-    boxes: clone(S.boxes),
-    board: clone(S.board),
-    homes: Object.fromEntries(S.inv.map((i) => [i.id, i.h])),
-  };
-  saved = [rec, ...saved];
+// saving under a name you already have updates that layout
+async function saveLayout(name) {
+  const old =
+      saved.find((x) => x.id === loaded?.id && x.name === name) ||
+      saved.find((x) => x.name.toLowerCase() === name.toLowerCase()),
+    rec = {
+      id: old?.id || "l" + Date.now(),
+      t: Date.now(),
+      name: old?.name || name,
+      room: clone(S.room),
+      items: clone(S.items),
+      boxes: clone(S.boxes),
+      board: clone(S.board),
+      homes: Object.fromEntries(S.inv.map((i) => [i.id, i.h])),
+    };
+  saved = [rec, ...saved.filter((x) => x !== old)];
   LS.set("mudroom-saved", saved);
   named(rec.name);
   save();
+  S.start = snapS();
+  save();
   loaded = { id: rec.id, s: core() };
   all();
-  $("sname").value = "";
-  msg("Saved “" + rec.name + "”" + (db ? "." : " in this browser."));
+  msg((old ? "Updated “" : "Saved “") + rec.name + "”" + (db ? "." : " in this browser."));
   if (db)
     try {
       await db.doc("layouts/" + rec.id).set(rec);
     } catch {
       msg("Saved in this browser only. It couldn’t reach your account.");
     }
+}
+// Saving from the main screen: the buttons under the layout name.
+
+// the saved layout being worked on, if it is one of yours
+const currentSave = () => {
+  if (!S.nm) return null;
+  return (
+    saved.find((x) => x.id === loaded?.id && x.name === S.nm.n) ||
+    saved.find((x) => x.name === S.nm.n) ||
+    null
+  );
+};
+// Save updates your layout under the name it has; a ready-made one can't be changed, so it asks for a new name
+function drawSaveButton() {
+  const mine = currentSave(),
+    ready = !S.nm || Object.values(PRE).some((p) => p.n === S.nm.n),
+    // anything that isn’t stored yet can be saved, including what Organize just made
+    changed = mine || ready ? (S.nm ? S.nm.s !== core() : !S.pre) : true,
+    homes = mine && S.inv.some((i) => mine.homes?.[i.id] !== undefined && mine.homes[i.id] !== i.h);
+  $("svnow").disabled = !(changed || homes);
+  $("svnow").setAttribute("aria-label", mine ? "Save changes to " + mine.name : "Save this layout");
+}
+function askName(open) {
+  $("svrow").hidden = open;
+  $("svform").hidden = !open;
+  if (!open) return;
+  const e = $("svname");
+  e.value = currentSave() || !S.nm || Object.values(PRE).some((p) => p.n === S.nm.n) ? "" : S.nm.n;
+  e.focus();
+}
+let savedNote = 0;
+async function saveAs(name) {
+  askName(false);
+  await saveLayout(name);
+  // the note goes in the button itself, so nothing moves
+  $("svnow").textContent = "Saved";
+  clearTimeout(savedNote);
+  savedNote = setTimeout(() => ($("svnow").textContent = "Save"), 1800);
+}
+$("svnow").onclick = () => {
+  const c = currentSave();
+  if (c) saveAs(c.name);
+  else askName(true);
+};
+$("svnew").onclick = () => askName(true);
+$("svform").onsubmit = (e) => {
+  e.preventDefault();
+  const n = $("svname").value.trim();
+  if (!n) return $("svname").focus();
+  saveAs(n);
+  $("svnew").focus();
+};
+$("svno").onclick = () => {
+  askName(false);
+  $("svnew").focus();
+};
+$("svform").onkeydown = (e) => {
+  if (e.key !== "Escape") return;
+  e.stopPropagation();
+  $("svno").click();
 };
 // Saves and opens backup files.
 
@@ -6968,7 +7297,12 @@ $("bkfile").onchange = async (e) => {
       !Array.isArray(o.draft.items) ||
       !Array.isArray(o.draft.inv) ||
       !Array.isArray(o.layouts) ||
-      !(o.draft.outs || []).every((k) => /^[NESW]$/.test(k.wall) && typeof k.p === "number") ||
+      !(o.draft.outs || []).every(
+        (k) =>
+          /^[NESW]$/.test(k.wall) &&
+          typeof k.p === "number" &&
+          (k.z === undefined || typeof k.z === "number"),
+      ) ||
       [...o.draft.items, ...o.layouts.flatMap((l) => l.items || [])].some(
         (i) => !/^[\w-]+$/.test(i.id) || [i.x, i.y, i.w, i.d, i.h, i.r].some((n) => typeof n !== "number"),
       ) ||
@@ -6977,6 +7311,7 @@ $("bkfile").onchange = async (e) => {
       throw 0;
     push();
     S = upgrade(o.draft);
+    baseline();
     sel = null;
     loaded = null;
     const add = o.layouts.filter(
@@ -7077,6 +7412,7 @@ $("chips").onclick = $("saved").onclick = async (e) => {
       const d = s.exists && clone(s.data());
       if (d && d.v === 1 && d.t > S.t) {
         S = upgrade(d);
+        baseline();
         LS.set("mudroom-draft", S);
         drawRoomForm();
         all();
@@ -7123,29 +7459,12 @@ function drawTip() {
       : view === "plan"
         ? UI.show.fur === "none"
           ? "Furniture is hidden. Tap Show to bring it back."
-          : "Drag things to move them. Tap a measurement or an outlet to change it."
+          : "Drag to move things. Tap anything to change it."
         : view === "3d"
-          ? "Drag to turn the room. Tap something to change it."
+          ? "Drag to turn the room. Tap anything to change it."
           : isFloor()
             ? "Everything you own, 2 feet apart. Zoom in for more names."
             : "Tap something for details.";
-}
-function hint() {
-  $("hint").textContent =
-    view === "inv"
-      ? (isFloor()
-          ? "Drag to move across the floor, pinch or scroll to zoom. Twist two fingers, or drag with Shift held, to turn. "
-          : "Drag to turn the view, pinch or scroll to zoom. ") +
-        "Zoom in to see more labels. Tap an item for details."
-      : view === "3d"
-        ? "Tap a unit for options. Drag to turn the view, pinch to zoom. Yellow plugs are outlets, shown even behind furniture. " +
-          (tab === "room" ? "" : "Switch to Top down to drag things.")
-        : tab === "room"
-          ? "Thick lines are walls, and gaps with thin lines are windows. Arcs show how doors swing. Dashed lines are overhead: the closet rod and where the ceiling starts to slope. Hatching is the ledge, S is the light switch, plugs are outlets."
-          : "A heavier edge is a front, plugs are outlets, and ovals are 4 loose shoes. A yellow number counts added boxes." +
-            (UI.show.det
-              ? " Grid squares are 1 foot. An X is open shelves or stacked bins, S is the light switch, and numbered tags are windows. A dashed outline means stacked on something. A padlock means locked, a star means used often."
-              : "");
 }
 function all() {
   sync();
@@ -7170,13 +7489,78 @@ function all() {
   if (tab !== "items") view === "plan" ? draw() : ren();
   $("undo").disabled = !past.length;
   $("redo").disabled = !fut.length;
-  $("redo").hidden = !fut.length;
+  $("reset").hidden = !canReset();
+  drawSaveButton();
+  drawTips();
   drawPresets();
   $("pnote").textContent = S.pre
     ? withNames(PRE[S.pre].t)
     : loaded && loaded.s === core()
       ? "This is your saved layout “" + (saved.find((x) => x.id === loaded.id)?.name || "") + "”."
       : "This isn’t one of the ready-made layouts. Save it to keep it.";
+}
+// The question mark in the corner: tips for the view you are in, on hover or tap.
+
+function tipList() {
+  if (view === "inv")
+    return [
+      isFloor()
+        ? "Drag to move across the floor. Pinch or scroll to zoom."
+        : "Drag to turn. Pinch or scroll to zoom.",
+      ...(isFloor() ? ["Twist two fingers, or drag with Shift held, to turn."] : []),
+      "Zoom in to see more names. Tap anything for details.",
+    ];
+  if (view === "3d")
+    return [
+      "Drag to turn the room. Pinch or scroll to zoom.",
+      "Tap an item to rename, turn or lock it. Focus shows it up close.",
+      "Yellow plugs are outlets, shown even behind furniture. Tap one to move it.",
+      "To move furniture, switch to Top down and drag.",
+    ];
+  return [
+    "Drag furniture to move it. Tap it to rename, turn or lock it.",
+    "Tap a blue measurement to change the size of the room.",
+    "Yellow plugs are outlets. Drag one along the walls, or tap it for its height.",
+    "A heavier edge is an item’s front. Ovals are 4 loose shoes.",
+    ...(S.boxes.length ? ["A yellow number counts the boxes you added."] : []),
+    ...(UI.show.det || tab === "room"
+      ? [
+          "Grid squares are 1 foot. S is the light switch.",
+          "Dashed lines are overhead: the closet rod and where the ceiling starts to slope.",
+          "An X is open shelves or stacked bins. A padlock means locked, a star means used often.",
+        ]
+      : []),
+  ];
+}
+let tipsPinned = false;
+function drawTips(open = tipsPinned) {
+  $("tipbox").hidden = !open;
+  $("help").setAttribute("aria-expanded", open);
+  if (open)
+    $("tipbox").innerHTML = `<h2>Tips</h2><ul>${tipList()
+      .map((t) => `<li>${esc(t)}</li>`)
+      .join("")}</ul>`;
+}
+{
+  const w = $("helpw");
+  $("help").onclick = () => {
+    tipsPinned = !tipsPinned;
+    drawTips();
+  };
+  w.onpointerenter = (e) => e.pointerType === "mouse" && drawTips(true);
+  w.onpointerleave = (e) => e.pointerType === "mouse" && drawTips();
+  // tapping anywhere else, or Escape, puts them away
+  document.addEventListener("pointerdown", (e) => {
+    if (w.contains(e.target)) return;
+    tipsPinned = false;
+    drawTips();
+  });
+  w.onkeydown = (e) => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    tipsPinned = false;
+    drawTips();
+  };
 }
 // The three pages (Room, Inventory, What Goes Where), and the panels that open over the room.
 
@@ -7286,7 +7670,6 @@ function show() {
   $("aout").disabled = !UI.iv.big;
   $("alab").value = UI.iv.lab;
   drawShowOptions();
-  hint();
   all();
 }
 // The view buttons, and the two ways to see everything you own.
@@ -7343,6 +7726,7 @@ document.addEventListener(
 );
 // Starts the app.
 
+baseline();
 drawAdd();
 drawRoomForm();
 setPage("room");
