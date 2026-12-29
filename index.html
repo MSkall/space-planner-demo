@@ -848,10 +848,6 @@ button.write {
 #left.open #sel {
   display: none;
 }
-#sel.flip {
-  right: auto;
-  left: var(--l);
-}
 #phead {
   position: sticky;
   top: 0;
@@ -1241,18 +1237,17 @@ button.write {
     text-align: center;
     white-space: normal;
   }
-  /* one row, with Reset in the other corner, over Tips, so the others stay put */
+  /* one row, with Reset at its left end so the others stay put when it comes and goes */
   #tools {
     flex-direction: row-reverse;
+  }
+  /* a selected piece needs the space more than the Layouts button does */
+  #left:not(.open):has(#sel:not([hidden])) #lhead {
+    display: none;
   }
   /* the Layouts panel covers that corner */
   #left:has(#right[data-on="lay"]:not([hidden])) #helpw {
     display: none;
-  }
-  #reset {
-    position: fixed;
-    left: var(--l);
-    bottom: calc(var(--b) + 52px);
   }
   #tipbox {
     width: calc(100vw - var(--l) - var(--r) - 184px);
@@ -4346,7 +4341,7 @@ function insets() {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
     },
-    // in 3D the card for an item floats over the room so that it never moves
+    // in 3D the card floats over the room, which keeps its size and slides only if it must. See keep-in-sight.js
     fixed = view === "3d",
     card = at("right") || (!fixed && at("sel")) || null,
     dock = at("dock"),
@@ -4354,14 +4349,22 @@ function insets() {
   if (short.matches) {
     // as much on the left as the buttons on the right take, which keeps the room in the middle, under the tabs
     const side = s.right - dock.left + 10,
-      t = at("top").bottom - s.top + 4;
+      t = at("top").bottom - s.top + 4,
+      tips = at("help"),
+      // a card hides the Layouts button, so the plan moves over to the left
+      beside = card && view === "plan" && !top ? (tips ? tips.left - s.left : 10) : null;
     return card && card.left < s.width / 3
       ? { l: card.right - s.left + 10, r: side, t, b: 12 }
       : {
-          l: innerWidth < 640 || (card && view === "plan") ? top.right - s.left + 8 : side,
+          l: beside ?? (top && innerWidth < 640 ? top.right - s.left + 8 : side),
           r: Math.max(card ? s.right - card.left + 10 : 0, side),
           t,
-          b: at("vchip") ? s.bottom - at("vchip").top + 6 : 12,
+          // on the narrowest screens the plan needs the full width, so it stays above Tips
+          b: at("vchip")
+            ? s.bottom - at("vchip").top + 6
+            : beside !== null && tips && innerWidth < 640
+              ? s.bottom - tips.top + 4
+              : 12,
         };
   }
   if (small.matches)
@@ -5438,8 +5441,8 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
 }
 // Showing one item: it stays solid and highlighted, and everything else fades to faint blocks.
 //
-// The room keeps its anchor point and its size on the screen. It only turns, so the item faces you, and it stays
-// where it is when you finish.
+// The room keeps its size. It turns so the item faces you, slides only as far as the card makes it, and stays turned
+// when you finish.
 
 let alone = null;
 function focusOn(id) {
@@ -5473,7 +5476,6 @@ function turnTo(a, b = CAM.b, d = Math.max(1, cam.d)) {
     for (const p of ["a", "b", "d"]) cam[p] = from[p] + (to[p] - from[p]) * e;
     ren();
     if (k < 1) turning = requestAnimationFrame(step);
-    else placeCard();
   };
   turning = requestAnimationFrame(step);
 }
@@ -5484,24 +5486,6 @@ function syncFocus() {
   if (view !== "3d" || !sel || pane) alone = null;
   else if (sel.startsWith("f:")) return;
   else if (sel !== alone) alone = S.items.some((i) => i.id === sel && i.on) ? sel : null;
-}
-// The card floats over the room without moving it. If the picked item is under the card, the card changes sides.
-function placeCard() {
-  const e = $("sel"),
-    i = S.items.find((k) => k.id === sel && k.on),
-    f = foundItem(),
-    z = f && homeZone(f.h);
-  e.classList.remove("flip");
-  if (view !== "3d" || !(i || z) || !g3?.c || e.hidden || (small.matches && !short.matches)) return;
-  const b = i ? box(i) : { ...z, h: z.d },
-    r = e.getBoundingClientRect(),
-    s = $("three").getBoundingClientRect(),
-    p = new THREE.Vector3(
-      b.x + b.w / 2 - L() / 2,
-      i ? (base(i)?.h || 0) + i.h / 2 : (z.z0 + z.z1) / 2,
-      b.y + b.h / 2 - R().W / 2,
-    ).project(g3.c);
-  if (s.left + ((p.x + 1) / 2) * s.width > r.left - 40) e.classList.add("flip");
 }
 // Where one belonging lives: its unit and shelf, or its spot in the closet, on the door or on the board.
 
@@ -5834,6 +5818,104 @@ function drawRoom3() {
   if (!all3) drawPlace(k3, X, Z);
   ren();
 }
+// In 3D, slides the picture so the selected piece stays clear of its card, and follows it as the arrows move it.
+//
+// The room only slides. It doesn't turn or change size, and it goes back to its usual place when the card closes.
+
+// how far the picture is from its usual place, where it's going, and what it was worked out for
+const slide = { x: 0, y: 0, to: { x: 0, y: 0 }, id: null, card: "", t: 0 };
+// where the selected thing is in the 3D scene
+function selBox3() {
+  const T = THREE,
+    b = new T.Box3(),
+    f = foundItem(),
+    z = f && homeZone(f.h);
+  if (z) {
+    const x = z.x - L() / 2,
+      y = z.y - R().W / 2;
+    return b.set(new T.Vector3(x, z.z0, y), new T.Vector3(x + z.w, z.z1, y + z.d));
+  }
+  g3.s.updateMatrixWorld(true);
+  g3.s.traverse((o) => {
+    if (o.userData.id === sel) o.traverse((m) => m.isMesh && b.union(new T.Box3().setFromObject(m)));
+    if (o.userData.id === sel && o.isSprite) b.expandByPoint(o.getWorldPosition(new T.Vector3()));
+  });
+  return b.isEmpty() ? null : b;
+}
+// the same thing on the screen, when the room is in its usual place
+function onScreen(b, c, w, h) {
+  const o = { l: 1e9, r: -1e9, t: 1e9, b: -1e9 };
+  for (const x of [b.min.x, b.max.x])
+    for (const y of [b.min.y, b.max.y])
+      for (const z of [b.min.z, b.max.z]) {
+        const p = new THREE.Vector3(x, y, z).project(c),
+          u = ((p.x + 1) / 2) * w,
+          v = ((1 - p.y) / 2) * h;
+        o.l = Math.min(o.l, u);
+        o.r = Math.max(o.r, u);
+        o.t = Math.min(o.t, v);
+        o.b = Math.max(o.b, v);
+      }
+  // room for its name tag, and a little space all around
+  return { l: o.l - 14, r: o.r + 14, t: o.t - 34, b: o.b + 14 };
+}
+// the part of the view the card and the buttons leave free. It gives up the space beside the buttons only if it must
+function freeOfCard(card, at, w, h) {
+  const s = $("three").getBoundingClientRect(),
+    edge = (id, side) => $(id).getBoundingClientRect()[side] - (side === "right" ? s.left : s.top),
+    pick = (wide, tight, end, need) => (end - wide >= need ? wide : tight);
+  if (card.width > w * 0.7) {
+    const b = card.top - s.top;
+    return { l: 0, r: w, t: pick(edge("tools", "bottom"), edge("lname", "bottom"), b, at.b - at.t), b };
+  }
+  const r = card.left - s.left;
+  // on a sideways phone the Layouts button is hidden while a card is open
+  return {
+    l: pick(Math.max(0, edge("lname", "right")), 0, r, at.r - at.l),
+    r,
+    t: edge("top", "bottom"),
+    b: h,
+  };
+}
+function slideTo(c, w, h, z) {
+  const e = $("sel"),
+    b = sel && !bare && !pane && page === "room" && !e.hidden && selBox3(),
+    card = b && e.getBoundingClientRect();
+  if (!card?.width) {
+    slide.id = null;
+    return { x: 0, y: 0 };
+  }
+  const at = onScreen(b, c, w, h),
+    free = freeOfCard(card, at, w, h),
+    key = [card.left, card.top, card.width].map(Math.round).join(),
+    // a newly picked piece, or a card that changed size, goes to the middle. After that it only moves if it must
+    fresh = slide.id !== sel || slide.card !== key,
+    // on a sideways phone the whole room moves to the middle of what the card leaves
+    home = short.matches ? (free.l + free.r - z.l - w + z.r) / 2 : 0,
+    was = slide.id === sel ? slide.to : { x: home, y: 0 },
+    along = (lo, hi, from, end, d) => {
+      if (lo + d >= from && hi + d <= end) return d;
+      if (fresh || hi - lo > end - from) return (from + end - lo - hi) / 2;
+      return lo + d < from ? from - lo : end - hi;
+    };
+  slide.id = sel;
+  slide.card = key;
+  return { x: along(at.l, at.r, free.l, free.r, was.x), y: along(at.t, at.b, free.t, free.b, was.y) };
+}
+// Call it once the camera is aimed at the room's usual place. It gives the edges to aim with instead
+function slid(c, w, h, z) {
+  slide.to = slideTo(c, w, h, z);
+  const now = performance.now(),
+    still = bare || matchMedia("(prefers-reduced-motion: reduce)").matches,
+    k = still ? 1 : 1 - Math.exp(-Math.min(50, now - slide.t) / 80);
+  slide.t = now;
+  for (const a of ["x", "y"]) {
+    slide[a] += (slide.to[a] - slide[a]) * k;
+    if (Math.abs(slide.to[a] - slide[a]) < 0.5) slide[a] = slide.to[a];
+  }
+  if (slide.x !== slide.to.x || slide.y !== slide.to.y) renSoon();
+  return { l: z.l + slide.x, r: z.r - slide.x, t: z.t + slide.y, b: z.b - slide.y };
+}
 // Renders 3D and handles turning, zooming and tapping.
 
 function ren() {
@@ -5864,6 +5946,8 @@ function ren() {
   }
   showWallEdges();
   aim(c, w, h, z, 0, f.dy);
+  c.updateMatrixWorld();
+  aim(c, w, h, slid(c, w, h, z), 0, f.dy);
   g3.r.render(g3.s, c);
   drawLabs();
 }
@@ -6214,6 +6298,12 @@ function turn(i) {
     const g = e.target.closest(".dim");
     if (g && !running) field(g);
   });
+  // the plan moves over beside an open card, and a tap on what it leaves empty closes the card too
+  $("stage").addEventListener("pointerdown", (e) => {
+    if (e.target !== e.currentTarget || !sel || running) return;
+    sel = null;
+    all();
+  });
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);
   svg.addEventListener("keydown", (e) => {
@@ -6479,7 +6569,7 @@ function asSeen(x, y) {
     if (!d) return;
     requestAnimationFrame(() => {
       if (d.open) d.scrollIntoView({ block: "nearest" });
-      if (view === "plan") draw();
+      view === "plan" ? draw() : ren();
     });
   });
   card.addEventListener("contextmenu", (e) => e.target.closest("[data-n]") && e.preventDefault());
@@ -6771,7 +6861,7 @@ function drawSel() {
           .join("")}</div>`
       : ""
   }<p class="soft">${esc(itemSays(i))}</p>
- <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Turn</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x">Take out</button>${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}</div>
+ <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Rotate</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x" aria-label="Remove from the room">Remove</button>${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}</div>
  <details class="rules" ${kept.includes("rules") ? "open" : ""}><summary>Placement rules</summary>${rulesForm(i)}</details>
  <details class="move" ${kept.includes("move") ? "open" : ""}><summary>Move or edit</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div>${i.lock ? "" : HOLD}<button data-a="s">Edit or delete</button></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : ""}${S.boxes
    .filter((x) => x.u === i.id)
@@ -9754,7 +9844,6 @@ function all() {
     view === "plan" ? draw() : draw3();
   }
   if (!renaming) drawSel();
-  placeCard();
   drawTray();
   drawTest();
   drawDock();
