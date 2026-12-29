@@ -663,6 +663,50 @@ button.write {
 #toast:empty {
   display: none;
 }
+/* only the room: for screenshots, or just to look */
+#left.bare > :not(#stage, #barebar, #toast, h1) {
+  display: none !important;
+}
+#left.bare #plan {
+  pointer-events: none;
+}
+#barebar {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: var(--b);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  transition: opacity 0.3s;
+}
+#barebar button {
+  border: 0;
+  min-height: 48px;
+  white-space: nowrap;
+}
+#barebar.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+#views > div {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+#views [data-v] {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+}
+#views small {
+  font-weight: 500;
+  color: var(--soft);
+}
 /* panels and the card for the selected item share one spot */
 #right,
 #sel {
@@ -1604,10 +1648,11 @@ dialog label {
 <div class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
 <button class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
 <div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add furniture</button></div>
-<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add item</button><button data-open="show">Names and outlines</button></div></div>
+<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add item</button><button data-open="show">Names and outlines</button><button data-open="pics">Pictures and views</button></div></div>
 <div id="review" class="float" data-when="review"><button id="rvmsg"></button><div><button id="keepit" class="main">Keep it</button><button id="another">Try another</button><button id="putback">Put it back</button></div></div>
 </div>
 <p id="tip"></p>
+<div id="barebar" class="float" role="group" aria-label="Clean view" hidden><button id="baresnap">Save picture</button><button id="bareview">Save view</button><button id="bareoff" class="main">Show buttons</button></div>
 <div id="sel" class="float" hidden></div>
 <div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
 <div id="phead"><h2 id="ptitle"></h2><button id="pclose" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1644,6 +1689,13 @@ dialog label {
  <button type="button" id="wfgo">Revert to start and show them</button>
  <p id="wfk" hidden></p>
  <p class="soft">The room’s own measurements always show in the top-down view.</p>
+</section>
+<section data-pane="pics">
+ <div class="row"><button type="button" id="gobare" class="main">Hide the buttons</button><button type="button" id="snap">Save a picture</button></div>
+ <p class="soft">The picture shows the room the way it is now, without any buttons.</p>
+ <h3>Saved views</h3><div id="views"></div>
+ <div class="row"><button type="button" id="saveview">Save this view</button></div>
+ <p class="soft">A view remembers the angle and what’s showing. It works with any layout.</p>
 </section>
 <section data-pane="see">
  <p class="soft">This shows everything you own, whatever layout you’re working on.</p>
@@ -1739,7 +1791,7 @@ dialog label {
   const downloads = {
     save: async ({ filename, data }) => {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "application/json" }));
       a.download = filename;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -2280,6 +2332,7 @@ const fresh = () => {
     boxes: [],
     board: clone(BOARD),
     outs: clone(OUTLETS),
+    views: [],
     set: {},
     pre: "rec",
   };
@@ -2336,6 +2389,7 @@ const upgrade = (s) => {
     s.cat = 2;
   }
   s.boxes ??= [];
+  s.views ??= [];
   s.board ??= clone(BOARD);
   if (!s.items.some((i) => i.id === "ch")) {
     s.items.push(clone(ITEMS.find((i) => i.id === "ch")));
@@ -3245,7 +3299,7 @@ const small = matchMedia("(max-width:819px),(max-height:520px)"),
 function insets() {
   const s = $("stage").getBoundingClientRect();
   // another page is showing, so the controls are hidden
-  if (page !== "room") return { l: 24, r: 24, t: 24, b: 24 };
+  if (page !== "room" || clean) return { l: 24, r: 24, t: 24, b: 24 };
   const at = (id) => {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
@@ -4343,11 +4397,11 @@ function lookAt(x, y, n) {
 }
 // turns the room the short way round, and zooms back out if you were too close to see all of it
 let turning = 0;
-function turnTo(a) {
+function turnTo(a, b = CAM.b, d = Math.max(1, cam.d)) {
   cancelAnimationFrame(turning);
   const from = { ...cam },
     by = Math.atan2(Math.sin(a - from.a), Math.cos(a - from.a)),
-    to = { a: from.a + by, b: CAM.b, d: Math.max(1, from.d) },
+    to = { a: from.a + by, b, d },
     t0 = performance.now(),
     still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const step = (t) => {
@@ -4798,7 +4852,14 @@ function renSoon() {
   });
   // a tap that doesn't turn the view selects what's under it
   cv.addEventListener("pointerup", (e) => {
-    if (!dn || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 6 || !g3?.s || tab === "room" || running)
+    if (
+      !dn ||
+      Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 6 ||
+      !g3?.s ||
+      tab === "room" ||
+      running ||
+      bare
+    )
       return;
     const q = cv.getBoundingClientRect(),
       y = new THREE.Raycaster();
@@ -7469,6 +7530,44 @@ async function flush() {
     flush();
   }
 }
+// Hands a file to the person: through Claude, the phone's share sheet, or an ordinary download.
+
+// resolves to "saved", "declined" or "failed"
+async function saveFile(filename, blob) {
+  if (window.claude?.use) {
+    const d = await window.claude.use("downloads").catch(() => null);
+    if (!d) return "failed";
+    try {
+      await d.save({ filename, data: blob });
+      return "saved";
+    } catch (e) {
+      return e?.code === "declined" ? "declined" : "failed";
+    }
+  }
+  const file = new File([blob], filename, { type: blob.type });
+  if (matchMedia("(pointer:coarse)").matches && navigator.canShare?.({ files: [file] }))
+    try {
+      await navigator.share({ files: [file] });
+      return "saved";
+    } catch (e) {
+      if (e.name === "AbortError") return "declined";
+    }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return "saved";
+}
+// a short message over the room
+let noteTimer = 0;
+function note(t) {
+  $("toast").textContent = t;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => {
+    if ($("toast").textContent === t) $("toast").textContent = "";
+  }, 2000);
+}
 // Names, lists and saves layouts.
 
 let loaded = null;
@@ -7609,20 +7708,13 @@ $("tostart").onclick = revertToStart;
 // Saves and opens backup files.
 
 $("bksave").onclick = async () => {
-  const m = (t) => ($("bkmsg").textContent = t),
-    data = JSON.stringify({ app: "mudroom-planner", draft: S, layouts: saved });
-  try {
-    const d = await window.claude?.use?.("downloads");
-    if (!d) throw 0;
-    await d.save({ filename: "mud-room-planner-backup.json", data });
-    m("Backup saved.");
-  } catch (e) {
-    m(
-      e === 0
-        ? "Saving files isn’t available here. Open the planner in its own tab and try again."
-        : "The backup wasn’t saved.",
-    );
-  }
+  const data = JSON.stringify({ app: "mudroom-planner", draft: S, layouts: saved }),
+    r = await saveFile("mud-room-planner-backup.json", new Blob([data], { type: "application/json" }));
+  $("bkmsg").textContent = {
+    saved: "Backup saved.",
+    declined: "The backup wasn’t saved.",
+    failed: "Saving files isn’t available here. Open the planner in its own tab and try again.",
+  }[r];
 };
 $("bkopen").onclick = () => $("bkfile").click();
 $("bkfile").onchange = async (e) => {
@@ -7638,6 +7730,9 @@ $("bkfile").onchange = async (e) => {
       !Array.isArray(o.draft.items) ||
       !Array.isArray(o.draft.inv) ||
       !Array.isArray(o.layouts) ||
+      !(o.draft.views || []).every((v) =>
+        [v.cam, v.floor].every((c) => c && Object.values(c).every((n) => typeof n === "number")),
+      ) ||
       !(o.draft.outs || []).every(
         (k) =>
           /^[NESW]$/.test(k.wall) &&
@@ -7795,7 +7890,7 @@ $("chips").onclick = $("saved").onclick = async (e) => {
 // one quiet line that says what can be done here, until something is picked or opened
 function drawTip() {
   $("tip").textContent =
-    sel || pane || page !== "room" || $("dock").dataset.mode !== "look"
+    sel || pane || bare || page !== "room" || $("dock").dataset.mode !== "look"
       ? ""
       : view === "plan"
         ? UI.show.fur === "none"
@@ -7842,6 +7937,209 @@ function all() {
       ? "This is your saved layout “" + (saved.find((x) => x.id === loaded.id)?.name || "") + "”."
       : "This isn’t one of the ready-made layouts. Save it to keep it.";
 }
+// Hiding the buttons to see only the room, and saving that as a picture.
+
+// while clean, the room gets the whole screen: insets() leaves only a small margin
+let clean = false,
+  bare = false,
+  bareTimer = 0;
+// a small bar shows for a moment, then gets out of the way so a phone's own screenshot is clean too
+function showBareBar() {
+  clearTimeout(bareTimer);
+  $("barebar").classList.remove("gone");
+  bareTimer = setTimeout(() => $("barebar").classList.add("gone"), 3000);
+}
+function setBare(on) {
+  bare = clean = on;
+  $("left").classList.toggle("bare", on);
+  $("barebar").hidden = !on;
+  sel = null;
+  if (pane) setPane("");
+  else show();
+  if (on) {
+    showBareBar();
+    $("bareoff").focus({ preventScroll: true });
+  } else $("dmore").focus({ preventScroll: true });
+}
+$("gobare").onclick = () => {
+  opener = null;
+  setBare(true);
+};
+$("bareoff").onclick = () => setBare(false);
+$("barebar").addEventListener("focusin", showBareBar);
+{
+  let at = null;
+  $("stage").addEventListener("pointerdown", (e) => (at = [e.clientX, e.clientY]), true);
+  $("stage").addEventListener(
+    "pointerup",
+    (e) => {
+      if (bare && at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 7) showBareBar();
+    },
+    true,
+  );
+}
+// the plan as a standalone drawing: the page's colors written in, and measurements in plain ink
+function planImage() {
+  const css = getComputedStyle(document.documentElement),
+    svg = $("plan"),
+    [x, y, w, h] = svg.getAttribute("viewBox").split(" ").map(Number),
+    W = 2400,
+    H = Math.round((W * h) / w),
+    style = `<style>text{font-family:Barlow,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}.nm{paint-order:stroke;stroke:var(--bg);stroke-width:1.6;stroke-linejoin:round}</style>`,
+    src =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${x} ${y} ${w} ${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bg)"/>${style}${new XMLSerializer().serializeToString(svg).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`.replace(
+        /var\((--[\w-]+)\)/g,
+        (m, k) => css.getPropertyValue(k).trim() || "#000",
+      );
+  return new Promise((ok, no) => {
+    const i = new Image();
+    i.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      c.getContext("2d").drawImage(i, 0, 0, W, H);
+      ok(c);
+    };
+    i.onerror = no;
+    i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
+  });
+}
+// the 3D view, drawn once more at a higher resolution with nothing over it
+function roomImage() {
+  const cv = $("three"),
+    was = g3.r.getPixelRatio(),
+    k = Math.min(4, Math.max(was, 3200 / Math.max(cv.clientWidth, cv.clientHeight))),
+    c = document.createElement("canvas"),
+    size = (n) => {
+      g3.r.setPixelRatio(n);
+      g3.w = 0;
+    };
+  size(k);
+  ren();
+  c.width = cv.width;
+  c.height = cv.height;
+  // copied straight after drawing, before the browser clears it
+  const x = c.getContext("2d");
+  x.drawImage(cv, 0, 0);
+  if (view === "inv") x.drawImage($("labs"), 0, 0, c.width, c.height);
+  size(was);
+  return c;
+}
+// cuts away empty background around what was drawn, leaving an even margin
+function trimmed(c) {
+  const k = Math.min(1, 300 / Math.max(c.width, c.height)),
+    t = document.createElement("canvas"),
+    w = (t.width = Math.round(c.width * k)),
+    h = (t.height = Math.round(c.height * k)),
+    x = t.getContext("2d", { willReadFrequently: true });
+  x.drawImage(c, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data;
+  let l = w,
+    r = -1,
+    top = h,
+    b = -1;
+  for (let i = 0; i < w * h; i++)
+    if (Math.abs(d[i * 4] - d[0]) + Math.abs(d[i * 4 + 1] - d[1]) + Math.abs(d[i * 4 + 2] - d[2]) > 18) {
+      const u = i % w,
+        v = Math.floor(i / w);
+      l = Math.min(l, u);
+      r = Math.max(r, u);
+      top = Math.min(top, v);
+      b = Math.max(b, v);
+    }
+  if (r < 0) return c;
+  const m = 14,
+    L0 = Math.max(0, l - m) / k,
+    T0 = Math.max(0, top - m) / k,
+    o = document.createElement("canvas");
+  o.width = Math.round(Math.min(c.width, (r + 1 + m) / k) - L0);
+  o.height = Math.round(Math.min(c.height, (b + 1 + m) / k) - T0);
+  o.getContext("2d").drawImage(c, -L0, -T0);
+  return o;
+}
+async function takePicture() {
+  if (view !== "plan" && !g3?.s) return note("The 3D view isn’t ready yet");
+  const before = clean;
+  let c;
+  try {
+    clean = true;
+    c = view === "plan" ? await planImage() : trimmed(roomImage());
+  } catch {
+    clean = before;
+    return note("The picture couldn’t be made");
+  }
+  clean = before;
+  if (view !== "plan") ren();
+  const blob = await new Promise((ok) => c.toBlob(ok, "image/png")),
+    kind = view === "plan" ? "top down" : view === "3d" ? "3D" : "laid out",
+    name = (layName() + " " + kind).replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/ +/g, " ");
+  const r = blob ? await saveFile(name + ".png", blob) : "failed";
+  if (r === "saved") note("Picture saved");
+  if (r === "failed") note("Pictures can’t be saved here. Take a screenshot instead.");
+}
+for (const k of ["snap", "baresnap"]) $(k).onclick = takePicture;
+// Saved views: an angle, and what was showing. They work with any layout.
+
+function saveView() {
+  const names = new Set(S.views.map((v) => v.name));
+  let n = S.views.length + 1;
+  while (names.has("View " + n)) n++;
+  S.views.push({
+    id: "v" + Date.now(),
+    name: "View " + n,
+    view,
+    cam: { ...cam },
+    floor: { ...camF },
+    show: { ...UI.show },
+    iv: { ...UI.iv },
+  });
+  save();
+  drawViews();
+  note("Saved as View " + n);
+}
+function openView(v) {
+  Object.assign(UI.show, v.show);
+  Object.assign(UI.iv, v.iv);
+  saveUI();
+  sel = null;
+  view = ["plan", "3d", "inv"].includes(v.view) ? v.view : "3d";
+  Object.assign(camF, v.floor);
+  opener = null;
+  setPane("");
+  if (view !== "plan") turnTo(v.cam.a, v.cam.b, v.cam.d);
+}
+function drawViews() {
+  $("views").innerHTML = S.views.length
+    ? S.views
+        .map(
+          (v) =>
+            `<div><button data-v="${esc(v.id)}">${esc(v.name)}<small>${{ plan: "Top down", "3d": "3D", inv: "Laid out" }[v.view] || ""}</small></button><button data-e="${esc(v.id)}" aria-label="Rename or delete ${esc(v.name)}">Edit</button></div>`,
+        )
+        .join("")
+    : '<p class="soft">None yet. Turn the room how you like it, then save it here.</p>';
+}
+$("views").onclick = (e) => {
+  const b = e.target.closest("button"),
+    v = b && S.views.find((x) => x.id === (b.dataset.v || b.dataset.e));
+  if (!v) return;
+  if (b.dataset.v) return openView(v);
+  dlg(
+    "Edit view",
+    [["name", "Name", v.name]],
+    (f) => {
+      if (!f.name.trim()) return "Give it a name.";
+      v.name = f.name.trim().slice(0, 40);
+      save();
+      drawViews();
+    },
+    () => {
+      S.views = S.views.filter((x) => x !== v);
+      save();
+      drawViews();
+    },
+  );
+};
+for (const k of ["saveview", "bareview"]) $(k).onclick = saveView;
 // The question mark in the corner: tips for the view you are in, on hover or tap.
 
 function tipList() {
@@ -7947,6 +8245,7 @@ const PANES = {
   arr: "Organize",
   add: "Add item",
   show: "Names and outlines",
+  pics: "Pictures and views",
   see: "What to show",
   room: "Measurements",
 };
@@ -7970,6 +8269,7 @@ function setPane(k, from) {
     e.setAttribute("aria-expanded", e.dataset.open === (k === "see" ? "show" : k));
   if (k) {
     $("ptitle").textContent = PANES[k];
+    if (k === "pics") drawViews();
     // what the solver has to say shows in the panel it was started from
     const slot = $("right").querySelector(`[data-pane="${k}"] .slot`);
     if (slot && slot !== $("res").parentNode) {
@@ -8012,7 +8312,8 @@ document.addEventListener("click", (e) => {
 $("pclose").onclick = () => setPane("");
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || $("dlg").open) return;
-  if (pane) setPane("");
+  if (bare) setBare(false);
+  else if (pane) setPane("");
   else if (page !== "room") setPage("room");
   else if (sel) {
     sel = null;
