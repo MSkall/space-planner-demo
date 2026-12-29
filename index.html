@@ -254,46 +254,59 @@ body {
   display: inline-grid;
   place-items: center;
 }
+/* Layouts, and under it the name of the one that's open, no wider than the button */
 #lhead {
   position: absolute;
   z-index: 3;
   left: var(--l);
   top: var(--t);
-  max-width: min(420px, calc(100% - 200px));
-  display: flex;
-  gap: 8px;
+  width: 168px;
+  pointer-events: none;
 }
-button.two {
-  min-height: 48px;
+.pickb {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
   font-size: 17px;
   font-weight: 700;
+  pointer-events: auto;
 }
-/* the current layout in small letters, over what the button opens */
-button.two {
-  text-align: left;
-  line-height: 1.2;
-}
-button.two small {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12.5px;
-  font-weight: 500;
+.cap {
+  margin: 4px 0 0;
+  padding: 1px 4px;
+  /* plain text that still reads if the room is zoomed in behind it */
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 3px var(--bg);
+  font-size: 13.5px;
+  line-height: 1.25;
   color: var(--soft);
+  overflow-wrap: anywhere;
 }
-button.two small b {
+.cap i {
+  font-style: normal;
+}
+.cap b {
   font-weight: 600;
+  color: var(--ink);
 }
-button.two span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* the bar for another view takes its place */
+#left:has(#vchip:not([hidden])) #lcap {
+  display: none;
 }
-button.two svg {
-  flex: none;
+/* wide enough that a long name stays clear of the Save buttons below */
+@media (min-width: 1101px) and (min-height: 521px) {
+  #lhead {
+    width: 240px;
+  }
+}
+/* an open card or panel leaves the room little space, so it gets this too */
+@media (max-width: 819px) and (min-height: 521px) {
+  #left:is(.open, :has(#sel:not([hidden]))) #lcap {
+    display: none;
+  }
 }
 /* the check, undo and redo never move; Reset has its own place below them */
 #tools {
@@ -325,10 +338,16 @@ button.two svg {
   position: absolute;
   z-index: 2;
   left: var(--l);
-  top: calc(var(--t) + 56px);
+  top: calc(var(--t) + 92px);
+}
+#svrow {
+  gap: 6px;
+}
+#svrow button {
+  padding: 0 12px;
 }
 #svnow {
-  min-width: 78px;
+  min-width: 70px;
 }
 #svform {
   display: flex;
@@ -588,9 +607,6 @@ button.write {
   background: var(--bg);
   color: var(--ink);
 }
-button.two i {
-  font-style: normal;
-}
 #tip {
   position: absolute;
   z-index: 1;
@@ -691,7 +707,7 @@ button.two i {
   display: none;
 }
 /* only the room: for screenshots, or just to look */
-#left.bare > :not(#stage, #vwname, #bareoff, #barebar, #recbar, #helpw, #right, #toast, h1) {
+#left.bare > :not(#stage, #caseview, #bareoff, #barebar, #recbar, #helpw, #toast, h1) {
   display: none !important;
 }
 #left.bare #plan {
@@ -713,20 +729,30 @@ button.two i {
   text-align: center;
   text-wrap: balance;
 }
-/* Showcase: views, Edit, Tips and the three actions, one in each corner and along the bottom */
-#vwname,
+/* Showcase: Top down or 3D, Edit, Tips and the three actions, around the edges */
+#caseview,
 #bareoff,
 #barebar {
   position: absolute;
   z-index: 3;
 }
-#left:not(.bare) > :is(#vwname, #bareoff, #barebar) {
+#left:not(.bare) > :is(#caseview, #bareoff, #barebar) {
   display: none;
 }
-#vwname {
+#caseview {
   left: var(--l);
   top: var(--t);
-  max-width: calc(100% - 110px);
+  padding: 3px;
+}
+#caseview .seg {
+  padding: 0;
+  background: none;
+}
+#caseview .seg button.on {
+  background: var(--fill);
+}
+#barebar button:disabled {
+  opacity: 0.35;
 }
 #bareoff {
   right: var(--r);
@@ -747,47 +773,19 @@ button.two i {
   min-height: 48px;
   white-space: nowrap;
 }
-#left.bare > :is(#vwname, #bareoff, #barebar, #helpw) {
+#left.bare > :is(#caseview, #bareoff, #barebar, #helpw) {
   transition:
     opacity 0.25s,
     visibility 0.25s;
 }
-#left:is(.casehid, .rec) > :is(#vwname, #bareoff, #barebar, #helpw) {
+#left:is(.casehid, .rec) > :is(#caseview, #bareoff, #barebar, #helpw) {
   visibility: hidden;
   opacity: 0;
-}
-#views [data-v].on {
-  border-color: var(--ink);
-}
-@media (min-width: 820px), (max-height: 520px) and (orientation: landscape) {
-  #left.bare #right {
-    left: var(--l);
-    right: auto;
-    top: calc(var(--t) + 56px);
-    width: 330px;
-    max-height: calc(100% - var(--t) - var(--b) - 56px);
-  }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   #left.bare #helpw {
     left: var(--l);
   }
-}
-#views > div {
-  display: flex;
-  gap: 6px;
-  margin: 6px 0;
-}
-#views [data-v] {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  text-align: left;
-}
-#views small {
-  font-weight: 500;
-  color: var(--soft);
 }
 /* panels and the card for the selected item share one spot */
 #right,
@@ -1068,9 +1066,6 @@ button.two i {
     width: 54px;
     min-height: 54px;
   }
-  #lhead {
-    max-width: calc(100% - 112px);
-  }
   #tabs {
     left: var(--l);
     right: var(--r);
@@ -1153,9 +1148,6 @@ button.two i {
     --r: max(10px, env(safe-area-inset-right));
     --t: max(10px, env(safe-area-inset-top));
     --b: max(10px, env(safe-area-inset-bottom));
-  }
-  #lhead {
-    max-width: 300px;
   }
   #lhead,
   #tools {
@@ -1852,7 +1844,7 @@ dialog label {
 <nav id="tabs" aria-label="Pages"><button data-page="room">Room</button><button data-page="inv">Inventory</button><button data-page="place">What Goes Where</button></nav>
 <div id="stage"><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas></div>
 <p id="toast" role="status"></p>
-<div id="lhead"><button id="lname" class="float two" data-open="lay" aria-expanded="false"><span><small><i>Current layout: </i><b id="modet"></b></small>Layouts</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>
+<div id="lhead"><button id="lname" class="float pickb" aria-describedby="lcap" data-open="lay" aria-expanded="false">Layouts<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><p id="lcap" class="cap"><i></i><b id="modet"></b></p></div>
 <div id="tools"><button id="chk" class="float" data-open="chk" aria-expanded="false"></button><div class="pair"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button></div><button id="reset" class="float" hidden>Reset</button></div>
 <div id="keep"><div id="svrow" class="pair"><button id="svnow" class="float">Save</button><button id="svnew" class="float">Save as new</button><button id="tostart" class="float">Revert to start</button></div><form id="svform" class="float" hidden><input id="svname" aria-label="Layout name" placeholder="Name this layout" maxlength="60" enterkeyhint="done"><button class="main">Save</button><button type="button" id="svno">Cancel</button></form></div>
 <div id="helpw"><div id="tipbox" class="float" hidden></div><button id="help" class="float" aria-expanded="false" aria-controls="tipbox"><b aria-hidden="true">?</b><span>Tips</span></button></div>
@@ -1864,7 +1856,7 @@ dialog label {
 <div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add furniture</button><button data-open="show">Names and outlines</button><button id="gocase">Showcase</button></div></div>
 </div>
 <p id="tip"></p>
-<button id="vwname" class="float two" data-open="case" aria-expanded="false"><span><small><i></i><b></b></small>Views</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+<div id="caseview" class="float bar" role="group" aria-label="View"><div class="seg"><button data-case="plan">Top down</button><button data-case="3d">3D</button></div></div>
 <button id="bareoff" class="float">Edit</button>
 <div id="barebar" class="float" role="group" aria-label="Showcase"><button id="barespin">Spin</button><button id="barerec">Video</button><button id="baresnap">Picture</button></div>
 <div id="recbar" class="float" hidden><i aria-hidden="true"></i><span id="recmsg"></span><button id="recstop">Cancel</button></div>
@@ -1906,11 +1898,6 @@ dialog label {
  <button type="button" id="wfgo">Revert to start and show them</button>
  <p id="wfk" hidden></p>
  <p class="soft">The room’s own measurements always show in the top-down view.</p>
-</section>
-<section data-pane="case">
- <div class="row"><button type="button" id="savevw">Save</button><button type="button" id="saveview">Save as new</button></div>
- <div id="views"></div>
- <p class="soft">A view remembers the angle and what’s showing. It works with any layout.</p>
 </section>
 <section data-pane="see">
  <p class="soft">This shows everything you own, whatever layout you’re working on.</p>
@@ -3682,6 +3669,8 @@ const small = matchMedia("(max-width:819px),(max-height:520px)"),
   compact = matchMedia("(max-width:1100px),(max-height:520px)"),
   short = matchMedia("(max-height:520px) and (orientation:landscape)");
 // the controls float over the view; this is how much of each edge they take
+// room kept for the title under the Layouts button, so nothing moves when it wraps onto a second line
+const TITLE = 38;
 function insets() {
   const s = $("stage").getBoundingClientRect();
   // another page is showing, so the controls are hidden
@@ -3710,7 +3699,7 @@ function insets() {
     return {
       l: 0,
       r: 0,
-      t: (at("vchip") || top).bottom - s.top + 6,
+      t: (at("vchip") || top).bottom - s.top + 6 + (card || at("vchip") ? 0 : TITLE),
       b: s.bottom - Math.min(card?.top ?? 1e4, fixed ? dock.bottom - 54 : dock.top) + 10,
     };
   const left = card && card.left < s.width / 3,
@@ -3724,7 +3713,8 @@ function insets() {
     t:
       (at("vchip") || (keep && !beside ? keep : top.top > at("tabs").top + 20 ? top : at("tabs"))).bottom -
       s.top +
-      8,
+      8 +
+      (!at("vchip") && !keep && top.top > at("tabs").top + 20 ? TITLE : 0),
     b: s.bottom - dock.top + 12,
   };
 }
@@ -5200,7 +5190,6 @@ function ren() {
   aim(c, w, h, z, 0, f.dy);
   g3.r.render(g3.s, c);
   drawLabs();
-  if (bare && !spinning && !recording) drawViewName();
 }
 // at most one redraw per screen refresh, however many finger movements arrive
 let due = false;
@@ -7668,9 +7657,8 @@ function drawName() {
   const unsaved = !S.nm ? !S.pre : S.nm.n === FRESH;
   const edited = layName().endsWith(" (edited)");
   $("modet").textContent = layName().replace(/ \(edited\)$/, "");
-  $("lname").querySelector("i").textContent =
-    "Layout" + (unsaved ? " (Not Saved)" : edited ? " (EDITED)" : "") + ": ";
-  $("lname").title = $("pname").textContent = layName();
+  $("lcap").firstChild.textContent = "Layout" + (unsaved ? " (Not Saved)" : edited ? " (EDITED)" : "") + ": ";
+  $("pname").textContent = layName();
 }
 // marks trouble on the plan as you drag; the Checks panel has the details
 function drawIss() {
@@ -9200,7 +9188,7 @@ function all() {
   $("redo").disabled = !fut.length;
   $("reset").hidden = !canReset();
   drawSaveButton();
-  if (bare) drawViewName();
+  if (bare) drawShowcase();
   drawTips();
   drawPresets();
   $("pnote").textContent = S.pre
@@ -9228,6 +9216,8 @@ function setBare(on) {
     stopSpin();
   }
   bare = on;
+  // it shows the room, not everything laid out
+  if (on && view === "inv") view = "3d";
   $("left").classList.toggle("bare", on);
   setControls(true);
   tipsPinned = false;
@@ -9235,7 +9225,7 @@ function setBare(on) {
   opener = null;
   if (pane) setPane("");
   else show();
-  $(on ? "barespin" : "dmore").focus({ preventScroll: true });
+  $(on ? "baresnap" : "dmore").focus({ preventScroll: true });
 }
 $("gocase").onclick = () => setBare(true);
 $("bareoff").onclick = () => setBare(false);
@@ -9255,7 +9245,6 @@ addEventListener("keydown", () => bare && setControls(true), true);
     "pointerup",
     (e) => {
       if (!at || Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 6) return;
-      if (pane) return setPane("");
       const hide = !$("left").classList.contains("casehid");
       setControls(!hide);
       if (!hide || UI.hinted.quiet) return;
@@ -9373,12 +9362,23 @@ $("baresnap").onclick = takePicture;
 const TURN = 12; // seconds for one full turn
 let spinning = 0,
   recording = null;
-// the room has to be in 3D, and drawn, before it can turn
-async function goIn3d() {
-  if (view !== "3d") {
-    view = "3d";
-    show();
+// Top down or 3D. Only the 3D room can turn, so Spin and Video wait for it
+function drawShowcase() {
+  for (const b of $("caseview").querySelectorAll("button")) {
+    b.classList.toggle("on", b.dataset.case === view);
+    b.setAttribute("aria-pressed", b.dataset.case === view);
   }
+  for (const k of ["barespin", "barerec"]) $(k).disabled = view !== "3d";
+}
+$("caseview").onclick = (e) => {
+  const k = e.target.dataset.case;
+  if (!k || k === view) return;
+  stopSpin();
+  view = k;
+  show();
+};
+// the 3D room may still be loading
+async function ready3d() {
   for (let n = 0; n < 40 && !g3?.s; n++) await new Promise((ok) => setTimeout(ok, 100));
   if (g3?.s) return true;
   note("The 3D view isn’t ready yet");
@@ -9389,15 +9389,13 @@ function stopSpin() {
   spinning = 0;
   $("barespin").textContent = "Spin";
   setControls(true);
-  drawViewName();
 }
 // turns until stopped. Holding or dragging the room pauses it, and it carries on from there
 let handsOn = false;
 $("three").addEventListener("pointerdown", () => (handsOn = true));
 for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => (handsOn = false));
 async function startSpin() {
-  if (!(await goIn3d())) return;
-  if (pane) setPane("");
+  if (!(await ready3d())) return;
   cancelAnimationFrame(turning);
   cancelAnimationFrame(spinning);
   $("barespin").textContent = "Stop";
@@ -9430,10 +9428,9 @@ async function recordTurn() {
   if (recording) return;
   const type = videoType();
   if (!type) return note("This browser can’t make videos. Use Spin and record your screen instead.");
-  if (!(await goIn3d())) return;
+  if (!(await ready3d())) return;
   stopSpin();
   cancelAnimationFrame(turning);
-  if (pane) setPane("");
   const cv = $("three"),
     // an upright phone gives a square video, and a wide screen a wide one
     [W, H] = cv.clientWidth < cv.clientHeight * 1.2 ? [1080, 1080] : [1920, 1080],
@@ -9481,7 +9478,6 @@ async function recordTurn() {
           mr.stop();
         }
         ren();
-        drawViewName();
       },
     });
   $("left").classList.add("rec");
@@ -9538,93 +9534,6 @@ document.addEventListener("visibilitychange", () => {
   recording.stop();
   note("Recording stopped because you left the page");
 });
-// Saved views: an angle, and what was showing. They work with any layout.
-
-// the view opened or saved last, and whether what's showing still matches it
-let atView = null;
-const viewNow = () => ({ view, cam: { ...cam }, floor: { ...camF }, show: { ...UI.show }, iv: { ...UI.iv } }),
-  sameView = (v) => {
-    const n = viewNow(),
-      near = (a, b) => Math.abs(a - b) < 0.01;
-    return (
-      v.view === n.view &&
-      JSON.stringify([v.show, v.view === "inv" && v.iv]) ===
-        JSON.stringify([n.show, n.view === "inv" && n.iv]) &&
-      (v.view === "plan" ||
-        (Math.cos(v.cam.a - n.cam.a) > 0.9999 && near(v.cam.b, n.cam.b) && near(v.cam.d, n.cam.d))) &&
-      (v.view !== "inv" || Object.keys(v.floor).every((k) => near(v.floor[k], n.floor[k])))
-    );
-  };
-function drawViewName() {
-  const v = S.views.find((x) => x.id === atView),
-    same = v && sameView(v);
-  $("vwname").querySelector("i").textContent = !v ? "View (Not Saved)" : same ? "View: " : "View (EDITED): ";
-  $("vwname").querySelector("b").textContent = v ? v.name : "";
-  $("savevw").disabled = !!same;
-}
-// Save updates the view you opened. With none open, or for Save as new, it adds one
-function saveView(asNew) {
-  let v = !asNew && S.views.find((x) => x.id === atView);
-  if (v) Object.assign(v, viewNow());
-  else {
-    const names = new Set(S.views.map((x) => x.name));
-    let n = S.views.length + 1;
-    while (names.has("View " + n)) n++;
-    v = { id: "v" + Date.now(), name: "View " + n, ...viewNow() };
-    S.views.push(v);
-  }
-  atView = v.id;
-  save();
-  drawViews();
-  note("Saved as " + v.name);
-}
-function openView(v) {
-  stopSpin();
-  atView = v.id;
-  Object.assign(UI.show, v.show);
-  Object.assign(UI.iv, v.iv);
-  saveUI();
-  sel = null;
-  view = ["plan", "3d", "inv"].includes(v.view) ? v.view : "3d";
-  Object.assign(camF, v.floor);
-  opener = null;
-  setPane("");
-  if (view !== "plan") turnTo(v.cam.a, v.cam.b, v.cam.d);
-}
-function drawViews() {
-  drawViewName();
-  $("views").innerHTML = S.views.length
-    ? S.views
-        .map(
-          (v) =>
-            `<div><button data-v="${esc(v.id)}" class="${v.id === atView ? "on" : ""}">${esc(v.name)}<small>${{ plan: "Top down", "3d": "3D", inv: "Laid out" }[v.view] || ""}</small></button><button data-e="${esc(v.id)}" aria-label="Rename or delete ${esc(v.name)}">Edit</button></div>`,
-        )
-        .join("")
-    : '<p class="soft">None yet. Turn the room how you like it, then save it here.</p>';
-}
-$("views").onclick = (e) => {
-  const b = e.target.closest("button"),
-    v = b && S.views.find((x) => x.id === (b.dataset.v || b.dataset.e));
-  if (!v) return;
-  if (b.dataset.v) return openView(v);
-  dlg(
-    "Edit view",
-    [["name", "Name", v.name]],
-    (f) => {
-      if (!f.name.trim()) return "Give it a name.";
-      v.name = f.name.trim().slice(0, 40);
-      save();
-      drawViews();
-    },
-    () => {
-      S.views = S.views.filter((x) => x !== v);
-      save();
-      drawViews();
-    },
-  );
-};
-$("savevw").onclick = () => saveView();
-$("saveview").onclick = () => saveView(true);
 // The question mark in the corner: tips for the view you are in, on hover or tap.
 
 function tipList() {
@@ -9636,11 +9545,10 @@ function tipList() {
 function viewTips() {
   if (bare)
     return [
-      "Drag to turn the room, and pinch or scroll to zoom. Everything starts from the angle you leave it at.",
+      "In 3D, drag to turn the room, and pinch or scroll to zoom. Spin and Video start from the angle you leave it at.",
       "Spin turns the room until you stop it. Hold the room to pause.",
       "Video records one full turn, 12 seconds long.",
       "Picture saves what you see. None of the buttons are in it.",
-      "Views keeps angles you like, so you can come back to them with any layout.",
       "Tap the room to hide the buttons, and again to bring them back.",
       "To leave out the names, tap Edit, then the three dots, then Names and outlines.",
     ];
@@ -9764,7 +9672,6 @@ const PANES = {
   arr: "Organize",
   add: "Add furniture",
   show: "Names and outlines",
-  case: "Views",
   see: "What to show",
   room: "Measurements",
 };
@@ -9789,7 +9696,6 @@ function setPane(k, from) {
     e.setAttribute("aria-expanded", e.dataset.open === (k === "see" ? "show" : k));
   if (k) {
     $("ptitle").textContent = PANES[k];
-    if (k === "case") drawViews();
     // what the solver has to say shows in the panel it was started from
     const slot = $("right").querySelector(`[data-pane="${k}"] .slot`);
     if (slot && slot !== $("res").parentNode) {
