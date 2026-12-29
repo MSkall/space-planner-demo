@@ -182,6 +182,14 @@ body {
   position: fixed;
   inset: 0;
 }
+#tabs,
+#tools,
+#lname,
+#dock,
+#tip {
+  user-select: none;
+  -webkit-user-select: none;
+}
 #stage,
 #three {
   position: absolute;
@@ -336,6 +344,104 @@ button.write {
   border-color: #f5df3d;
   font-weight: 700;
 }
+#tabs {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: var(--t);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+#tabs button {
+  border: 0;
+  min-height: 42px;
+  padding: 0 16px;
+  white-space: nowrap;
+  background: none;
+  color: var(--soft);
+}
+#tabs button.on {
+  background: var(--bg);
+  color: var(--ink);
+}
+#lname i {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--soft);
+}
+#tip {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: calc(var(--b) + 64px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 20px);
+  margin: 0;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--soft);
+  pointer-events: none;
+}
+#tip:empty {
+  display: none;
+}
+#plan .dim {
+  cursor: pointer;
+}
+#plan .dim text {
+  fill: var(--blue);
+  text-decoration: underline;
+}
+/* Inventory and What goes where fill the screen in place of the room */
+.page {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+}
+.page .wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: calc(var(--t) + 74px) var(--r) 60px var(--l);
+}
+.ph {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+#left.paged #tabs {
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 0;
+  transform: none;
+  justify-content: center;
+  padding: var(--t) 0 10px;
+  border-radius: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+#left.paged #tabs button.on {
+  background: var(--fill);
+}
+#left.paged #dock,
+#left.paged #tools,
+#left.paged #lname,
+#left.paged #vchip {
+  display: none;
+}
 #vchip {
   position: absolute;
   z-index: 2;
@@ -387,10 +493,8 @@ button.write {
   right: auto;
   width: 330px;
 }
-#right[data-on="stuff"],
-#right[data-on="sheet"],
 #right[data-on="room"] {
-  width: 400px;
+  width: 376px;
 }
 #sel {
   padding: 16px 18px;
@@ -511,6 +615,22 @@ button.write {
     left: calc(50% + 165px);
   }
 }
+/* tablets and narrow windows: the pages get their own row */
+@media (max-width: 1020px) and (min-height: 521px) {
+  #lname,
+  #tools {
+    top: calc(var(--t) + 58px);
+  }
+  #right,
+  #sel,
+  #vchip {
+    top: calc(var(--t) + 116px);
+  }
+  #right,
+  #sel {
+    max-height: calc(100% - var(--t) - var(--b) - 116px);
+  }
+}
 /* phone, upright: a full-width toolbar, and panels that slide over the bottom */
 @media (max-width: 819px) {
   #left {
@@ -518,7 +638,8 @@ button.write {
     --r: max(10px, env(safe-area-inset-right));
     --t: max(12px, env(safe-area-inset-top));
   }
-  #chk i {
+  #chk i,
+  #lname i {
     display: none;
   }
   #chk b:empty::after {
@@ -532,7 +653,24 @@ button.write {
     gap: 0;
   }
   #dock > button {
-    padding: 0 9px;
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  #tabs {
+    left: var(--l);
+    right: var(--r);
+    transform: none;
+  }
+  #tabs button {
+    flex: 1 1 auto;
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  #left.paged #tabs {
+    padding-left: var(--l);
+    padding-right: var(--r);
+  }
+  #tip {
     font-size: 15px;
   }
   #dock > button.write {
@@ -567,10 +705,8 @@ button.write {
     border-width: 1px 0 0;
     padding-bottom: max(18px, env(safe-area-inset-bottom));
   }
-  #right[data-on="stuff"],
-  #right[data-on="sheet"],
   #right[data-on="room"] {
-    max-height: 72%;
+    max-height: 62%;
   }
   #sel {
     left: var(--l);
@@ -592,6 +728,45 @@ button.write {
   }
   #lname {
     max-width: 200px;
+  }
+  #lname i {
+    display: none;
+  }
+  #lname,
+  #tools {
+    top: var(--t);
+  }
+  #tip {
+    display: none;
+  }
+  #tabs {
+    left: var(--l);
+    right: auto;
+    top: auto;
+    bottom: var(--b);
+    transform: none;
+    flex-direction: column;
+    width: 104px;
+  }
+  #tabs button {
+    flex: none;
+    min-height: 40px;
+    padding: 0 6px;
+    font-size: 14px;
+    white-space: normal;
+    line-height: 1.1;
+  }
+  #left.paged #tabs {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    flex-direction: row;
+    padding: 6px 0;
+  }
+  #left.paged #tabs button {
+    padding: 0 14px;
   }
   #lname,
   #tools button {
@@ -624,7 +799,7 @@ button.write {
     padding: 0;
   }
   #vchip {
-    left: var(--l);
+    left: calc(var(--l) + 112px);
     right: auto;
     top: auto;
     bottom: var(--b);
@@ -915,21 +1090,21 @@ th {
 }
 </style>
 <style>
-[data-pane="sheet"] .cols {
+#g-place .cols {
   columns: 300px;
   column-gap: 32px;
   margin-top: 12px;
 }
-[data-pane="sheet"] article {
+#g-place article {
   break-inside: avoid;
   padding: 10px 0 14px;
   border-bottom: 1px solid var(--line);
 }
-[data-pane="sheet"] ul {
+#g-place ul {
   margin: 6px 0 0;
   padding-left: 18px;
 }
-[data-pane="sheet"] p {
+#g-place p {
   margin: 3px 0;
 }
 #del {
@@ -1019,15 +1194,28 @@ dialog label {
   font-weight: 600;
   font-size: 15px;
 }
+#g-place h3 button {
+  border: 0;
+  padding: 0;
+  min-height: 32px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 </style>
 <main id="left">
 <h1 class="vh">Mud room planner</h1>
+<nav id="tabs" aria-label="Pages"><button data-page="room">Room</button><button data-page="inv">Inventory</button><button data-page="place">What goes where</button></nav>
 <div id="stage"><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas></div>
 <p id="toast" role="status"></p>
-<button id="lname" class="float" data-open="lay" aria-expanded="false" aria-label="Layouts"><span id="modet"></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+<button id="lname" class="float" data-open="lay" aria-expanded="false" aria-label="Layouts"><span><i>Layout: </i><b id="modet"></b></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
 <div id="tools"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button><button id="chk" class="float" data-open="chk" aria-expanded="false"></button></div>
 <div id="vchip" class="float" hidden><span id="vname"></span><button id="vopt">Options</button><button id="vdone" class="main">Done</button></div>
-<div id="dock" class="float"><div class="seg" role="group" aria-label="View"><button id="v-plan">Plan</button><button id="v-3d">3D</button></div><button data-open="add" aria-expanded="false">Add</button><button data-open="stuff" aria-expanded="false">My stuff</button><button data-open="arr" aria-expanded="false" class="write">Rearrange</button></div>
+<div id="dock" class="float"><div class="seg" role="group" aria-label="View"><button id="v-plan">Plan</button><button id="v-3d">3D</button></div><button data-open="room" aria-expanded="false">Room size</button><button data-open="add" aria-expanded="false">Add item</button><button data-open="arr" aria-expanded="false" class="write">Organize</button></div>
+<p id="tip"></p>
 <div id="sel" class="float" hidden></div>
 <div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
 <div id="phead"><h2 id="ptitle"></h2><button id="pclose" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1036,7 +1224,7 @@ dialog label {
  <div class="slot"><div id="res" role="status"></div></div>
  <form class="row" id="savef"><input id="sname" aria-label="Layout name" placeholder="Name this layout" style="flex:1 1 120px;width:auto"><button>Save</button></form>
  <p id="msg" role="status" class="soft"></p>
- <div class="menu links"><button type="button" id="reset">Go back to how it was loaded</button><button type="button" data-open="sheet">What goes where</button><button type="button" data-open="room">Room measurements</button></div>
+ <div class="menu links"><button type="button" id="reset">Go back to how it was loaded</button></div>
  <details><summary>About this layout</summary><p id="pnote" class="soft"></p></details>
  <details><summary>Delete saved layouts</summary><ul class="saved" id="saved"></ul></details>
  <details><summary>Backup file</summary><p class="soft">Holds your measurements, layouts, settings and inventory. Use it to move them to another copy of this planner.</p>
@@ -1051,7 +1239,7 @@ dialog label {
   <details><summary>Always on</summary><p class="soft"><small> no blocked doors, drawers or shelves; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the Whirlpool can go on the short cabinet; the chair keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
  
  <div class="slot"></div>
- <div class="foot"><button type="button" class="write" id="relay">Rearrange the room</button><button type="button" id="again">Try another</button></div></section>
+ <div class="foot"><button type="button" class="write" id="relay">Organize the room</button><button type="button" id="again">Try another</button></div></section>
 <section data-pane="add">
  <form id="add"> <div class="fields" id="addf"></div><p class="soft" id="addn"></p>
  <div class="row"><button class="write" type="submit" id="addgo">Add to the room</button></div>
@@ -1059,35 +1247,40 @@ dialog label {
 </form>
  <div class="slot"></div>
  <h3>Not in the room</h3><p class="soft">Tap one to put it back.</p><div class="row tray" id="tray"></div></section>
-<section data-pane="stuff">
- <div class="row"><button data-m="room">Show it in the room</button><button data-m="floor">Lay it all out</button></div>
- <div id="astrip" hidden><label><input type="checkbox" id="abig">Large items</label><label><input type="checkbox" id="ainv">Inventory items</label><select id="aout" aria-label="How large items are drawn"><option value="1">Large items: outlines</option><option value="">Large items: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
- <label id="wf" hidden><input type="checkbox" id="wfc"><span>Show my stuff on the plan and in 3D</span></label>
- <p id="wfk" hidden></p>
- <h3 id="cnt">Inventory</h3>
- <p>A sample inventory. Tap anything to rename it or change where it lives. Contents of closed or cloudy bins are marked, since I can’t see inside.</p>
- <div id="filters"><input id="q" type="search" placeholder="Search" aria-label="Search inventory"><select id="fc" aria-label="Category"></select><select id="fs" aria-label="Season"></select><select id="fg" aria-label="Arrange by"><option value="g">Arrange by category</option><option value="h">Arrange by where it goes</option></select><button id="addi" class="main">Add an item</button></div>
- <details id="del" hidden><summary></summary><div class="row"></div></details>
- <div id="list"></div>
+<section data-pane="see">
+ <p class="soft">This shows where everything started, whatever layout you’re working on.</p>
+ <div class="row"><button data-m="room">In the room</button><button data-m="floor">Laid out</button></div>
+ <div id="astrip"><label><input type="checkbox" id="abig">Large items</label><label><input type="checkbox" id="ainv">Inventory items</label><select id="aout" aria-label="How large items are drawn"><option value="1">Large items: outlines</option><option value="">Large items: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
 </section>
-<section data-pane="sheet"><div class="row"><button id="copy">Copy as text</button></div>
-<p class="soft">Follows the current layout. Distances are along the wall, measured to the nearest edge.</p><div class="cols" id="sheetb"></div></section>
 <section data-pane="room">
- <p>Change any number and the plan redraws. Type inches (42), feet and inches (3' 6") or centimeters (90 cm).</p>
- <div class="fields" id="roomf"></div>
- <h2>Still to confirm</h2>
+ <p class="soft">Change any number and the plan redraws. Type inches (42), feet and inches (3' 6") or centimeters (90 cm).</p>
+ <div id="roomf"></div>
+ <details><summary>Still to confirm</summary>
  <ol class="ask">
  <li><b>Window 2 position.</b> I drew it 4" from wall A, at the same height as window 1. You said it can be blocked, so this only affects the drawing.</li>
  <li><b>Window 1 height.</b> Its bottom edge works out to 52¼" (94" ceiling, less the 8½" drop, less the 33¼" window).</li>
  <li><b>Outlet positions.</b> I drew one under the light switch and one centered under each window. Measure the wall D one first, since the fridges depend on it.</li>
  <li><b>Room door hinge.</b> I drew it 6" from wall A. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from wall A, under the switch.</li>
  <li><b>Wall B ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
- </ol>
- <h2>Large item sizes, in inches</h2>
+ </ol></details>
+ <details><summary>Large item sizes, in inches</summary>
  <p class="soft">Tap a name to correct its size.</p>
- <table id="sizes"></table>
+ <table id="sizes"></table></details>
 </section>
 </div>
+<section class="page" id="g-inv" aria-labelledby="cnt" hidden><div class="wrap">
+ <div class="ph"><h2 id="cnt">Inventory</h2><div class="row"><button data-m="room">See it in the room</button><button data-m="floor">Lay it all out</button></div></div>
+ <p>A sample inventory. Tap anything to rename it or change where it lives. Contents of closed or cloudy bins are marked, since I can’t see inside.</p>
+ <div id="filters"><input id="q" type="search" placeholder="Search" aria-label="Search inventory"><select id="fc" aria-label="Category"></select><select id="fs" aria-label="Season"></select><select id="fg" aria-label="Arrange by"><option value="g">Arrange by category</option><option value="h">Arrange by where it goes</option></select><button id="addi" class="main">Add an item</button></div>
+ <details id="del" hidden><summary></summary><div class="row"></div></details>
+ <div id="list"></div>
+ <label id="wf" hidden><input type="checkbox" id="wfc"><span>Show my stuff on the plan and in 3D</span></label>
+ <p id="wfk" hidden></p>
+</div></section>
+<section class="page" id="g-place" aria-labelledby="ptt" hidden><div class="wrap">
+ <div class="ph"><h2 id="ptt">What goes where</h2><button id="copy">Copy as text</button></div>
+ <p class="soft">For the layout “<span id="pname"></span>”. Distances are along the wall, measured to the nearest edge.</p><div class="cols" id="sheetb"></div>
+</div></section>
 </main>
 <dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
 
@@ -1243,9 +1436,9 @@ const ROOM = {
 // wall-mounted: p = distance along the wall, top = gap below the ceiling
 const BOARD = { wall: "W", p: 51.5, w: 36, h: 24, top: 23.5, lock: true };
 const RF = [
-  ["L", "Walls A and C (long)"],
-  ["W", "Walls B and D (short)"],
-  ["H", "Flat ceiling height"],
+  ["L", "Room length (walls A and C)"],
+  ["W", "Room width (walls B and D)"],
+  ["H", "Ceiling height"],
   ["sd", "Slant starts from wall C"],
   ["sh", "Slant drop at wall C"],
   ["lip", "Wall B ledge sticks out"],
@@ -2087,7 +2280,7 @@ function check() {
         add(
           "bad",
           x.name + " no longer fits on the " + (u ? u.name.toLowerCase() : "shelf"),
-          "Tap Rearrange to find it another spot.",
+          "Tap Organize to find it another spot.",
           u?.on ? [u.id] : [],
         );
       }
@@ -2200,7 +2393,8 @@ function doorSym(hx, hy, ax, ay, bx, by, sweep) {
   return `<path d="M${hx} ${hy}L${ax} ${ay}A${r} ${r} 0 0 ${sweep} ${bx} ${by}Z" fill="var(--ink)" fill-opacity=".04"/><path d="M${ax} ${ay}A${r} ${r} 0 0 ${sweep} ${bx} ${by}" fill="none" stroke="var(--ink)" stroke-width=".4"/><path d="M${hx} ${hy}L${ax} ${ay}l${nx * o} ${ny * o}L${hx + nx * o} ${hy + ny * o}Z" fill="var(--bg)" stroke="var(--ink)" stroke-width=".7"/>`;
 }
 // a dimension: thin line, extension lines, slanted ticks, and the figure above the line
-function dimension(T, a, b, at, from, up, size, text) {
+// field = the room measurement it shows, so tapping the figure can open it
+function dimension(T, a, b, at, from, up, size, text, field) {
   const tick = (u) => (up ? `M${at - 1.5} ${u + 1.5}l3 -3` : `M${u - 1.5} ${at + 1.5}l3 -3`),
     line = up
       ? `M${at} ${a}V${b}M${from} ${a}H${at + 1.5}M${from} ${b}H${at + 1.5}`
@@ -2208,7 +2402,13 @@ function dimension(T, a, b, at, from, up, size, text) {
     m = (a + b) / 2;
   return (
     `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width=".3"/><path d="${tick(a)}${tick(b)}" stroke="var(--ink)" stroke-width=".9"/>` +
-    (up ? T(at - size * 0.75, m, text, "middle", -90, size) : T(m, at - size * 0.75, text, "middle", 0, size))
+    `<g class="dim" data-f="${field}" tabindex="0" role="button" aria-label="Change ${esc(RF.find((r) => r[0] === field)[1].toLowerCase())}, ${esc(text)}">` +
+    (up
+      ? `<rect x="${at - size * 0.75 - 6}" y="${m - 14}" width="12" height="28" fill="transparent"/>` +
+        T(at - size * 0.75, m, text, "middle", -90, size)
+      : `<rect x="${m - 14}" y="${at - size * 0.75 - 6}" width="28" height="12" fill="transparent"/>` +
+        T(m, at - size * 0.75, text, "middle", 0, size)) +
+    "</g>"
   );
 }
 // thin linework that says what a unit is, drawn as if its front faces down the page and then turned
@@ -2330,13 +2530,13 @@ function draw() {
   }
   // dimensions
   h +=
-    dimension(T, 0, lx, W + 13.5, W + WALL + 1, false, fs, ftd(lx)) +
-    dimension(T, 0, W, lx + 14.5, lx + WALL + 1, true, fs, ftd(W));
+    dimension(T, 0, lx, W + 13.5, W + WALL + 1, false, fs, ftd(lx), "L") +
+    dimension(T, 0, W, lx + 14.5, lx + WALL + 1, true, fs, ftd(W), "W");
   if (room) {
     h +=
-      dimension(T, 0, q.closet, half + 9, half + 2, false, fs * 0.9, ftd(q.closet)) +
-      dimension(T, 0, q.entry, -10, -WALL - 1, true, fs * 0.8, ftd(q.entry)) +
-      dimension(T, q.w1, q.w1 + q.w1w, W - 4, W - 1, false, fs * 0.8, ftd(q.w1w)) +
+      dimension(T, 0, q.closet, half + 9, half + 2, false, fs * 0.9, ftd(q.closet), "closet") +
+      dimension(T, 0, q.entry, -10, -WALL - 1, true, fs * 0.8, ftd(q.entry), "entry") +
+      dimension(T, q.w1, q.w1 + q.w1w, W - 4, W - 1, false, fs * 0.8, ftd(q.w1w), "w1w") +
       note(q.ci + WALL + 3, -cd / 2 - 4, "ROD " + inch(q.rod) + " HIGH") +
       note(q.ci + WALL + 3, -cd / 2 + 3, "CEILING " + ftd(q.H) + " HIGH") +
       note(3, W - q.sd - 3.5, "CEILING SLOPES DOWN") +
@@ -2512,8 +2712,10 @@ const small = matchMedia("(max-width:819px),(max-height:520px)"),
   short = matchMedia("(max-height:520px) and (orientation:landscape)");
 // the controls float over the view; this is how much of each edge they take
 function insets() {
-  const s = $("stage").getBoundingClientRect(),
-    at = (id) => {
+  const s = $("stage").getBoundingClientRect();
+  // another page is showing, so the controls are hidden
+  if (!$("dock").offsetWidth) return { l: 24, r: 24, t: 24, b: 24 };
+  const at = (id) => {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
     },
@@ -2524,7 +2726,7 @@ function insets() {
     return card && card.left < s.width / 3
       ? { l: card.right - s.left + 10, r: s.right - dock.left + 10, t: 8, b: 12 }
       : {
-          l: card && view === "plan" ? top.right - s.left - 10 : 24,
+          l: (card && view === "plan" ? top : at("tabs")).right - s.left + 8,
           r: s.right - Math.min(card?.left ?? 1e4, dock?.left ?? 1e4) + 10,
           t: 8,
           b: at("vchip") ? s.bottom - at("vchip").top + 6 : 12,
@@ -2534,14 +2736,15 @@ function insets() {
       l: 0,
       r: 0,
       t: (at("vchip") || top).bottom - s.top + 6,
-      b: s.bottom - Math.min(card?.top ?? 1e4, dock?.top ?? 1e4) + 8,
+      b: s.bottom - Math.min(card?.top ?? 1e4, (at("tip") || dock)?.top ?? 1e4) + 8,
     };
   const left = card && card.left < s.width / 3;
   return {
     l: left ? card.right - s.left + 16 : 24,
     r: card && !left ? s.right - card.left + 16 : 24,
-    t: at("vchip") ? at("vchip").bottom - s.top + 8 : card && !left && view === "plan" ? 72 : 28,
-    b: s.bottom - dock.top + 14,
+    // in a narrower window the layout name sits on a second row
+    t: (at("vchip") || (top.top > at("tabs").top + 20 ? top : at("tabs"))).bottom - s.top + 8,
+    b: s.bottom - (at("tip") || dock).top + 10,
   };
 }
 // draw into the uncovered part, and let the picture run on behind the controls
@@ -2549,6 +2752,10 @@ function aim(c, w, h, z, dx = 0, dy = 0) {
   const uw = Math.max(80, w - z.l - z.r),
     uh = Math.max(80, h - z.t - z.b);
   c.aspect = uw / uh;
+  // a tight depth range keeps close surfaces from flickering
+  const far = c.position.length();
+  c.near = Math.max(4, far * 0.04);
+  c.far = far * 4 + 600;
   c.setViewOffset(uw, uh, dx * uh - z.l, dy * uh - z.t, w, h);
   c.updateProjectionMatrix();
 }
@@ -2696,13 +2903,15 @@ function scene3() {
   const sun = new T.DirectionalLight(0xffffff, 0.45);
   sun.position.set(-60, 200, 120);
   s.add(sun);
-  const mat = (c, o = {}) => new T.MeshBasicMaterial({ color: c, ...o }),
+  // surfaces sit a hair behind their own outlines, so the lines stay solid
+  const back = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+  const mat = (c, o = {}) => new T.MeshBasicMaterial({ color: c, ...back, ...o }),
     ed = new T.LineBasicMaterial({ color: 0x15171c }),
     faint = new T.LineBasicMaterial({ color: 0x8b8985 }),
     gl = new T.LineBasicMaterial({ color: dark ? 0xaab3c4 : 0x4d5563 });
   const bx = (p, w, h, d, x, y, z, c, e = 1) => {
     const g = new T.BoxGeometry(w, h, d),
-      m = new T.Mesh(g, new T.MeshLambertMaterial({ color: c }));
+      m = new T.Mesh(g, new T.MeshLambertMaterial({ color: c, ...back }));
     m.position.set(x, y, z);
     if (e) m.add(new T.LineSegments(new T.EdgesGeometry(g), ed));
     p.add(m);
@@ -2741,7 +2950,7 @@ function unitBody(bx, g, i) {
   const { w, d, h } = i;
   const posts = (c) => {
     for (const a of [-1, 1])
-      for (const e of [-1, 1]) bx(g, 1.2, h, 1.2, a * (w / 2 - 0.6), h / 2, e * (d / 2 - 0.6), c, 0);
+      for (const e of [-1, 1]) bx(g, 1.2, h, 1.2, a * (w / 2 - 0.68), h / 2 - 0.05, e * (d / 2 - 0.68), c, 0);
   };
   if (i.kind === "chair") {
     const c = 0x33363f;
@@ -3289,14 +3498,15 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
         put(g, 3, dH + 3, 0.9, u + w / 2 + a * (w / 2 + 1.5), (dH + 3) / 2, 0.5, tones.trim);
       put(g, w, 3, 0.9, u + w / 2, dH + 1.5, 0.5, tones.trim);
     };
+  // Each corner belongs to exactly one wall. Two walls filling the same space would flicker.
   // A: the wall with the closet opening
   wall(
     [
       [o, 0],
       [lx + t, 0],
       [lx + t, H],
-      [-t, H],
-      [-t, dH],
+      [0, H],
+      [0, dH],
       [o, dH],
     ],
     [],
@@ -3358,7 +3568,7 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
   const du = W - q.dh - q.dw;
   wall(
     [
-      [-t, 0],
+      [0, 0],
       [du, 0],
       [du, dH],
       [du + q.dw, dH],
@@ -3367,7 +3577,6 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
       [W, H],
       [q.sd, H],
       [0, cH],
-      [-t, cH],
     ],
     [],
     0,
@@ -3413,7 +3622,7 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
     );
   cl2(q.ci + 2 * t, -t, -q.cd, 1, 0, 0, 1);
   cl2(q.cd, 0, 0, 0, -1, 1, 0);
-  cl2(q.cd, q.ci, -q.cd, 0, 1, -1, 0);
+  cl2(q.cd - t, q.ci, -q.cd, 0, 1, -1, 0);
   // the sloped piece of ceiling, seen only from below
   const c = new T.Mesh(new T.PlaneGeometry(lx, Math.hypot(q.sd, q.sh)), mat(tones.side));
   c.position.set(X(lx / 2), H - q.sh / 2, Z(W - q.sd / 2));
@@ -3842,6 +4051,7 @@ function turn(i) {
   };
   svg.addEventListener("pointerdown", (e) => {
     if (running) return;
+    if (e.target.closest(".dim")) return;
     const wf = e.target.closest(".wf");
     if (wf) {
       const i = S.items.find((k) => k.id === wf.dataset.u),
@@ -3927,9 +4137,23 @@ function turn(i) {
     dr = null;
     all();
   };
+  // tapping a measurement opens the field that sets it
+  const field = (g) => {
+    if (pane !== "room") setPane("room", $("dock").querySelector('[data-open="room"]'));
+    openField(g.dataset.f);
+  };
+  svg.addEventListener("click", (e) => {
+    const g = e.target.closest(".dim");
+    if (g && !running) field(g);
+  });
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);
   svg.addEventListener("keydown", (e) => {
+    const g = e.target.closest(".dim");
+    if (g && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      return field(g);
+    }
     const id = e.target.dataset?.i;
     if (!id) return;
     if (id === "bb") {
@@ -4035,7 +4259,7 @@ const LK =
 function drawBoardSel(e) {
   const b = S.board;
   e.hidden = false;
-  e.innerHTML = `<h3>Bulletin board${b.lock ? LK : ""}</h3><p class="soft">${esc(boardWhere())}</p><div class="row"><button data-a="l" class="main">${b.lock ? "Unlock" : "Lock in place"}</button><button data-a="s">Edit size and position</button><button data-a="d">Done</button></div><p class="soft">${b.lock ? "Locked: it stays put and nothing can stand in front of it." : "Unlocked: drag it along any wall. Rearrange may move it if something covers it."}</p>`;
+  e.innerHTML = `<h3>Bulletin board${b.lock ? LK : ""}</h3><p class="soft">${esc(boardWhere())}</p><div class="row"><button data-a="l" class="main">${b.lock ? "Unlock" : "Lock in place"}</button><button data-a="s">Edit size and position</button><button data-a="d">Done</button></div><p class="soft">${b.lock ? "Locked: it stays put and nothing can stand in front of it." : "Unlocked: drag it along any wall. Organize may move it if something covers it."}</p>`;
   e.onclick = (v) => {
     const k = v.target.closest("button")?.dataset.a;
     if (k === "d") {
@@ -4129,7 +4353,7 @@ function drawSel() {
   e.dataset.for = i.id;
   e.innerHTML = `<div class="hd"><h3>${esc(i.id === "dA" && stacked() ? "White drawers A and B (stacked)" : i.name)}${i.lock ? LK : ""}</h3><button data-a="d" class="main">Done</button></div><p class="soft">${esc(where(i))}</p>
  <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Turn</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x">Take out</button></div>
- <details ${kept ? "open" : ""}><summary>More</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div><button data-a="s">Edit size</button><label class="use">How often it’s used<select id="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Rearrange won’t move it.</p>' : ""}${S.boxes
+ <details ${kept ? "open" : ""}><summary>More</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div><button data-a="s">Edit size</button><label class="use">How often it’s used<select id="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : ""}${S.boxes
    .filter((x) => x.u === i.id)
    .map(
      (x) => `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
@@ -5380,11 +5604,33 @@ $("add").onsubmit = async (e) => {
 };
 // Room measurements.
 
+const RGROUPS = {
+  "Length, width and height": ["L", "W", "H"],
+  "Door and light switch": ["entry", "dw", "dh", "trim", "swh"],
+  Closet: ["closet", "cdw", "ci", "cd", "rod"],
+  Windows: ["w1", "w1w", "w2", "w2w", "winH", "sill"],
+  "Slanted ceiling and ledge": ["sd", "sh", "lip", "lipH"],
+  Outlets: ["oD", "oB", "oC"],
+};
+function openField(k) {
+  const e = $("r-" + k),
+    d = e.closest("details");
+  if (d) d.open = true;
+  e.focus();
+  e.select();
+}
 function drawRoomForm() {
-  $("roomf").innerHTML = RF.map(
-    ([k, l, e]) =>
+  const was = [...$("roomf").querySelectorAll("details")].map((d) => d.open),
+    f = ([k, l, e]) =>
       `<label>${esc(l)}${e && !S.seen[k] ? "<em>Estimated</em>" : ""}<input id="r-${k}" value="${esc(ft(R()[k]))}"></label>`,
-  ).join("");
+    set = (ks) => `<div class="fields">${ks.map((k) => f(RF.find((r) => r[0] === k))).join("")}</div>`;
+  $("roomf").innerHTML = Object.entries(RGROUPS)
+    .map(([n, ks], i) =>
+      i
+        ? `<details ${was[i - 1] ? "open" : ""}><summary>${n}</summary>${set(ks)}</details>`
+        : `<h3>${n}</h3>${set(ks)}`,
+    )
+    .join("");
   for (const [k] of RF)
     $("r-" + k).onchange = (e) => {
       const v = parse(e.target.value);
@@ -5567,7 +5813,7 @@ $("wfc").onchange = (e) => {
 };
 function drawName() {
   $("modet").textContent = layName();
-  $("lname").title = layName();
+  $("lname").title = $("pname").textContent = layName();
 }
 // marks trouble on the plan as you drag; the Checks panel has the details
 function drawIss() {
@@ -5764,6 +6010,7 @@ function sheetData() {
     its.forEach((v) => (by[v.h.match(/\d$/)?.[0] || 0] ??= []).push(v.n));
     bs.forEach((x) => (by[x.l] ??= []).push(x.name + " (" + dims(x) + ")" + (x.l ? "" : ", on top")));
     o.push({
+      id: i.on && i.id,
       t: i.name,
       w: i.on ? where(i) : "Not in this layout. These things need another home:",
       off: !i.on,
@@ -5783,10 +6030,17 @@ function drawSheet() {
   $("sheetb").innerHTML = sheetData()
     .map(
       (a) =>
-        `<article><h3>${esc(a.t)}</h3>${a.w ? `<p ${a.off ? 'style="color:var(--red)"' : ""}>${esc(a.w)}</p>` : ""}${a.c.length ? "<ul>" + a.c.map(([l, n]) => (l ? `<li><b>${esc(cap(l))}:</b> ${esc(n.join("; "))}</li>` : n.map((x) => `<li>${esc(x)}</li>`).join(""))).join("") + "</ul>" : ""}</article>`,
+        `<article><h3>${a.id ? `<button data-go="${esc(a.id)}" aria-label="Show ${esc(a.t)} in the room">${esc(a.t)}</button>` : esc(a.t)}</h3>${a.w ? `<p ${a.off ? 'style="color:var(--red)"' : ""}>${esc(a.w)}</p>` : ""}${a.c.length ? "<ul>" + a.c.map(([l, n]) => (l ? `<li><b>${esc(cap(l))}:</b> ${esc(n.join("; "))}</li>` : n.map((x) => `<li>${esc(x)}</li>`).join(""))).join("") + "</ul>" : ""}</article>`,
     )
     .join("");
 }
+$("sheetb").onclick = (e) => {
+  const k = e.target.dataset.go;
+  if (!k) return;
+  setPage("room");
+  sel = k === "dB" && stacked() ? "dA" : k;
+  all();
+};
 $("copy").onclick = async () => {
   const t =
     "MUD ROOM PLACEMENT\n\n" +
@@ -6180,6 +6434,17 @@ $("chips").onclick = $("saved").onclick = async (e) => {
 })();
 // Redraws everything after a change.
 
+// one quiet line that says what can be done here, until something is picked or opened
+function drawTip() {
+  $("tip").textContent =
+    sel || pane || page !== "room"
+      ? ""
+      : view === "plan"
+        ? "Drag things to move them. Tap a measurement to change it."
+        : view === "3d"
+          ? "Drag to turn the room. Tap something to change it."
+          : "Zoom in for more labels. Tap something for details.";
+}
 function hint() {
   $("hint").textContent =
     view === "inv"
@@ -6192,7 +6457,7 @@ function hint() {
           (tab === "room" ? "" : "Switch to Plan to drag things.")
         : tab === "room"
           ? "Thick lines are walls, and gaps with thin lines are windows. Arcs show how doors swing. Dashed lines are overhead: the closet rod and where the ceiling starts to slope. Hatching is the ledge, S is the light switch, plugs are outlets."
-          : "Drag units to move them, or tap one for options. Grid squares are 1 foot. A heavier edge is a front, an X is open shelves or stacked bins, S is the light switch, plugs are outlets, and numbered tags are windows. Ovals are 4 loose shoes. A dashed outline means stacked on something; a yellow number counts added boxes. A padlock means locked, a star means used often.";
+          : "Grid squares are 1 foot. A heavier edge is a front, an X is open shelves or stacked bins, S is the light switch, plugs are outlets, and numbered tags are windows. Ovals are 4 loose shoes. A dashed outline means stacked on something; a yellow number counts added boxes. A padlock means locked, a star means used often.";
 }
 function all() {
   sync();
@@ -6206,6 +6471,7 @@ function all() {
     view === "plan" ? draw() : draw3();
   }
   drawSel();
+  drawTip();
   drawTray();
   drawTest();
   drawSizes();
@@ -6223,18 +6489,18 @@ function all() {
       ? "This is your saved layout “" + (saved.find((x) => x.id === loaded.id)?.name || "") + "”."
       : "This isn’t one of the ready-made layouts. Save it to keep it.";
 }
-// Opens and closes the panels: layouts, checks, rearrange, add, my stuff, placement sheet and room.
+// The three pages (Room, Inventory, What goes where), and the panels that open over the room.
 
 const PANES = {
   lay: "Layouts",
   chk: "Checks",
-  arr: "Rearrange",
-  add: "Add",
-  stuff: "My stuff",
-  sheet: "What goes where",
-  room: "Room measurements",
+  arr: "Organize",
+  add: "Add item",
+  see: "All my stuff",
+  room: "Room size",
 };
-let pane = "",
+let page = "room",
+  pane = "",
   lastSel = null,
   opener = null;
 function setPane(k, from) {
@@ -6259,7 +6525,6 @@ function setPane(k, from) {
       $("res").innerHTML = "";
       slot.append($("res"));
     }
-    if (k === "stuff") drawInv();
     $("right").scrollTop = 0;
     $("right").focus({ preventScroll: true });
   } else if (opener) {
@@ -6268,6 +6533,23 @@ function setPane(k, from) {
   }
   show();
 }
+function setPage(k) {
+  page = k;
+  for (const b of $("tabs").children) {
+    b.classList.toggle("on", b.dataset.page === k);
+    b.setAttribute("aria-current", b.dataset.page === k ? "page" : "false");
+  }
+  $("g-inv").hidden = k !== "inv";
+  $("g-place").hidden = k !== "place";
+  $("left").classList.toggle("paged", k !== "room");
+  if (k === "inv") drawInv();
+  sel = null;
+  setPane("");
+}
+$("tabs").onclick = (e) => {
+  const k = e.target.dataset.page;
+  if (k && !running) setPage(k);
+};
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-open]");
   if (b && !running) setPane(pane === b.dataset.open ? "" : b.dataset.open, b);
@@ -6276,6 +6558,7 @@ $("pclose").onclick = () => setPane("");
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || $("dlg").open) return;
   if (pane) setPane("");
+  else if (page !== "room") setPage("room");
   else if (sel) {
     sel = null;
     all();
@@ -6299,8 +6582,7 @@ function show() {
   }
   $("vchip").hidden = !v;
   $("vname").textContent = isFloor() ? "All my stuff, 2 feet apart" : "All my stuff, where it started";
-  $("astrip").hidden = !v;
-  for (const b of $("right").querySelectorAll("[data-m]")) {
+  for (const b of document.querySelectorAll("#right [data-m]")) {
     const on = v && b.dataset.m === UI.iv.m;
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on);
@@ -6323,15 +6605,16 @@ const go = (v) => {
 $("v-plan").onclick = () => go("plan");
 $("v-3d").onclick = () => go("3d");
 $("vdone").onclick = () => go("3d");
-$("vopt").onclick = () => setPane("stuff", $("vopt"));
-$("right").addEventListener("click", (e) => {
+$("vopt").onclick = () => setPane("see", $("vopt"));
+document.addEventListener("click", (e) => {
   const m = e.target.dataset.m;
   if (!m) return;
   UI.iv.m = m;
   saveUI();
   Object.assign(camF, CAMF);
-  // on a phone the panel would cover what they asked to see
-  if (small.matches) setPane("");
+  // from the Inventory page, or on a phone where the panel would cover what they asked to see
+  if (page !== "room") setPage("room");
+  else if (small.matches) setPane("");
   go("inv");
 });
 $("astrip").onchange = () => {
@@ -6358,7 +6641,7 @@ document.addEventListener(
 
 drawAdd();
 drawRoomForm();
-setPane("");
+setPage("room");
 const ro = new ResizeObserver(() => {
   view === "plan" ? draw() : ren();
 });
