@@ -295,6 +295,7 @@ body {
 #chk i {
   font-style: normal;
 }
+/* two groups: ways of looking at the room, and ways of changing it. Yellow is kept for buttons that act at once */
 #dock {
   position: absolute;
   z-index: 2;
@@ -302,25 +303,33 @@ body {
   bottom: var(--b);
   transform: translateX(-50%);
   display: flex;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.bar {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 6px;
   border-radius: 14px;
+  pointer-events: auto;
 }
-#dock button {
+.bar small {
+  padding: 0 6px 0 10px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.bar button {
   border: 0;
   min-height: 48px;
   white-space: nowrap;
 }
-#dock > button {
+.bar > button {
   background: none;
 }
-#dock > button[aria-expanded="true"] {
+.bar > button[aria-expanded="true"] {
   background: var(--fill);
-}
-#dock > button.write {
-  background: #f5df3d;
-  padding: 0 20px;
 }
 .seg {
   display: flex;
@@ -328,13 +337,16 @@ body {
   border-radius: 10px;
   background: var(--fill);
 }
-#dock .seg button {
-  min-width: 60px;
+.seg button {
+  flex: 1 1 auto;
+  border: 0;
   min-height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
   background: none;
   border-radius: 8px;
 }
-#dock .seg button.on {
+.seg button.on {
   background: var(--bg);
   color: var(--ink);
 }
@@ -607,16 +619,29 @@ button.write {
   margin-right: 4px;
 }
 /* smaller windows: the toolbar moves aside for an open panel */
-@media (min-width: 820px) and (max-width: 1240px) and (min-height: 521px) {
+@media (min-width: 820px) and (max-width: 1100px) and (min-height: 521px) {
   #left.open #dock {
-    left: calc((100% - 400px) / 2);
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+}
+@media (min-width: 820px) and (max-width: 1560px) and (min-height: 521px) {
+  #left.open #dock {
+    left: calc((100% - 392px) / 2);
+  }
+  #left.open .bar small {
+    display: none;
   }
   #left.open:has(#right[data-on="lay"]) #dock {
-    left: calc(50% + 165px);
+    left: calc(50% + 172px);
   }
 }
 /* tablets and narrow windows: the pages get their own row */
 @media (max-width: 1020px) and (min-height: 521px) {
+  .bar small {
+    display: none;
+  }
   #lname,
   #tools {
     top: calc(var(--t) + 58px);
@@ -645,16 +670,29 @@ button.write {
   #chk b:empty::after {
     content: "OK";
   }
-  #dock {
+  #dock,
+  #left.open #dock {
     left: var(--l);
     right: var(--r);
     transform: none;
-    justify-content: space-between;
-    gap: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
   }
-  #dock > button {
+  .bar {
+    padding: 4px;
+  }
+  .bar small {
+    display: none;
+  }
+  .bar > button {
+    flex: 1 1 auto;
+    min-height: 44px;
     padding: 0 8px;
     font-size: 15px;
+  }
+  .bar .seg {
+    flex: 4 1 auto;
   }
   #tabs {
     left: var(--l);
@@ -671,14 +709,12 @@ button.write {
     padding-right: var(--r);
   }
   #tip {
+    bottom: calc(var(--b) + 116px);
     font-size: 15px;
   }
-  #dock > button.write {
-    padding: 0 13px;
-  }
-  #dock .seg button {
-    min-width: 46px;
-    padding: 0 6px;
+  .bar .seg button {
+    min-height: 38px;
+    padding: 0 8px;
     font-size: 15px;
   }
   #vchip {
@@ -778,25 +814,41 @@ button.write {
   #chk b:empty::after {
     content: "OK";
   }
-  #dock {
+  #dock,
+  #left.open #dock {
     left: auto;
     right: var(--r);
     transform: none;
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
-    width: 116px;
+    gap: 6px;
+    width: 112px;
+    height: min(300px, calc(100% - var(--t) - var(--b) - 50px));
   }
-  #dock > button,
-  #dock > button.write {
-    min-height: 42px;
-    padding: 0;
+  .bar {
+    flex: 3 1 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 4px;
   }
-  #dock .seg button {
-    flex: 1;
-    min-width: 0;
-    min-height: 38px;
+  .bar:first-child {
+    flex: 4 1 0;
+  }
+  .bar small {
+    display: none;
+  }
+  .bar .seg {
+    flex: 3 1 0;
+    flex-direction: column;
+    padding: 2px;
+  }
+  .bar > button,
+  .bar .seg button {
+    flex: 1 1 0;
+    min-height: 0;
     padding: 0;
+    font-size: 15px;
   }
   #vchip {
     left: calc(var(--l) + 112px);
@@ -887,14 +939,18 @@ th {
   justify-content: space-between;
   gap: 12px;
 }
+.hd > button {
+  flex: none;
+}
 .acts {
   display: flex;
   gap: 8px;
   margin: 10px 0 4px;
 }
 .acts button {
-  flex: 1;
-  padding: 0;
+  flex: 1 1 auto;
+  padding: 0 6px;
+  white-space: nowrap;
 }
 #sel details summary {
   min-height: 40px;
@@ -944,6 +1000,38 @@ th {
 }
 .saved span {
   flex: 1 1 130px;
+}
+/* the name on a card opens for editing when tapped */
+[data-ren] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 0 0 -8px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+[data-ren]:hover {
+  background: var(--fill);
+}
+[data-ren] svg {
+  flex: none;
+  color: var(--soft);
+}
+.ren {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ren input {
+  flex: 1 1 150px;
+  width: auto;
+  min-width: 0;
+  font-weight: 600;
 }
 </style>
 <style>
@@ -1208,13 +1296,13 @@ dialog label {
 </style>
 <main id="left">
 <h1 class="vh">Mud room planner</h1>
-<nav id="tabs" aria-label="Pages"><button data-page="room">Room</button><button data-page="inv">Inventory</button><button data-page="place">What goes where</button></nav>
+<nav id="tabs" aria-label="Pages"><button data-page="room">Room</button><button data-page="inv">Inventory</button><button data-page="place">What Goes Where</button></nav>
 <div id="stage"><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas></div>
 <p id="toast" role="status"></p>
 <button id="lname" class="float" data-open="lay" aria-expanded="false" aria-label="Layouts"><span><i>Layout: </i><b id="modet"></b></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
 <div id="tools"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button><button id="chk" class="float" data-open="chk" aria-expanded="false"></button></div>
 <div id="vchip" class="float" hidden><span id="vname"></span><button id="vopt">Options</button><button id="vdone" class="main">Done</button></div>
-<div id="dock" class="float"><div class="seg" role="group" aria-label="View"><button id="v-plan">Plan</button><button id="v-3d">3D</button></div><button data-open="room" aria-expanded="false">Room size</button><button data-open="add" aria-expanded="false">Add item</button><button data-open="arr" aria-expanded="false" class="write">Organize</button></div>
+<div id="dock"><div class="float bar" role="group" aria-label="Views"><small>Views</small><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div><button data-open="show" aria-expanded="false">Show</button></div><div class="float bar" role="group" aria-label="Edit"><small>Edit</small><button data-open="room" aria-expanded="false">Room size</button><button data-open="add" aria-expanded="false">Add item</button><button data-open="arr" aria-expanded="false">Organize</button></div></div>
 <p id="tip"></p>
 <div id="sel" class="float" hidden></div>
 <div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
@@ -1236,7 +1324,7 @@ dialog label {
  <h3>What matters to you</h3><div id="ogoals"></div><h3>Options</h3><div id="oopts"></div>
 <details id="locks"><summary></summary><p class="soft">Checked things stay put when you load a layout, reset or rearrange.</p><div></div></details>
 
-  <details><summary>Always on</summary><p class="soft"><small> no blocked doors, drawers or shelves; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the Whirlpool can go on the short cabinet; the chair keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
+  <details><summary>Always on</summary><p class="soft"><small> no blocked doors, drawers or shelves; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the <span data-nm="wp">Whirlpool</span> can go on the short cabinet; the <span data-nm="ch">chair</span> keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
  
  <div class="slot"></div>
  <div class="foot"><button type="button" class="write" id="relay">Organize the room</button><button type="button" id="again">Try another</button></div></section>
@@ -1247,19 +1335,26 @@ dialog label {
 </form>
  <div class="slot"></div>
  <h3>Not in the room</h3><p class="soft">Tap one to put it back.</p><div class="row tray" id="tray"></div></section>
+<section data-pane="show">
+ <h3>Furniture</h3><div class="seg" id="ofur" role="group" aria-label="Furniture"><button data-v="full">Solid</button><button data-v="wire">Outlines</button><button data-v="none">Hidden</button></div>
+ <label class="set"><input type="checkbox" id="olab"><span>Names</span></label>
+ <label class="set" id="odetw"><input type="checkbox" id="odet"><span>Drafting details<small>Item widths, foot grid, light switch, closet rod and ceiling slope.</small></span></label>
+ <p class="soft">The room’s own measurements always show in the top-down view.</p>
+</section>
 <section data-pane="see">
- <p class="soft">This shows where everything started, whatever layout you’re working on.</p>
- <div class="row"><button data-m="room">In the room</button><button data-m="floor">Laid out</button></div>
+ <p class="soft">This shows everything you own, whatever layout you’re working on.</p>
+ <div class="row"><button data-m="floor">Laid out</button><button data-m="room">Where it started</button></div>
  <div id="astrip"><label><input type="checkbox" id="abig">Large items</label><label><input type="checkbox" id="ainv">Inventory items</label><select id="aout" aria-label="How large items are drawn"><option value="1">Large items: outlines</option><option value="">Large items: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
 </section>
 <section data-pane="room">
  <p class="soft">Change any number and the plan redraws. Type inches (42), feet and inches (3' 6") or centimeters (90 cm).</p>
  <div id="roomf"></div>
+ <details><summary>Outlets</summary><p class="soft">Tap an outlet in the room to move or remove it.</p><div class="row"><button type="button" id="addout">Add an outlet</button></div></details>
  <details><summary>Still to confirm</summary>
  <ol class="ask">
  <li><b>Window 2 position.</b> I drew it 4" from wall A, at the same height as window 1. You said it can be blocked, so this only affects the drawing.</li>
  <li><b>Window 1 height.</b> Its bottom edge works out to 52¼" (94" ceiling, less the 8½" drop, less the 33¼" window).</li>
- <li><b>Outlet positions.</b> I drew one under the light switch and one centered under each window. Measure the wall D one first, since the fridges depend on it.</li>
+ <li><b>Outlet positions.</b> I drew one under the light switch and one centered under each window. Measure the wall D one first, since the fridges depend on it, then tap each outlet to correct it.</li>
  <li><b>Room door hinge.</b> I drew it 6" from wall A. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from wall A, under the switch.</li>
  <li><b>Wall B ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
  </ol></details>
@@ -1278,7 +1373,7 @@ dialog label {
  <p id="wfk" hidden></p>
 </div></section>
 <section class="page" id="g-place" aria-labelledby="ptt" hidden><div class="wrap">
- <div class="ph"><h2 id="ptt">What goes where</h2><button id="copy">Copy as text</button></div>
+ <div class="ph"><h2 id="ptt">What Goes Where</h2><button id="copy">Copy as text</button></div>
  <p class="soft">For the layout “<span id="pname"></span>”. Distances are along the wall, measured to the nearest edge.</p><div class="cols" id="sheetb"></div>
 </div></section>
 </main>
@@ -1427,12 +1522,15 @@ const ROOM = {
   sill: 52.25,
   sd: 18,
   sh: 8.5,
-  oD: 48,
-  oB: 24,
-  oC: 25,
   trim: 3,
   swh: 58.5,
 };
+// p = distance along the wall, from wall A on walls B (E) and D (W), from wall D on walls A (N) and C (S)
+const OUTLETS = [
+  { wall: "W", p: 48 },
+  { wall: "E", p: 24 },
+  { wall: "S", p: 25 },
+];
 // wall-mounted: p = distance along the wall, top = gap below the ceiling
 const BOARD = { wall: "W", p: 51.5, w: 36, h: 24, top: 23.5, lock: true };
 const RF = [
@@ -1459,9 +1557,6 @@ const RF = [
   ["w2w", "Window 2 width"],
   ["winH", "Window height"],
   ["sill", "Window bottom from floor", 1],
-  ["oD", "Outlet on wall D: from wall A", 1],
-  ["oB", "Outlet under window 2: from wall A", 1],
-  ["oC", "Outlet under window 1: from wall D", 1],
 ];
 const I = (id, name, lab, kind, w, d, h, est) => ({
   id,
@@ -1881,6 +1976,7 @@ const fresh = () => {
     del: [],
     boxes: [],
     board: clone(BOARD),
+    outs: clone(OUTLETS),
     set: {},
     pre: "rec",
   };
@@ -1958,12 +2054,26 @@ const upgrade = (s) => {
       delete s.start;
     }
   }
-  if (s.room.oD === undefined) {
-    for (const k of ["oD", "oB", "oC"]) s.room[k] = ROOM[k];
-    if (s.pre) {
-      apply(s, s.pre);
-      delete s.start;
+  // outlets used to be three fixed measurements of the room
+  if (!s.outs) {
+    const q = s.room,
+      had = q.oD !== undefined;
+    s.outs = clone(OUTLETS);
+    ["oD", "oB", "oC"].forEach((k, n) => {
+      if (q[k] !== undefined) s.outs[n].p = q[k];
+      delete q[k];
+    });
+    if (!had) {
+      if (s.pre) {
+        apply(s, s.pre);
+        delete s.start;
+      }
     }
+  }
+  // names typed into the size form used to leave the short label behind
+  for (const i of s.items) {
+    const d = ITEMS.find((k) => k.id === i.id);
+    if (d && i.name !== d.name && i.lab === d.lab) i.lab = i.name;
   }
   if (resize(s.items) && s.pre) apply(s, s.pre);
   // this ready-made layout was renamed
@@ -1991,6 +2101,75 @@ const wall = {
   S: "Wall C (slant and window 1)",
   W: "Wall D (room door)",
 };
+// What things are called. Renaming something changes its name everywhere it is mentioned.
+
+// built-in text uses the starting names; this swaps in the current ones
+const DEFNAME = Object.fromEntries(
+  ITEMS.map((i) => [i.id, [i.name, i.lab.replace("Whirl-pool", "Whirlpool")]]),
+);
+function withNames(text, ids) {
+  const now = {};
+  for (const i of S.items) {
+    const d = DEFNAME[i.id];
+    if (d && i.name !== d[0] && (!ids || ids.includes(i.id)))
+      for (const n of d) now[n.toLowerCase()] = i.name;
+  }
+  const k = Object.keys(now).sort((a, b) => b.length - a.length);
+  return k.length
+    ? text.replace(new RegExp("\\b(" + k.join("|") + ")\\b", "gi"), (m) => now[m.toLowerCase()])
+    : text;
+}
+const homeName = (h) => {
+    const n = h === "cork" && S.board.name ? S.board.name + " and wall" : HOMES[h];
+    return n && withNames(n);
+  },
+  homeNames = () => Object.fromEntries(Object.keys(HOMES).map((h) => [h, homeName(h)])),
+  // layout names mention items too, but only the ready-made ones are ours to change
+  layoutText = (n) => (Object.values(PRE).some((p) => n.startsWith(p.n)) ? withNames(n) : n),
+  boardName = () => S.board.name || "Bulletin board",
+  boardText = (t) =>
+    S.board.name
+      ? t.replace(/^Bulletin board/, () => S.board.name).replace(/bulletin board/g, () => S.board.name)
+      : t;
+// in the middle of a sentence: our own names go lower case, a name someone typed stays as typed
+const midName = (i) => (DEFNAME[i.id]?.[0] === i.name ? i.name.toLowerCase() : i.name);
+// "White drawers A" and "White drawers B" read better as "White drawers A and B"
+function pairName(a, b, and = " and ") {
+  const p = a.split(" "),
+    q = b.split(" "),
+    x = p.pop(),
+    y = q.pop();
+  return p.length && p.join() === q.join() && x.length < 3 && y.length < 3 ? a + and + y : a + and + b;
+}
+const unitName = (i) =>
+  i.id === "dA" && stacked() ? pairName(i.name, by("dB", S.items).name) + " (stacked)" : i.name;
+function setName(o, v) {
+  v = v.trim().slice(0, 60);
+  if (!v) return false;
+  if (o.lab !== undefined) {
+    if (o.name === v) return false;
+    o.name = o.lab = v;
+  } else if (o.wall) {
+    if (boardName() === v) return false;
+    o.name = v;
+  } else {
+    if (o.n === v) return false;
+    o.n = v;
+  }
+  return true;
+}
+// layouts store their own copy of every item, but a name belongs to the item, not to a layout
+const keepNames = (from) => {
+  for (const i of S.items) {
+    const k = from.find((x) => x.id === i.id);
+    if (k) {
+      i.name = k.name;
+      i.lab = k.lab;
+    }
+  }
+};
+// Every Word Starts With a Capital, for the What Goes Where page
+const titled = (s) => s.replace(/(^|[\s(\/“"-])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
 // Footprints, overlaps, clearances, ceiling height, stacking and the bulletin board.
 
 const box = (i) => (i.r % 180 ? { x: i.x, y: i.y, w: i.d, h: i.w } : { x: i.x, y: i.y, w: i.w, h: i.d });
@@ -2146,7 +2325,7 @@ function check() {
             ? "The cabinets are too heavy to stack."
             : [a, b].some((k) => k.kind === "fridge" && k.id !== "wp") &&
                 [a, b].some((k) => k.kind === "file")
-              ? "Only the Whirlpool can go on a cabinet. This fridge is too heavy."
+              ? "Only the " + by("wp").name + " can go on a cabinet. This fridge is too heavy."
               : "Move one until both have floor of their own.",
         [a.id, b.id],
       );
@@ -2158,7 +2337,7 @@ function check() {
     if (s?.kind === "drawer")
       add(
         "warn",
-        "White drawers B is stacked on A",
+        by("dB").name + " is stacked on " + by("dA").name,
         "Together they stand " +
           inch(i.h + s.h) +
           " tall. Keep light things in both, with the heavier ones in A. Fasten the frames to each other or to the wall so they can’t tip.",
@@ -2167,7 +2346,7 @@ function check() {
     else if (s)
       add(
         "warn",
-        i.name + " sits on the " + s.name.toLowerCase(),
+        i.name + " sits on the " + midName(s),
         "Together they stand " +
           inch(i.h + s.h) +
           " tall. A loaded drawer pulled open can tip the pair, so anchor the cabinet to the wall and open one drawer at a time.",
@@ -2279,7 +2458,7 @@ function check() {
         const u = S.items.find((k) => k.id === x.u);
         add(
           "bad",
-          x.name + " no longer fits on the " + (u ? u.name.toLowerCase() : "shelf"),
+          x.name + " no longer fits on the " + (u ? midName(u) : "shelf"),
           "Tap Organize to find it another spot.",
           u?.on ? [u.id] : [],
         );
@@ -2304,7 +2483,7 @@ function where(i) {
       : w === "E" && R().lip
         ? ", back against the ledge"
         : ", back against the wall") +
-    (s ? ", on top of the " + s.name.toLowerCase() : "") +
+    (s ? ", on top of the " + midName(s) : "") +
     "."
   );
 }
@@ -2312,6 +2491,7 @@ function where(i) {
 
 const UI = Object.assign({ wf: false, fold: false }, LS.get("mudroom-ui"));
 UI.iv = Object.assign({ m: "room", big: true, inv: true, out: true, lab: "g" }, UI.iv);
+UI.show = Object.assign({ fur: "full", lab: true, det: false }, UI.show);
 const saveUI = () => LS.set("mudroom-ui", UI);
 // Where each inventory entry stands today, and its box in the room.
 
@@ -2431,10 +2611,40 @@ function furniture(i, b) {
 }
 // Draws the top-down plan.
 
-// furniture is drawn like the rest of the plan, in thin lines on plain paper; units people add stay yellow
-const FILL = Object.fromEntries(
-  ["chair", "metal", "file", "fridge", "black", "drawer", "shoe", "bins"].map((k) => [k, "--bg"]),
-);
+// furniture is a flat, pale version of its color in 3D, so the two views match; units people add stay yellow
+const TINT = {
+  chair: "#3d414d",
+  metal: "#a9c0dc",
+  file: "#dcc9a0",
+  fridge: "#8b9098",
+  black: "#3d414d",
+  drawer: "#d8cfca",
+  shoe: "#dca06c",
+  bins: "#c79a6b",
+};
+const fillOf = (i) =>
+  UI.show.fur === "wire"
+    ? "transparent"
+    : TINT[i.kind]
+      ? `color-mix(in srgb, ${TINT[i.kind]} 45%, var(--bg))`
+      : "var(--hue)";
+// The biggest way to write a name in a w by h space: on one line or several, and upright if that is much larger.
+function fitName(name, w, h, max, extra = []) {
+  const whole = name.replace(/(whirl)-(pool)/i, "$1$2"),
+    words = whole.split(" "),
+    ways = [[whole], words];
+  if (words.length > 2)
+    for (let k = 1; k < words.length; k++) ways.push([words.slice(0, k).join(" "), words.slice(k).join(" ")]);
+  const size = (t, a, b) =>
+      Math.min(max, (a - 2.4) / (Math.max(...t.map((k) => k.length)) * 0.56), (b - 1.6) / (t.length * 1.08)),
+    best = (a, b) =>
+      ways
+        .map((t) => ({ t: [...t, ...extra], z: size([...t, ...extra], a, b) }))
+        .reduce((p, q) => (q.z > p.z + 0.01 ? q : p)),
+    flat = best(w, h),
+    up = best(h, w);
+  return up.z > flat.z * 1.3 ? { ...up, up: true } : flat;
+}
 let bad = new Set();
 const STAR =
   Array.from({ length: 10 }, (_, k) => {
@@ -2472,21 +2682,27 @@ function draw() {
     hg = Math.max(0, q.closet / 2 - half);
   const oe = q.closet - hg,
     room = tab === "room",
+    // the plain plan keeps to walls, doors, furniture and names; the rest is drafting detail
+    { det, lab, fur } = UI.show,
+    full = det || room,
+    tags = full || pane === "arr" || pane === "chk",
+    caps = (t) => (full ? t.toUpperCase() : t),
     note = (x, y, t, a = "start", r = 0) => T(x, y, t, a, r, fs * 0.82, 'style="fill:var(--soft)"');
   let h = `<defs><pattern id="hx" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2.4" stroke="var(--soft)" stroke-width=".4"/></pattern><pattern id="gr" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="var(--soft)" stroke-opacity=".28" stroke-width=".25"/></pattern></defs>
- <rect x="0" y="0" width="${lx}" height="${W}" fill="var(--bg)"/><rect x="0" y="0" width="${lx}" height="${W}" fill="url(#gr)"/>
- <rect x="${l}" y="0" width="${lw}" height="${W}" fill="url(#hx)" stroke="var(--ink)" stroke-width=".35"/>
+ <rect x="0" y="0" width="${lx}" height="${W}" fill="var(--bg)"/>${full ? `<rect x="0" y="0" width="${lx}" height="${W}" fill="url(#gr)"/>` : ""}
+ <rect x="${l}" y="0" width="${lw}" height="${W}" ${full ? 'fill="url(#hx)" stroke="var(--ink)"' : 'fill="var(--soft)" fill-opacity=".16" stroke="var(--soft)"'} stroke-width=".35"/>
  <path class="walls" d="${wallPath()}" fill="var(--ink)" stroke="var(--ink)" stroke-width=".2"/>`;
   // overhead, so dashed: the closet shelf and rod, and where the ceiling starts to slope
-  h += `<path d="M0 ${-cd + 12}H${q.ci}M0 ${-cd / 2}H${q.ci}M0 ${W - q.sd}H${lx}" fill="none" stroke="var(--ink)" stroke-width=".45" stroke-dasharray="4 2"/>`;
+  if (full)
+    h += `<path d="M0 ${-cd + 12}H${q.ci}M0 ${-cd / 2}H${q.ci}M0 ${W - q.sd}H${lx}" fill="none" stroke="var(--ink)" stroke-width=".45" stroke-dasharray="4 2"/>`;
   h += windowSym(q.w1, W, q.w1w, false) + windowSym(lx, q.w2, q.w2w, true);
   h +=
     doorSym(hg, 0, hg, half, hg + half, 0, 0) +
     doorSym(oe, 0, oe, half, oe - half, 0, 1) +
     doorSym(0, q.dh, q.dw, q.dh, 0, q.dh + q.dw, 1);
-  h += T(-WALL / 2, q.entry - 3, "S", "middle", 0, 4.2, 'style="fill:var(--bg)"');
-  h += T(q.ci / 2, -cd + 6, "CLOSET");
-  if (!room) {
+  if (full) h += T(-WALL / 2, q.entry - 3, "S", "middle", 0, 4.2, 'style="fill:var(--bg)"');
+  if (lab) h += T(q.ci / 2, full ? -cd + 6 : -cd + 9, caps("Closet"));
+  if (det && !room) {
     // title, in the space beside the closet
     const tx = (q.ci + WALL + lx) / 2,
       tz = fs * 1.2,
@@ -2498,19 +2714,26 @@ function draw() {
       T(tx, ty + tz * 1.35, ftd(lx) + " x " + ftd(W), "middle", 0, fs * 0.9);
   }
   // window numbers, as six-sided tags outside the wall
-  for (const [x, y, n] of [
-    [q.w1 + 4, W + WALL + 4, 1],
-    [lx + WALL + 4, q.w2 + 4, 2],
-  ])
+  for (const [x, y, n] of !tags
+    ? []
+    : [
+        [q.w1 + 4, W + WALL + 4, 1],
+        [lx + WALL + 4, q.w2 + 4, 2],
+      ])
     h +=
       `<path d="M${x - 3.4} ${y}l1.7 -2.95h3.4l1.7 2.95l-1.7 2.95h-3.4Z" fill="var(--bg)" stroke="var(--ink)" stroke-width=".5"/>` +
       T(x, y + 0.15, n, "middle", 0, 4);
-  for (const [ox, oy] of [
-    [-WALL - 3.6, q.oD],
-    [lx + WALL + 3.6, q.oB],
-    [q.oC, W + WALL + 3.6],
-  ])
-    outs += `<g pointer-events="none"><circle cx="${ox}" cy="${oy}" r="2.7" fill="#f5df3d" stroke="#15171c" stroke-width=".6"/><path d="M${ox - 0.9} ${oy - 1.1}v2.2M${ox + 0.9} ${oy - 1.1}v2.2" stroke="#15171c" stroke-width=".6"/></g>`;
+  S.outs.forEach((o, n) => {
+    const { x, y } = outletAt(o),
+      [ox, oy] = {
+        W: [-WALL - 3.6, y],
+        E: [lx + WALL + 3.6, y],
+        N: [x, -WALL - 3.6],
+        S: [x, W + WALL + 3.6],
+      }[o.wall],
+      on = sel === "o:" + n;
+    outs += `<g class="it" data-i="o:${n}" tabindex="0" role="button" aria-label="Outlet on ${WALLS[o.wall].toLowerCase()}, ${esc(ft(o.p))}"><circle cx="${ox}" cy="${oy}" r="6.5" fill="transparent"/><circle cx="${ox}" cy="${oy}" r="${on ? 3.6 : 2.7}" fill="#f5df3d" stroke="${on ? "var(--blue)" : "#15171c"}" stroke-width="${on ? 1.2 : 0.6}"/><path d="M${ox - 0.9} ${oy - 1.1}v2.2M${ox + 0.9} ${oy - 1.1}v2.2" stroke="#15171c" stroke-width=".6"/></g>`;
+  });
   {
     const b = S.board,
       v = b.wall === "W" || b.wall === "E",
@@ -2520,12 +2743,23 @@ function draw() {
       t = { W: -WALL - 6.6, E: lx + WALL + 6, N: -WALL - 6, S: W + WALL + 6 }[b.wall],
       hit = { W: -WALL - 9, E: lx + WALL, N: -WALL - 9, S: W + WALL }[b.wall];
     outs +=
-      `<g class="it" data-i="bb" tabindex="0" role="button" aria-label="Bulletin board">` +
+      `<g class="it" data-i="bb" tabindex="0" role="button" aria-label="${esc(boardName())}">` +
       (v
         ? `<rect x="${hit}" y="${b.p}" width="11" height="${b.w}" fill="transparent"/><rect x="${o}" y="${b.p}" width="2.4" height="${b.w}" fill="var(--bg)" stroke="${c}" stroke-width=".7"/>`
         : `<rect x="${b.p}" y="${hit}" width="${b.w}" height="10" fill="transparent"/><rect x="${b.p}" y="${o}" width="${b.w}" height="2.4" fill="var(--bg)" stroke="${c}" stroke-width=".7"/>`) +
-      T(v ? t : m, v ? m : t, "BOARD " + inch(b.w), "middle", v ? -90 : 0, Math.min(fs, 4.6)) +
-      (b.lock ? lockIcon(v ? o + 1.2 : b.p + b.w - 2, v ? b.p + b.w - 2 : o + 1.2) : "") +
+      (lab
+        ? T(
+            v ? t : m,
+            v ? m : t,
+            caps(b.name || "Board") + (full ? " " + inch(b.w) : ""),
+            "middle",
+            v ? -90 : 0,
+            Math.min(fs, 4.6, (b.w + 8) / ((b.name || "Board").length * 0.56)),
+          )
+        : "") +
+      (b.lock && (full || sel === "bb")
+        ? lockIcon(v ? o + 1.2 : b.p + b.w - 2, v ? b.p + b.w - 2 : o + 1.2)
+        : "") +
       "</g>";
   }
   // dimensions
@@ -2543,7 +2777,7 @@ function draw() {
       note(l - 3, q.w2 + q.w2w / 2, "WINDOW 2", "middle", -90) +
       note(q.w1 + q.w1w + 4, W - 5, "WINDOW 1") +
       note(l - 3, W * 0.68, inch(lw) + " LEDGE", "middle", -90) +
-      note(5, q.oD, "SWITCH, OUTLET");
+      note(5, q.entry - 3, "SWITCH");
     for (const [x, y, t] of [
       [q.closet + (l - q.closet) / 2, 8, "A"],
       [l - 14, W * 0.6, "B"],
@@ -2561,7 +2795,7 @@ function draw() {
       `<path d="M${cx - tz * 2.6} ${cy + tz * 0.62}h${tz * 5.2}" stroke="var(--ink)" stroke-width=".5"/>` +
       T(cx, cy + tz * 1.4, ftd(lx) + " x " + ftd(W), "middle", 0, fs * 0.9) +
       T(cx, cy + tz * 2.5, Math.round((l * W) / 144) + " SQ FT OPEN FLOOR", "middle", 0, fs * 0.8);
-  } else
+  } else if (fur !== "none")
     for (const i of [...S.items]
       .filter((i) => i.on && !(i.id === "dB" && stacked()))
       .sort((a, b) => (a.kind === "fridge") - (b.kind === "fridge"))) {
@@ -2570,7 +2804,7 @@ function draw() {
         me = sel === i.id,
         c = bad.has(i.id) ? "var(--red)" : me ? "var(--blue)" : "var(--ink)",
         top = S.items.find((o) => o.on && o.id === "wp" && base(o) === i),
-        nam = (i.id === "dA" && stacked() ? "Drawers A+B" : i.lab).toUpperCase();
+        nam = caps(i.id === "dA" && stacked() ? pairName(i.lab, by("dB", S.items).lab, "+") : i.lab);
       let lx = b.x,
         lw2 = b.w,
         ly = b.y,
@@ -2595,39 +2829,34 @@ function draw() {
           }
         }
       }
-      const rot = lh > lw2 * 1.4,
-        len = rot ? lh : lw2,
-        thk = rot ? lw2 : lh;
       const on = base(i),
-        wd = top ? [] : [inch(i.w)],
-        fit = (w) =>
-          Math.min(
-            fs,
-            (len - 2.5) / (Math.max(...w.map((k) => k.length)) * 0.66),
-            (thk - 3) / w.length / 1.05,
-          );
-      let ws = [
-        [nam.replace("-", ""), ...wd],
-        [...nam.split(/[ -]/), ...wd],
-      ].sort((p, q) => fit(q) - fit(p))[0];
-      const z = fit(ws),
         cx = lx + lw2 / 2,
-        cy = ly + lh / 2;
-      h += `<g class="it" data-i="${i.id}" tabindex="0" role="button" aria-label="${esc(i.name)}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="var(${FILL[i.kind] || "--hue"})" ${on ? 'fill-opacity=".8" stroke-dasharray="2.5 1.5"' : ""} stroke="${c}" stroke-width="${me || bad.has(i.id) ? 1.5 : on ? 0.8 : 0.55}"/>${furniture(i, b)}
-  <line x1="${f.x}" y1="${f.y}" x2="${f.x + f.w}" y2="${f.y + f.h}" stroke="${c}" stroke-width="${on ? 0 : me || bad.has(i.id) ? 1.8 : 1}"/>${ws
-    .map((w, n) => {
-      const o = (n - (ws.length - 1) / 2) * z * 1.02;
-      return T(
-        rot ? cx + o : cx,
-        rot ? cy : cy + o,
-        w + (i.lab.includes("-") && !n && w !== "WHIRLPOOL" ? "-" : ""),
-        "middle",
-        rot ? -90 : 0,
-        z,
-        FILL[i.kind] ? 'class="nm"' : 'style="fill:#15171c"',
-      );
-    })
-    .join("")}</g>`;
+        cy = ly + lh / 2,
+        t = fitName(nam, lw2, lh, fs, det && !top ? [inch(i.w)] : []),
+        hot = me || bad.has(i.id);
+      h += `<g class="it" data-i="${i.id}" tabindex="0" role="button" aria-label="${esc(i.name)}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${on && fur !== "wire" ? 'fill="var(--bg)"' : 'fill="none"'}/><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${fillOf(i)}" ${on && det ? 'stroke-dasharray="2.5 1.5"' : ""} stroke="${c}" stroke-width="${hot ? 1.5 : 0.55}"/>${det ? furniture(i, b) : ""}
+  <line x1="${f.x}" y1="${f.y}" x2="${f.x + f.w}" y2="${f.y + f.h}" stroke="${c}" stroke-width="${hot ? 1.8 : 1.1}"/>${
+    lab
+      ? t.t
+          .map((w, n) => {
+            const o = (n - (t.t.length - 1) / 2) * t.z * 1.05;
+            return T(
+              t.up ? cx + o : cx,
+              t.up ? cy : cy + o,
+              w,
+              "middle",
+              t.up ? -90 : 0,
+              t.z,
+              TINT[i.kind] || fur === "wire"
+                ? det || fur === "wire"
+                  ? 'class="nm"'
+                  : ""
+                : 'style="fill:#15171c"',
+            );
+          })
+          .join("")
+      : ""
+  }</g>`;
       const nb = S.boxes.filter((x) => x.u === i.id).length;
       const z8 = front(i, 0);
       {
@@ -2635,14 +2864,15 @@ function draw() {
         z8.x += n[0] * 2.6;
         z8.y += n[1] * 2.6;
       }
-      if (pri(i) === 2) outs += starIcon(i.r % 180 ? z8.x : b.x + 3.7, i.r % 180 ? b.y + 3.7 : z8.y);
-      if (i.lock) outs += lockIcon(i.r % 180 ? z8.x : b.x + b.w - 3.7, i.r % 180 ? b.y + b.h - 3.7 : z8.y);
+      if (det && pri(i) === 2) outs += starIcon(i.r % 180 ? z8.x : b.x + 3.7, i.r % 180 ? b.y + 3.7 : z8.y);
+      if (i.lock && (det || me))
+        outs += lockIcon(i.r % 180 ? z8.x : b.x + b.w - 3.7, i.r % 180 ? b.y + b.h - 3.7 : z8.y);
       const z9 = front(i, 9),
         dx = z9.x + z9.w / 2,
         dy = z9.y + z9.h / 2;
       if (nb)
         h += `<g pointer-events="none"><circle cx="${dx}" cy="${dy}" r="3.4" fill="var(--hue)" stroke="#15171c" stroke-width=".5"/>${T(dx, dy + 0.1, nb, "middle", 0, 5, 'style="fill:#15171c"')}</g>`;
-      if (on) {
+      if (on && det) {
         const a = box(on),
           e = front(on, 0),
           v = on.r % 180,
@@ -2652,19 +2882,13 @@ function draw() {
           `<g pointer-events="none"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="none" stroke="${sel === on.id ? "var(--blue)" : "var(--ink)"}" stroke-width="1.1"/>` +
           (v
             ? `<path d="M${e.x + g} ${a.y}V${a.y + a.h}M${e.x + g - 1.5} ${a.y}h3M${e.x + g - 1.5} ${a.y + a.h}h3" stroke="var(--ink)" stroke-width=".6" fill="none"/>` +
-              T(
-                e.x + g + m * (fs * 0.8),
-                a.y + a.h / 2,
-                on.lab.toUpperCase() + " " + inch(on.w),
-                "middle",
-                -90,
-              )
+              T(e.x + g + m * (fs * 0.8), a.y + a.h / 2, caps(on.lab) + " " + inch(on.w), "middle", -90)
             : `<path d="M${a.x} ${e.y + g}H${a.x + a.w}M${a.x} ${e.y + g - 1.5}v3M${a.x + a.w} ${e.y + g - 1.5}v3" stroke="var(--ink)" stroke-width=".6" fill="none"/>` +
-              T(a.x + a.w / 2, e.y + g + m * (fs * 0.8), on.lab.toUpperCase() + " " + inch(on.w))) +
+              T(a.x + a.w / 2, e.y + g + m * (fs * 0.8), caps(on.lab) + " " + inch(on.w))) +
           "</g>";
       }
     }
-  if (tab !== "room" && cfg("loose") && S.items.some((i) => i.on)) {
+  if (!room && fur !== "none" && cfg("loose") && S.items.some((i) => i.on)) {
     const z = shoePatch(S.items),
       v = z.h > z.w;
     h +=
@@ -2678,12 +2902,12 @@ function draw() {
         .map(([a, b, t]) => {
           const x = v ? z.x + z.w * b : z.x + z.w * a,
             y = v ? z.y + z.h * a : z.y + z.h * b;
-          return `<ellipse cx="${x}" cy="${y}" rx="${v ? 5.2 : 2}" ry="${v ? 2 : 5.2}" transform="rotate(${t} ${x} ${y})" fill="var(--bg)" stroke="var(--ink)" stroke-width=".45"/>`;
+          return `<ellipse cx="${x}" cy="${y}" rx="${v ? 5.2 : 2}" ry="${v ? 2 : 5.2}" transform="rotate(${t} ${x} ${y})" fill="var(--bg)" stroke="var(--soft)" stroke-width=".45"/>`;
         })
         .join("") +
       "</g>";
   }
-  for (const x of wires()
+  for (const x of (fur === "none" ? [] : wires())
     .map((x) => ({ ...x, b: wireBox(x) }))
     .sort((a, b) => a.b.z + a.b.t - b.b.z - b.b.t)) {
     const { b, i } = x,
@@ -2895,6 +3119,7 @@ function scene3() {
   });
   g3.labs = [];
   g3.walls = [];
+  g3.edges = {};
   g3.dark = dark;
   const s = (g3.s = new T.Scene());
   s.background = new T.Color(dark ? 0x15171c : 0xffffff);
@@ -2934,6 +3159,7 @@ function scene3() {
     p.add(m);
     return m;
   };
+  g3.faint = faint;
   return { T, s, dark, mat, bx, gh, faint };
 }
 function draw3() {
@@ -3368,6 +3594,107 @@ function invNote() {
       .join(" ")
   );
 }
+// Outlines the walls as one shape, so there are no seams where two pieces meet.
+//
+// Every wall is its own block, because each can drop away on its own. If each drew its own outline there would be
+// a line at every joint. Instead, each edge is checked against all the blocks that are showing: where they join
+// flat or fill the space all round, there is no real edge and nothing is drawn.
+
+// a solid: points on its inside, and its straight edges, in plan inches with z up
+function wallSolid(place, poly, holes, n0, n1) {
+  const inPoly = (p, u, v) => {
+    let k = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++)
+      if (
+        p[i][1] > v !== p[j][1] > v &&
+        u < ((p[j][0] - p[i][0]) * (v - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]
+      )
+        k = !k;
+    return k;
+  };
+  const { ax, ay, dx, dy, nx, ny } = place,
+    out = (u, v, n) => [ax + u * dx + n * nx, ay + u * dy + n * ny, v],
+    edges = [];
+  for (const p of [poly, ...holes])
+    p.forEach((a, i) => {
+      const b = p[(i + 1) % p.length];
+      edges.push(
+        [out(...a, n0), out(...b, n0)],
+        [out(...a, n1), out(...b, n1)],
+        [out(...a, n0), out(...a, n1)],
+      );
+    });
+  const all = edges.flat(),
+    lo = [0, 1, 2].map((k) => Math.min(...all.map((p) => p[k])) - 0.3),
+    hi = [0, 1, 2].map((k) => Math.max(...all.map((p) => p[k])) + 0.3);
+  return {
+    edges,
+    near: (p) => p.every((v, k) => v > lo[k] && v < hi[k]),
+    has: (x, y, z) => {
+      const n = (x - ax) * nx + (y - ay) * ny,
+        u = (x - ax) * dx + (y - ay) * dy;
+      return n > n0 && n < n1 && inPoly(poly, u, z) && !holes.some((h) => inPoly(h, u, z));
+    },
+  };
+}
+// the real edges of a set of solids taken together, as pairs of points
+function outerEdges(solids) {
+  const marks = [0, 1, 2].map((k) => [
+      ...new Set(solids.flatMap((s) => s.edges.flat().map((p) => +p[k].toFixed(3)))),
+    ]),
+    lines = [];
+  for (const [a, b] of solids.flatMap((s) => s.edges)) {
+    const d = b.map((v, k) => v - a[k]),
+      len = Math.hypot(...d);
+    if (len < 0.05) continue;
+    const cuts = [0, 1];
+    d.forEach((v, k) => {
+      if (Math.abs(v) > 0.01)
+        for (const m of marks[k]) {
+          const t = (m - a[k]) / v;
+          if (t > 0.001 && t < 0.999) cuts.push(t);
+        }
+    });
+    cuts.sort((p, q) => p - q);
+    // two directions square to the edge
+    const n = d.map((v) => v / len),
+      s = Math.abs(n[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1],
+      p = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]],
+      pl = Math.hypot(...p),
+      e1 = p.map((v) => v / pl),
+      e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+    for (let i = 1; i < cuts.length; i++) {
+      if ((cuts[i] - cuts[i - 1]) * len < 0.05) continue;
+      const m = a.map((v, k) => v + (d[k] * (cuts[i] + cuts[i - 1])) / 2),
+        close = solids.filter((s) => s.near(m)),
+        ring = Array.from({ length: 16 }, (_, k) => {
+          const w = ((k + 0.5) * Math.PI) / 8,
+            q = m.map((v, j) => v + 0.12 * (Math.cos(w) * e1[j] + Math.sin(w) * e2[j]));
+          return close.some((s) => s.has(...q));
+        }),
+        full = ring.filter(Boolean).length,
+        turns = ring.filter((v, k) => v !== ring[(k + 1) % 16]).length;
+      if (!turns || (turns === 2 && full === 8)) continue;
+      lines.push(...[cuts[i - 1], cuts[i]].map((t) => a.map((v, k) => v + d[k] * t)));
+    }
+  }
+  return lines;
+}
+// one set of lines for each combination of standing and lowered walls, made the first time it is seen
+function showWallEdges() {
+  const key = g3.walls.map((w) => +w.full.visible).join("");
+  if (!g3.edges[key]) {
+    const T = THREE,
+      pts = outerEdges(g3.walls.flatMap((w) => (w.full.visible ? w.tall : w.short))).map(
+        ([x, y, z]) => new T.Vector3(x - L() / 2, z, y - R().W / 2),
+      ),
+      l = new T.LineSegments(new T.BufferGeometry().setFromPoints(pts), g3.faint);
+    l.raycast = () => {};
+    g3.s.add(l);
+    g3.edges[key] = l;
+  }
+  for (const k in g3.edges) g3.edges[k].visible = k === key;
+}
 // The empty room in 3D: floor, thick cutaway walls, windows, doors and trim.
 
 const tones = {
@@ -3456,25 +3783,60 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
       g.position.set(X(ax), 0, Z(ay));
       s.add(g);
     }
+    const place = { ax, ay, dx, dy, nx, ny },
+      tall = [
+        wallSolid(
+          place,
+          outline,
+          holes.map(([u, v, w, h]) => [
+            [u, v],
+            [u + w, v],
+            [u + w, v + h],
+            [u, v + h],
+          ]),
+          -t,
+          0,
+        ),
+      ],
+      short = [],
+      // a plain block that is part of the wall, outlined together with it
+      block = (g, w, h, d, x, y, z, c) => {
+        put(g, w, h, d, x, y, z, c, false);
+        const [a, b] = [x - w / 2, x + w / 2],
+          [e, f] = [y - h / 2, y + h / 2];
+        (g === full ? tall : short).push(
+          wallSolid(
+            place,
+            [
+              [a, e],
+              [b, e],
+              [b, f],
+              [a, f],
+            ],
+            [],
+            z - d / 2,
+            z + d / 2,
+          ),
+        );
+      };
     const m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }), [
       mat(nx ? tones.side : tones.wall),
       mat(tones.cap),
     ]);
     m.position.z = -t;
     m.raycast = still;
-    m.add(edges(m.geometry));
     full.add(m);
     // baseboard, and the low edge that stays when the wall is cut away
     let u = 0;
     for (const [a, b] of [...gaps, [len, len]]) {
       if (a - u > 0.5) {
-        put(full, a - u, 4.5, 0.6, (a + u) / 2, 2.25, 0.3, tones.trim);
-        put(low, a - u, lowH, t, (a + u) / 2, lowH / 2, -t / 2, tones.cap);
+        block(full, a - u, 4.5, 0.6, (a + u) / 2, 2.25, 0.3, tones.trim);
+        block(low, a - u, lowH, t, (a + u) / 2, lowH / 2, -t / 2, tones.cap);
       }
       u = b;
     }
-    dress?.(full, low);
-    g3.walls.push({ full, low, x: X(ax), z: Z(ay), nx, nz: ny });
+    dress?.(full, low, block);
+    g3.walls.push({ full, low, tall, short, x: X(ax), z: Z(ay), nx, nz: ny });
   };
   const wt = Math.min(q.sill + q.winH, cH - 1.5),
     // plain glass, one thin frame and a center line
@@ -3538,11 +3900,13 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
     0,
     [[0, W + t]],
     W + t,
-    (g, low) => {
+    (g, low, block) => {
       windowIn(g, q.w2, q.w2w);
       // the ledge is part of this wall, so it goes where the wall goes and joins its low edge in one piece
-      if (q.lip && q.lipH) put(g, W, q.lipH, q.lip, W / 2, q.lipH / 2, q.lip / 2, tones.side);
-      put(low, W, lowH, t + q.lip, W / 2, lowH / 2, (q.lip - t) / 2, tones.cap);
+      if (q.lip && q.lipH) block(g, W, q.lipH, q.lip, W / 2, q.lipH / 2, q.lip / 2, tones.side);
+      block(low, W, lowH, t + q.lip, W / 2, lowH / 2, (q.lip - t) / 2, tones.cap);
+      // the corner past wall C, where there is no ledge
+      block(low, t, lowH, t, W + t / 2, lowH / 2, -t / 2, tones.cap);
     },
   );
   // C: the low wall under the slope, with window 1. u runs from wall B to wall D
@@ -3630,6 +3994,67 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
   c.raycast = still;
   s.add(c);
 }
+// The isometric close-up of one item, with everything else faded to outlines.
+
+let iso = null;
+const isoItem = () => iso && S.items.find((i) => i.id === iso.id && i.on);
+function focusOn(id) {
+  const i = S.items.find((k) => k.id === id && k.on);
+  if (!i) return;
+  const n = NRM[i.r],
+    b = box(i),
+    front = Math.atan2(n[0], n[1]),
+    // of the two corners in front of it, look from the one nearer the middle of the room
+    side = (s) =>
+      Math.sin(front + s) * (L() / 2 - b.x - b.w / 2) + Math.cos(front + s) * (R().W / 2 - b.y - b.h / 2),
+    q = Math.PI / 4;
+  // 35.26 degrees down and 45 degrees round: the standard isometric angle
+  iso = { id, a: front + (side(q) > side(-q) ? q : -q), b: Math.atan(Math.SQRT1_2), d: 1 };
+  sel = id;
+  view = "3d";
+}
+// follows the selection: picking something else moves the close-up there, and picking nothing ends it
+function syncFocus() {
+  if (!iso) return;
+  if (view !== "3d" || !sel || pane) iso = null;
+  else if (sel !== iso.id) {
+    iso = S.items.some((i) => i.id === sel && i.on) ? iso : null;
+    if (iso) focusOn(sel);
+  }
+}
+// what stays solid: the item, whatever it stands on and whatever stands on it
+const inFocus = (i) => {
+  const f = isoItem();
+  return !f || i === f || base(f) === i || base(i) === f;
+};
+function aimFocus(w, h, z) {
+  const T = THREE,
+    c = (g3.o ??= new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000)),
+    u = usable(w, h, z),
+    b = box(isoItem()),
+    set = S.items.filter((i) => i.on && inFocus(i)),
+    top = Math.max(...set.map((i) => (base(i)?.h || 0) + i.h)),
+    x = b.x + b.w / 2 - L() / 2,
+    y = top / 2,
+    v = b.y + b.h / 2 - R().W / 2,
+    // room for the item turned any way, plus some of what is around it
+    half = Math.max(30, Math.hypot(b.w, b.h, top) * 0.72) * iso.d,
+    asp = u.w / u.h,
+    D = 1200;
+  c.position.set(
+    x + D * Math.sin(iso.a) * Math.cos(iso.b),
+    y + D * Math.sin(iso.b),
+    v + D * Math.cos(iso.a) * Math.cos(iso.b),
+  );
+  c.lookAt(x, y, v);
+  c.top = half * Math.max(1, 1 / asp);
+  c.bottom = -c.top;
+  c.right = c.top * asp;
+  c.left = -c.right;
+  c.setViewOffset(u.w, u.h, -z.l, -z.t, w, h);
+  c.updateProjectionMatrix();
+  return c;
+}
 // Draws the room and what is in it in 3D.
 
 function drawRoom3() {
@@ -3662,8 +4087,10 @@ function drawRoom3() {
     const pin = (w, h, d, x, y, z) => {
       const e = { W: [0.5, 0], E: [-0.5, 0], N: [0, 0.5], S: [0, -0.5] }[b.wall],
         side = b.wall === "W" || b.wall === "E";
-      bx(s, w, h, d, x, y, z, 0x8a5a34).raycast = () => {};
-      return bx(s, side ? w : w - 3, h - 3, side ? d - 3 : d, x + e[0], y, z + e[1], c);
+      // outlines only while something else is in the close-up
+      const how = isoItem() ? gh : bx;
+      how(s, w, h, d, x, y, z, 0x8a5a34).raycast = () => {};
+      return how(s, side ? w : w - 3, h - 3, side ? d - 3 : d, x + e[0], y, z + e[1], c);
     };
     (b.wall === "W"
       ? pin(1.2, b.h, b.w, X(0.8), z, Z(m))
@@ -3694,18 +4121,17 @@ function drawRoom3() {
     x.lineTo(59, 62);
     x.stroke();
     const tx = new T.CanvasTexture(c);
-    for (const [ox, oy] of [
-      [0, q.oD],
-      [lx, q.oB],
-      [q.oC, W],
-    ]) {
-      const m = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true }));
-      m.scale.set(8, 8, 1);
-      m.position.set(X(ox), 13, Z(oy));
+    S.outs.forEach((o, n) => {
+      const { x: ox, y: oy } = outletAt(o),
+        size = sel === "o:" + n ? 12 : isoItem() ? 5 : 8,
+        m = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true }));
+      m.scale.set(size, size, 1);
+      m.position.set(X(o.wall === "E" ? lx : ox), 13, Z(oy));
       m.renderOrder = 8;
-      m.raycast = () => {};
+      if (all3) m.raycast = () => {};
+      else m.userData.id = "o:" + n;
       s.add(m);
-    }
+    });
   }
   const rod = new T.Mesh(new T.CylinderGeometry(0.6, 0.6, q.ci - 1), mat(0x777c85));
   rod.rotation.z = P / 2;
@@ -3763,7 +4189,8 @@ function drawRoom3() {
       const b = wireBox(x);
       wire(x, s, X(b.x + b.w / 2), b.z, Z(b.y + b.h / 2));
     }
-  if (tab !== "room")
+  const fur = all3 ? "full" : UI.show.fur;
+  if (tab !== "room" && fur !== "none")
     for (const i of S.items) {
       if (!i.on) continue;
       const b = box(i),
@@ -3777,36 +4204,44 @@ function drawRoom3() {
       for (const x of wr)
         if (x.s.u === i.id)
           wire(x, g, -w / 2 + x.s.p[0] + x.s.d[0] / 2, x.s.p[2], -d / 2 + x.s.p[1] + x.s.d[1] / 2);
-      if (!all3 || UI.iv.big) unitBody(all3 && UI.iv.out ? gh : bx, g, i);
+      if (!all3 || UI.iv.big) unitBody((all3 ? UI.iv.out : fur === "wire" || !inFocus(i)) ? gh : bx, g, i);
       if (all3) {
         if (UI.iv.big) lab3(g, [0, h, 0], i.name, 0, "b:" + i.id);
         continue;
       }
+      if (sel !== i.id && (!UI.show.lab || !inFocus(i))) continue;
+      // in the close-up, stacked drawers share one label on top
+      const pair = isoItem() && stacked();
+      if (pair && i.id === "dB") continue;
       const c2 = document.createElement("canvas");
-      c2.width = 320;
-      c2.height = 64;
-      const x = c2.getContext("2d");
-      x.font = "600 40px Barlow,Arial";
-      const tx = i.lab.replace("Whirl-pool", "Whirlpool"),
+      const x = c2.getContext("2d"),
+        font = "600 40px Barlow,Arial";
+      x.font = font;
+      const tx =
+          pair && i.id === "dA" ? pairName(i.lab, pair[1].lab) : i.lab.replace("Whirl-pool", "Whirlpool"),
         st2 = pri(i) === 2 ? 34 : 0,
         lk = (i.lock ? 34 : 0) + st2,
-        tw = x.measureText(tx).width + 28 + lk;
+        tw = x.measureText(tx).width + 28 + lk,
+        cw = (c2.width = Math.max(320, Math.ceil(tw) + 4)),
+        mid = cw / 2;
+      c2.height = 64;
+      x.font = font;
       x.fillStyle = sel === i.id ? "#2b3cc4" : "#15171c";
-      x.fillRect(160 - tw / 2, 4, tw, 56);
+      x.fillRect(mid - tw / 2, 4, tw, 56);
       x.fillStyle = "#fff";
       x.textAlign = "center";
       x.textBaseline = "middle";
-      x.fillText(tx, 160 + lk / 2, 33);
+      x.fillText(tx, mid + lk / 2, 33);
       if (st2) {
         x.fillStyle = "#f5df3d";
         x.save();
-        x.translate(160 - tw / 2 + (i.lock ? 58 : 26), 33);
+        x.translate(mid - tw / 2 + (i.lock ? 58 : 26), 33);
         x.scale(6, 6);
         x.fill(new Path2D(STAR));
         x.restore();
       }
       if (i.lock) {
-        const u = 160 - tw / 2 + 26;
+        const u = mid - tw / 2 + 26;
         x.fillStyle = "#f5df3d";
         x.fillRect(u - 11, 30, 22, 17);
         x.strokeStyle = "#f5df3d";
@@ -3818,13 +4253,17 @@ function drawRoom3() {
       const sp = new T.Sprite(
         new T.SpriteMaterial({ map: new T.CanvasTexture(c2), depthTest: false, transparent: true }),
       );
-      sp.scale.set(30, 6, 1);
-      sp.position.set(X(b.x + b.w / 2), (st ? st.h : 0) + h + 5, Z(b.y + b.h / 2));
+      sp.scale.set((cw / 64) * 6, 6, 1);
+      sp.position.set(
+        X(b.x + b.w / 2),
+        (st ? st.h : 0) + h + (pair && i.id === "dA" ? pair[1].h : 0) + 5,
+        Z(b.y + b.h / 2),
+      );
       sp.renderOrder = 9;
       sp.userData.id = i.id;
       s.add(sp);
     }
-  if (tab !== "room" && !all3 && cfg("loose") && S.items.some((i) => i.on)) {
+  if (tab !== "room" && !all3 && fur === "full" && !isoItem() && cfg("loose") && S.items.some((i) => i.on)) {
     const z = shoePatch(S.items),
       v = z.h > z.w;
     for (const [a, b, t] of [
@@ -3858,25 +4297,29 @@ function ren() {
     h = cv.clientHeight;
   if (!w) return;
   size3(w, h);
-  const c = g3.c,
-    z = insets(),
+  const z = insets(),
+    close = isoItem(),
+    c = close ? aimFocus(w, h, z) : g3.c,
     u = usable(w, h, z),
     f = framing(u.w / u.h),
     D = cam.d * f.D,
     v = pivot();
-  c.position.set(
-    v.x + D * Math.sin(cam.a) * Math.cos(cam.b),
-    v.y + D * Math.sin(cam.b),
-    v.z + D * Math.cos(cam.a) * Math.cos(cam.b),
-  );
-  c.lookAt(v.x, v.y, v.z);
+  if (!close) {
+    c.position.set(
+      v.x + D * Math.sin(cam.a) * Math.cos(cam.b),
+      v.y + D * Math.sin(cam.b),
+      v.z + D * Math.cos(cam.a) * Math.cos(cam.b),
+    );
+    c.lookAt(v.x, v.y, v.z);
+  }
   // walls between you and the room drop to a low edge, so you can always see in
   for (const m of g3.walls) {
     const inside = (c.position.x - m.x) * m.nx + (c.position.z - m.z) * m.nz > 0;
     m.full.visible = inside;
     m.low.visible = !inside;
   }
-  aim(c, w, h, z, 0, f.dy);
+  showWallEdges();
+  if (!close) aim(c, w, h, z, 0, f.dy);
   g3.r.render(g3.s, c);
   drawLabs();
 }
@@ -3905,13 +4348,15 @@ function renSoon() {
     const n = [e.clientX, e.clientY];
     if (isFloor()) floorMove(p, n, [...pt].find((x) => x[0] !== e.pointerId)?.[1], e);
     else if (pt.size === 1) {
-      cam.a -= (n[0] - p[0]) * 0.009;
-      cam.b = cl(cam.b + (n[1] - p[1]) * 0.007, 0.12, 1.5);
+      const m = iso || cam;
+      m.a -= (n[0] - p[0]) * 0.009;
+      m.b = cl(m.b + (n[1] - p[1]) * 0.007, 0.12, 1.5);
     } else {
       const o = [...pt].find((x) => x[0] !== e.pointerId)[1],
         a = Math.hypot(p[0] - o[0], p[1] - o[1]),
         b = Math.hypot(n[0] - o[0], n[1] - o[1]);
-      cam.d = cl((cam.d * a) / (b || 1), zmin(), 1.8);
+      const m = iso || cam;
+      m.d = cl((m.d * a) / (b || 1), iso ? 0.35 : zmin(), iso ? 2.6 : 1.8);
     }
     pt.set(e.pointerId, n);
     renSoon();
@@ -3935,7 +4380,7 @@ function renSoon() {
     }
     y.setFromCamera(
       new THREE.Vector2(((e.clientX - q.left) / q.width) * 2 - 1, 1 - ((e.clientY - q.top) / q.height) * 2),
-      g3.c,
+      isoItem() ? g3.o : g3.c,
     );
     const hit = y.intersectObjects(g3.s.children, true).filter((h) => !h.object.isLineSegments),
       up = (o) => {
@@ -3958,6 +4403,7 @@ function renSoon() {
     (e) => {
       e.preventDefault();
       if (isFloor()) camF.d = cl(camF.d * (1 + e.deltaY * 0.001), 0.08, 1.5);
+      else if (iso) iso.d = cl(iso.d * (1 + e.deltaY * 0.001), 0.35, 2.6);
       else cam.d = cl(cam.d * (1 + e.deltaY * 0.001), zmin(), 1.8);
       ren();
     },
@@ -3971,13 +4417,23 @@ const unsnap = (j) => {
   S.items = o.i;
   S.boxes = o.b;
   if (o.w) S.board = o.w;
+  if (o.u) S.outs = o.u;
   if (o.k !== undefined) S.set.stk = o.k;
   S.split = !!o.p;
   S.today = !!o.d;
   S.nm = o.n;
 };
 const snapS = () =>
-  JSON.stringify({ i: S.items, b: S.boxes, w: S.board, k: cfg("stk"), p: !!S.split, d: !!S.today, n: S.nm });
+  JSON.stringify({
+    i: S.items,
+    b: S.boxes,
+    w: S.board,
+    u: S.outs,
+    k: cfg("stk"),
+    p: !!S.split,
+    d: !!S.today,
+    n: S.nm,
+  });
 // what makes two layouts the same: places and sizes, whatever order the data was stored in
 const core = () =>
   JSON.stringify([
@@ -3991,7 +4447,11 @@ const named = (n) => {
     S.nm = { n, s: core() };
   },
   layName = () =>
-    S.nm ? S.nm.n + (S.nm.s === core() ? "" : " (edited)") : S.pre ? PRE[S.pre].n : "Your layout",
+    S.nm
+      ? layoutText(S.nm.n) + (S.nm.s === core() ? "" : " (edited)")
+      : S.pre
+        ? layoutText(PRE[S.pre].n)
+        : "Your layout",
   push = () => {
     past.push(snapS());
     if (past.length > 60) past.shift();
@@ -4081,6 +4541,14 @@ function turn(i) {
       }
       return;
     }
+    if (g.dataset.i.startsWith("o:")) {
+      sel = g.dataset.i;
+      dr = { o: outletOf(sel), b: snapS(), m: 0, id: e.pointerId, p: pos(e) };
+      svg.setPointerCapture(e.pointerId);
+      // its card waits until the finger lifts, because opening it resizes the plan
+      draw();
+      return;
+    }
     if (g.dataset.i === "bb") {
       sel = "bb";
       $("right").scrollTop = 0;
@@ -4088,7 +4556,7 @@ function turn(i) {
         dr = { bd: 1, b: snapS(), m: 0, id: e.pointerId };
         svg.setPointerCapture(e.pointerId);
       }
-      all();
+      dr ? draw() : all();
       return;
     }
     const i = S.items.find((k) => k.id === g.dataset.i),
@@ -4107,6 +4575,13 @@ function turn(i) {
   svg.addEventListener("pointermove", (e) => {
     if (!dr || e.pointerId !== dr.id) return;
     const p = pos(e);
+    if (dr.o) {
+      if (!dr.m && Math.hypot(p.x - dr.p.x, p.y - dr.p.y) < 1.5) return;
+      dr.m = 1;
+      slideOutlet(dr.o, p.x, p.y);
+      requestAnimationFrame(draw);
+      return;
+    }
     if (dr.bd) {
       const q = R(),
         d = { W: p.x, E: L() - p.x, N: p.y, S: q.W - p.y },
@@ -4156,7 +4631,7 @@ function turn(i) {
     }
     const id = e.target.dataset?.i;
     if (!id) return;
-    if (id === "bb") {
+    if (id === "bb" || id.startsWith("o:")) {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         sel = id;
@@ -4220,11 +4695,17 @@ $("reset").onclick = () => {
   if (running) return;
   push();
   const it = S.items,
-    bx = S.boxes;
+    bx = S.boxes,
+    bn = S.board.name,
+    outs = S.outs;
   keepLocks(() => {
     if (S.start) unsnap(S.start);
     else apply(S, S.pre || "rec");
   });
+  // names and outlets belong to the room, not to a layout
+  keepNames(it);
+  if (bn) S.board.name = bn;
+  S.outs = outs;
   const has = (l, x) => l.some((k) => k.id === x.id);
   for (const i of it) if (!has(S.items, i)) S.items.push({ ...i, on: false });
   for (const x of bx) if (!has(S.boxes, x)) S.boxes.push({ ...x, u: null });
@@ -4252,6 +4733,150 @@ $("redo").onclick = () => {
     all();
   }
 };
+// Renaming whatever is selected, right on its card.
+
+const PENCIL =
+  '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/></svg>';
+// the top of every card: the name, which opens for editing when tapped, and Done
+const cardHead = (name, extra = "") =>
+  `<div class="hd"><h3><button data-ren aria-label="Rename ${esc(name)}"><span>${esc(name)}</span>${PENCIL}</button>${extra}</h3><button data-a="d" class="main">Done</button></div>`;
+function renameTargets() {
+  if (sel === "bb") return [S.board];
+  if (sel?.startsWith("w:")) return S.inv.filter((i) => "w:" + i.id === sel);
+  const i = S.items.find((k) => k.id === sel || "b:" + k.id === sel);
+  return !i ? [] : i.id === "dA" && sel === "dA" && stacked() ? stacked() : [i];
+}
+let renaming = false;
+{
+  const card = $("sel"),
+    nameOf = (o) => (o === S.board ? boardName() : (o.name ?? o.n));
+  const commit = () => {
+    const f = card.querySelector(".ren");
+    if (!f) return;
+    const b = snapS(),
+      t = renameTargets();
+    let any = false;
+    [...f.querySelectorAll("input")].forEach((e, k) => t[k] && setName(t[k], e.value) && (any = true));
+    if (!any) return;
+    past.push(b);
+    fut = [];
+    save();
+    // leave the card as it is, so a tap on Done or another button still lands
+    renaming = true;
+    all();
+    renaming = false;
+  };
+  card.addEventListener(
+    "click",
+    (e) => {
+      // the card has its own click handler, which must not see clicks in the name field
+      if (e.target.closest(".ren")) return e.stopPropagation();
+      if (!e.target.closest("[data-ren]")) return;
+      e.stopPropagation();
+      const t = renameTargets();
+      card.querySelector(".hd").innerHTML =
+        `<form class="ren">${t.map((o) => `<input aria-label="Name" maxlength="60" enterkeyhint="done" value="${esc(nameOf(o))}">`).join("")}<button class="main">Save</button></form>`;
+      const i = card.querySelector(".ren input");
+      i.focus();
+      i.select();
+    },
+    true,
+  );
+  card.addEventListener("change", (e) => {
+    if (e.target.closest(".ren")) commit();
+  });
+  card.addEventListener("submit", (e) => {
+    e.preventDefault();
+    commit();
+    drawSel();
+    card.querySelector("[data-ren]")?.focus();
+  });
+  card.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !e.target.closest(".ren")) return;
+    e.stopPropagation();
+    // put the old names back first, so leaving the field saves nothing
+    const t = renameTargets();
+    card.querySelectorAll(".ren input").forEach((x, k) => (x.value = nameOf(t[k])));
+    drawSel();
+  });
+}
+// Outlets: where they are, moving them along the walls, and their card.
+
+// p = distance along the wall, from wall A on walls B and D, and from wall D on walls A and C
+const outletSpan = (w) => ({ W: [doorEnd(), R().W], E: [0, R().W], N: [R().closet, L()], S: [0, L()] })[w],
+  outletAt = (o) =>
+    ({ W: { x: 0, y: o.p }, E: { x: L(), y: o.p }, N: { x: o.p, y: 0 }, S: { x: o.p, y: R().W } })[o.wall],
+  WALLS = { N: "Wall A", E: "Wall B", S: "Wall C", W: "Wall D" };
+const outletOf = (id) => (id?.startsWith("o:") ? S.outs[+id.slice(2)] : null);
+// the wall and the spot on it nearest to a point on the plan
+function slideOutlet(o, x, y) {
+  const d = { W: x, E: L() - x, N: y, S: R().W - y };
+  let w = Object.keys(d).sort((a, b) => d[a] - d[b])[0];
+  const along = w === "W" || w === "E" ? y : x;
+  if (w === "N" && along < outletSpan("N")[0]) w = o.wall;
+  const [a, z] = outletSpan(w);
+  o.wall = w;
+  o.p = cl(Math.round((w === "W" || w === "E" ? y : x) * 2) / 2, a, z);
+}
+function addOutlet() {
+  push();
+  const [a, z] = outletSpan("N");
+  S.outs.push({ wall: "N", p: Math.round((a + z) / 2) });
+  save();
+  sel = "o:" + (S.outs.length - 1);
+  all();
+}
+function drawOutletSel(e, o) {
+  const side = o.wall === "N" || o.wall === "S",
+    steps = side
+      ? [
+          [-1, "←", "left"],
+          [1, "→", "right"],
+        ]
+      : [
+          [-1, "↑", "up"],
+          [1, "↓", "down"],
+        ];
+  e.hidden = false;
+  e.innerHTML = `<div class="hd"><h3>Outlet</h3><button data-a="d" class="main">Done</button></div><p class="soft">Drag it along the walls in the top-down view, or set it here.</p>
+ <div class="fields"><label>Wall<select id="owall">${Object.entries(WALLS)
+   .map(([k, n]) => `<option value="${k}" ${k === o.wall ? "selected" : ""}>${n}</option>`)
+   .join(
+     "",
+   )}</select></label><label>From wall ${side ? "D" : "A"}<input id="opos" value="${esc(ft(o.p))}"></label></div>
+ <div class="acts">${steps.map(([n, s, w]) => `<button data-n="${n}" aria-label="Move ${w} 1 inch">${s}</button>`).join("")}<button data-a="x">Remove</button></div>`;
+  const put = (w, p) => {
+    const [a, z] = outletSpan(w);
+    push();
+    o.wall = w;
+    o.p = cl(p, a, z);
+    save();
+    all();
+  };
+  e.onchange = (v) => {
+    if (v.target.id === "owall") put(v.target.value, o.p);
+    else if (v.target.id === "opos") {
+      const p = parse(v.target.value);
+      p >= 0 ? put(o.wall, p) : (v.target.value = ft(o.p));
+    }
+  };
+  e.onclick = (v) => {
+    const b = v.target.closest("button");
+    if (!b) return;
+    if (b.dataset.n) put(o.wall, o.p + +b.dataset.n);
+    else if (b.dataset.a === "x") {
+      push();
+      S.outs.splice(+sel.slice(2), 1);
+      sel = null;
+      save();
+      all();
+    } else {
+      sel = null;
+      all();
+    }
+  };
+}
+$("addout").onclick = addOutlet;
 // The card shown for whatever is selected.
 
 const LK =
@@ -4259,7 +4884,7 @@ const LK =
 function drawBoardSel(e) {
   const b = S.board;
   e.hidden = false;
-  e.innerHTML = `<h3>Bulletin board${b.lock ? LK : ""}</h3><p class="soft">${esc(boardWhere())}</p><div class="row"><button data-a="l" class="main">${b.lock ? "Unlock" : "Lock in place"}</button><button data-a="s">Edit size and position</button><button data-a="d">Done</button></div><p class="soft">${b.lock ? "Locked: it stays put and nothing can stand in front of it." : "Unlocked: drag it along any wall. Organize may move it if something covers it."}</p>`;
+  e.innerHTML = `${cardHead(boardName(), b.lock ? LK : "")}<p class="soft">${esc(boardWhere())}</p><div class="row"><button data-a="l" class="main">${b.lock ? "Unlock" : "Lock in place"}</button><button data-a="s">Edit size and position</button></div><p class="soft">${b.lock ? "Locked: it stays put and nothing can stand in front of it." : "Unlocked: drag it along any wall. Organize may move it if something covers it."}</p>`;
   e.onclick = (v) => {
     const k = v.target.closest("button")?.dataset.a;
     if (k === "d") {
@@ -4272,7 +4897,7 @@ function drawBoardSel(e) {
       all();
     } else if (k === "s")
       dlg(
-        "Edit bulletin board",
+        "Edit " + (S.board.name || "bulletin board"),
         [
           ["wall", "Wall", b.wall, { N: "Wall A", E: "Wall B", S: "Wall C", W: "Wall D" }],
           ["p", "Distance from wall A (or from wall D, on walls A and C)", ft(b.p)],
@@ -4305,7 +4930,7 @@ function drawBigSel(e) {
   }
   const on = S.inv.filter((k) => SPOT[+k.id.slice(1) - 1]?.u === i.id);
   e.hidden = false;
-  e.innerHTML = `<h3>${esc(i.name)}</h3><p class="soft">${dims(i)}${i.est ? ", size estimated" : ""}.</p>${on.length ? `<p><b>On it today:</b> ${on.map((k) => esc(k.n)).join("; ")}.</p>` : ""}<div class="row"><button data-a="d">Done</button></div>`;
+  e.innerHTML = `${cardHead(i.name)}<p class="soft">${dims(i)}${i.est ? ", size estimated" : ""}.</p>${on.length ? `<p><b>On it today:</b> ${on.map((k) => esc(k.n)).join("; ")}.</p>` : ""}`;
   e.onclick = (v) => {
     if (v.target.closest("button")) {
       sel = null;
@@ -4317,7 +4942,7 @@ function drawWireSel(e, i) {
   const x = SPOT[+i.id.slice(1) - 1] || { u: "", p: [0, 0, 0], d: 0 },
     u = S.items.find((k) => k.id === x.u);
   e.hidden = false;
-  e.innerHTML = `<h3>${esc(i.n)}</h3><p class="soft">${esc(i.g)}, in ${esc(groupOf(i.g))}. ${x.d ? "Now: " : "You added this"}${esc(!x.d ? "" : u ? "on or by the " + u.name : x.p[1] < 0 ? "in the closet" : "on the floor or a wall")}${i.ph ? ", IMG_00" + esc(i.ph) : ""}.</p><p>Planned home: <b>${esc(HOMES[i.h] || "You decide")}</b></p><p class="soft">${x.d ? `About ${dims({ w: x.d[0], d: x.d[1], h: x.d[2] })}, estimated.` : 'No size yet, so it’s drawn as a 12" box.'}${i.t ? " " + esc(i.t) + "." : ""}</p><div class="row"><button data-a="e">Edit item</button><button data-a="d">Done</button></div>`;
+  e.innerHTML = `${cardHead(i.n)}<p class="soft">${esc(i.g)}, in ${esc(groupOf(i.g))}. ${x.d ? "Now: " : "You added this"}${esc(!x.d ? "" : u ? "on or by the " + midName(u) : x.p[1] < 0 ? "in the closet" : "on the floor or a wall")}${i.ph ? ", IMG_00" + esc(i.ph) : ""}.</p><p>Planned home: <b>${esc(homeName(i.h) || "You decide")}</b></p><p class="soft">${x.d ? `About ${dims({ w: x.d[0], d: x.d[1], h: x.d[2] })}, estimated.` : 'No size yet, so it’s drawn as a 12" box.'}${i.t ? " " + esc(i.t) + "." : ""}</p><div class="row"><button data-a="e">Edit item</button></div>`;
   e.onclick = (v) => {
     const k = v.target.closest("button")?.dataset.a;
     if (k === "d") {
@@ -4337,6 +4962,11 @@ function drawSel() {
     sel = null;
   }
   if (sel === "bb") return drawBoardSel($("sel"));
+  if (sel?.startsWith("o:")) {
+    const o = outletOf(sel);
+    if (o) return drawOutletSel($("sel"), o);
+    sel = null;
+  }
   $("sel").onchange = (e) => {
     if (e.target.id !== "pri") return;
     const i = S.items.find((k) => k.id === sel);
@@ -4351,8 +4981,8 @@ function drawSel() {
   if (!i) return;
   const kept = e.dataset.for === i.id && e.querySelector("details")?.open;
   e.dataset.for = i.id;
-  e.innerHTML = `<div class="hd"><h3>${esc(i.id === "dA" && stacked() ? "White drawers A and B (stacked)" : i.name)}${i.lock ? LK : ""}</h3><button data-a="d" class="main">Done</button></div><p class="soft">${esc(where(i))}</p>
- <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Turn</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x">Take out</button></div>
+  e.innerHTML = `${cardHead(unitName(i), i.lock ? LK : "")}<p class="soft">${esc(where(i))}</p>
+ <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Turn</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x">Take out</button>${view === "3d" ? `<button data-a="f">${iso ? "Zoom out" : "Focus"}</button>` : ""}</div>
  <details ${kept ? "open" : ""}><summary>More</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div><button data-a="s">Edit size</button><label class="use">How often it’s used<select id="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : ""}${S.boxes
    .filter((x) => x.u === i.id)
    .map(
@@ -4375,7 +5005,11 @@ function drawSel() {
       save();
       all();
     } else if (b.dataset.a === "t") act(() => turn(i));
-    else if (b.dataset.a === "x")
+    else if (b.dataset.a === "f") {
+      if (iso) iso = null;
+      else focusOn(i.id);
+      all();
+    } else if (b.dataset.a === "x")
       act(() => {
         i.on = false;
         sel = null;
@@ -4421,8 +5055,8 @@ function unit(i) {
         S.items.push(i);
         sel = i.id;
       }
-      i.name = v.name.trim() || "Unit";
-      if (i.kind === "box") i.lab = i.name;
+      i.lab ??= "";
+      setName(i, v.name || "Unit");
       if (v.n) {
         const n = Math.round(+v.n),
           g = parse(v.gap);
@@ -4593,8 +5227,7 @@ function placeBox(x) {
 }
 // The form for editing a box.
 
-const lname = (v) =>
-  v.l ? v.u.name + ", " + levName(v.u, v.l) + " shelf" : "top of the " + v.u.name.toLowerCase();
+const lname = (v) => (v.l ? v.u.name + ", " + levName(v.u, v.l) + " shelf" : "top of the " + midName(v.u));
 const spotName = (x) => {
   const u = S.items.find((k) => k.id === x.u);
   return u ? lname({ u, l: x.l }) : "not placed";
@@ -4730,6 +5363,13 @@ const DEF = {
     stk: true,
   },
   cfg = (k) => k === "chw" || (S.set[k] ?? DEF[k]);
+// goals that name an item follow its current name
+const goalText = (k, t) =>
+  k === "stk"
+    ? "Stack " + pairName(...["dA", "dB"].map((d) => midName(by(d, S.items))))
+    : k === "seat"
+      ? withNames(t, ["ch"])
+      : t;
 const powered = (i) => i.kind === "fridge" || i.pw;
 const overWin3 = (b, top) => {
   const q = R();
@@ -4740,11 +5380,7 @@ const covers = (i, f) => {
   const s = base(i);
   return !inCloset(i) && f(box(i), (s ? s.h : 0) + i.h);
 };
-const outlets = () => [
-  { x: 0, y: R().oD },
-  { x: L(), y: R().oB },
-  { x: R().oC, y: R().W },
-];
+const outlets = () => S.outs.map(outletAt);
 const reach = (i, l) => {
   const b = box(i),
     far = (p, k) =>
@@ -5610,7 +6246,6 @@ const RGROUPS = {
   Closet: ["closet", "cdw", "ci", "cd", "rod"],
   Windows: ["w1", "w1w", "w2", "w2w", "winH", "sill"],
   "Slanted ceiling and ledge": ["sd", "sh", "lip", "lipH"],
-  Outlets: ["oD", "oB", "oC"],
 };
 function openField(k) {
   const e = $("r-" + k),
@@ -5671,6 +6306,12 @@ function drawSizes() {
 $("presets").innerHTML = Object.entries(PRE)
   .map(([k, p]) => `<button data-p="${k}">${p.n}</button>`)
   .join("");
+function drawPresets() {
+  for (const b of $("presets").children) {
+    b.textContent = layoutText(PRE[b.dataset.p].n);
+    b.classList.toggle("on", b.dataset.p === S.pre);
+  }
+}
 $("presets").onclick = async (e) => {
   const k = e.target.dataset.p;
   if (!k || running) return;
@@ -5687,7 +6328,7 @@ $("presets").onclick = async (e) => {
   if (had && k !== "now" && k !== "bare" && check().some((x) => x.lv === "bad")) {
     const nm = PRE[k].n;
     if ((await relayout([], "", false, true)) || (await relayout([])))
-      more(["This is “" + nm + "”, adjusted around what you locked."]);
+      more(["This is “" + layoutText(nm) + "”, adjusted around what you locked."]);
     settle();
     named(PRE[k].n + " (adjusted)");
     S.start = snapS();
@@ -5734,10 +6375,8 @@ function drawLocks() {
   e.children[0].textContent = "Keep in place (" + n + " locked)";
   const f = document.activeElement?.dataset?.k;
   e.children[2].innerHTML = [
-    ["bb", "Bulletin board", S.board.lock],
-    ...on
-      .filter((i) => !(i.id === "dB" && stacked()))
-      .map((i) => [i.id, i.id === "dA" && stacked() ? "White drawers A and B (stacked)" : i.name, i.lock]),
+    ["bb", boardName(), S.board.lock],
+    ...on.filter((i) => !(i.id === "dB" && stacked())).map((i) => [i.id, unitName(i), i.lock]),
   ]
     .map(
       ([k, t, v]) =>
@@ -5756,6 +6395,12 @@ $("locks").onchange = (e) => {
 function drawGoals() {
   drawLocks();
   const g = goalState(S.items);
+  for (const [k, t] of [...GOALS, ...OPTS])
+    if (k === "stk" || k === "seat") $("s-" + k).nextSibling.firstChild.data = goalText(k, t);
+  for (const e of document.querySelectorAll("[data-nm]")) {
+    const i = by(e.dataset.nm, S.items);
+    if (i) e.textContent = withNames(e.dataset.nm === "ch" ? "chair" : "Whirlpool", [i.id]);
+  }
   for (const [k] of GOALS) {
     const e = $("g-" + k),
       on = cfg(k),
@@ -5777,6 +6422,29 @@ function drawGoals() {
   }
   for (const [k] of OPTS) $("s-" + k).checked = cfg(k);
 }
+// What the room views show: furniture solid, as outlines or hidden, names, and extra detail on the plan.
+
+function drawShowOptions() {
+  for (const b of $("ofur").children) {
+    const on = b.dataset.v === UI.show.fur;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  }
+  $("olab").checked = UI.show.lab;
+  $("odet").checked = UI.show.det;
+  $("odetw").hidden = view !== "plan";
+}
+function setShow(o) {
+  Object.assign(UI.show, o);
+  if (UI.show.fur === "none") sel = null;
+  saveUI();
+  show();
+}
+$("ofur").onclick = (e) => {
+  if (e.target.dataset.v) setShow({ fur: e.target.dataset.v });
+};
+$("olab").onchange = (e) => setShow({ lab: e.target.checked });
+$("odet").onchange = (e) => setShow({ det: e.target.checked });
 // The layout name, the inventory toggle, and trouble spots.
 
 function drawWf() {
@@ -5842,8 +6510,9 @@ const sig = () =>
   JSON.stringify([
     S.items
       .filter((i) => i.on)
-      .map((i) => [i.id, +i.x.toFixed(1), +i.y.toFixed(1), i.r, i.w, i.d, i.h, i.lock, i.pri, i.pw]),
+      .map((i) => [i.id, +i.x.toFixed(1), +i.y.toFixed(1), i.r, i.w, i.d, i.h, i.lock, i.pri, i.pw, i.name]),
     S.board,
+    S.outs,
     S.boxes,
     S.set,
     S.room,
@@ -5863,7 +6532,7 @@ function runTest() {
       .map((x) => [x.h, x.t]),
   }));
   const goals = GOALS.filter(([k]) => cfg(k) && g[k] !== null).map(([k, n]) => ({
-    n,
+    n: goalText(k, n),
     k,
     f: g[k] === false && !(k === "out" && cfg("ext")) ? [[GWHY[k]?.() || "Not met.", ""]] : [],
     x: k === "out" && g[k] === false && cfg("ext") ? "Met with an extender." : "",
@@ -5893,7 +6562,8 @@ const GWHY = {
       .join(", ") + " can’t be reached without stepping on or moving shoes.",
   fr2: () => "The fridges stand apart.",
   met: () => "The metal shelves stand apart.",
-  frf: () => "The Whirlpool is on the short cabinet.",
+  frf: () =>
+    by("wp", S.items).name + " is on the " + midName(base(by("wp", S.items)) || by("fS", S.items)) + ".",
   out: () => {
     const on = S.items.filter((i) => i.on);
     return (
@@ -5926,7 +6596,7 @@ const GWHY = {
         .join(". ") + "."
     );
   },
-  seat: () => "The chair is farther than that from both shoe racks.",
+  seat: () => withNames("The chair is farther than that from both shoe racks.", ["ch"]),
   coat: () => "Only " + inch(Math.max(0, rodLeft(S.items))) + " is free.",
 };
 const TI = (k) =>
@@ -5947,17 +6617,17 @@ function drawTest() {
     `<span><b>${n || ""}</b><i>${t.none ? "Empty room" : n ? (n > 1 ? " things" : " thing") + " to fix" : "All good"}</i></span>`;
   $("chk").setAttribute("aria-label", sum);
   const why = (x) =>
-    x.f.map((f) => "<p>" + esc(f[0] + (/[.]$/.test(f[0]) ? " " : ". ") + f[1]) + "</p>").join("");
+    x.f.map((f) => "<p>" + esc(boardText(f[0]) + (/[.]$/.test(f[0]) ? " " : ". ") + f[1]) + "</p>").join("");
   $("fixrow").hidden = !n;
   $("fix").textContent = tried() ? "Try another way" : n > 1 ? "Fix them for me" : "Fix it for me";
   $("tres").innerHTML = t.none
     ? "<p>The room is empty, so there’s nothing to check.</p>"
     : (n
-        ? `<ul class="tl">${bad.map((x) => `<li>${TI()}<div><b>${esc(x.n)}</b>${why(x)}${x.k ? `<button data-off="${x.k}">I don’t mind this</button>` : ""}</div></li>`).join("")}</ul>`
+        ? `<ul class="tl">${bad.map((x) => `<li>${TI()}<div><b>${esc(boardText(x.n))}</b>${why(x)}${x.k ? `<button data-off="${x.k}">I don’t mind this</button>` : ""}</div></li>`).join("")}</ul>`
         : `<p>Everything can be reached and nothing is in the way.</p>`) +
-      `<details ${n ? "" : "open"}><summary>${ok.length} passed</summary><ul class="tl">${ok.map((x) => `<li>${TI(1)}<div><b>${esc(x.n)}</b>${x.x ? "<p>" + esc(x.x) + "</p>" : ""}</div></li>`).join("")}</ul></details>` +
+      `<details ${n ? "" : "open"}><summary>${ok.length} passed</summary><ul class="tl">${ok.map((x) => `<li>${TI(1)}<div><b>${esc(boardText(x.n))}</b>${x.x ? "<p>" + esc(x.x) + "</p>" : ""}</div></li>`).join("")}</ul></details>` +
       (t.tips.length
-        ? `<details><summary>Good to know</summary><ul class="iss">${t.tips.map((x) => "<li><b>" + esc(x[0]) + "</b>" + esc(x[1]) + "</li>").join("")}</ul></details>`
+        ? `<details><summary>Good to know</summary><ul class="iss">${t.tips.map((x) => "<li><b>" + esc(boardText(x[0])) + "</b>" + esc(x[1]) + "</li>").join("")}</ul></details>`
         : "");
 }
 $("tres").onclick = (e) => {
@@ -6021,25 +6691,30 @@ function sheetData() {
   }
   for (const h of ["rod", "cshelf", "cfloor", "hooks", "tall", "cork", "out", "ask", "toss"]) {
     const n = S.inv.filter((v) => v.h === h).map((v) => v.n);
-    if (n.length) o.push({ t: HOMES[h], w: h === "cork" ? boardWhere() : "", c: [["", n]] });
+    if (n.length) o.push({ t: homeName(h), w: h === "cork" ? boardWhere() : "", c: [["", n]] });
   }
-  return o;
+  return o.map((a) => ({
+    ...a,
+    t: titled(a.t),
+    w: titled(a.w),
+    c: a.c.map(([l, n]) => [titled(l), n.map(titled)]),
+  }));
 }
-const cap = (s) => s && s[0].toUpperCase() + s.slice(1);
 function drawSheet() {
   $("sheetb").innerHTML = sheetData()
     .map(
       (a) =>
-        `<article><h3>${a.id ? `<button data-go="${esc(a.id)}" aria-label="Show ${esc(a.t)} in the room">${esc(a.t)}</button>` : esc(a.t)}</h3>${a.w ? `<p ${a.off ? 'style="color:var(--red)"' : ""}>${esc(a.w)}</p>` : ""}${a.c.length ? "<ul>" + a.c.map(([l, n]) => (l ? `<li><b>${esc(cap(l))}:</b> ${esc(n.join("; "))}</li>` : n.map((x) => `<li>${esc(x)}</li>`).join(""))).join("") + "</ul>" : ""}</article>`,
+        `<article><h3>${a.id ? `<button data-go="${esc(a.id)}" aria-label="Show ${esc(a.t)} in the room">${esc(a.t)}</button>` : esc(a.t)}</h3>${a.w ? `<p ${a.off ? 'style="color:var(--red)"' : ""}>${esc(a.w)}</p>` : ""}${a.c.length ? "<ul>" + a.c.map(([l, n]) => (l ? `<li><b>${esc(l)}:</b> ${esc(n.join("; "))}</li>` : n.map((x) => `<li>${esc(x)}</li>`).join(""))).join("") + "</ul>" : ""}</article>`,
     )
     .join("");
 }
 $("sheetb").onclick = (e) => {
   const k = e.target.dataset.go;
   if (!k) return;
+  if (UI.show.fur === "none") setShow({ fur: "full" });
   setPage("room");
-  sel = k === "dB" && stacked() ? "dA" : k;
-  all();
+  focusOn(k === "dB" && stacked() ? "dA" : k);
+  show();
 };
 $("copy").onclick = async () => {
   const t =
@@ -6050,7 +6725,7 @@ $("copy").onclick = async () => {
           a.t +
           "\n" +
           (a.w ? a.w + "\n" : "") +
-          a.c.map(([l, n]) => "- " + (l ? cap(l) + ": " : "") + n.join("; ")).join("\n"),
+          a.c.map(([l, n]) => "- " + (l ? l + ": " : "") + n.join("; ")).join("\n"),
       )
       .join("\n\n");
   try {
@@ -6108,21 +6783,22 @@ function drawInv() {
       (!f || (f[0] === "g" ? groupOf(i.g) : i.g) === f.slice(2)) &&
       (!s || i.s === s) &&
       (!q ||
-        (i.n + " " + i.g + " " + groupOf(i.g) + " " + i.t + " " + (HOMES[i.h] || ""))
+        (i.n + " " + i.g + " " + groupOf(i.g) + " " + i.t + " " + (homeName(i.h) || ""))
           .toLowerCase()
           .includes(q)),
   );
   $("cnt").textContent =
     v.length + (v.length === S.inv.length ? " entries in the inventory" : " matching entries");
   for (const i of v) {
-    const k = by === "g" ? i.g : HOMES[i.h];
+    const k = by === "g" ? i.g : homeName(i.h);
     m.has(k) || m.set(k, []);
     m.get(k).push(i);
   }
   const ks = [...m.keys()];
-  if (by === "h") ks.sort((a, b) => Object.values(HOMES).indexOf(a) - Object.values(HOMES).indexOf(b));
+  const hs = Object.values(homeNames());
+  if (by === "h") ks.sort((a, b) => hs.indexOf(a) - hs.indexOf(b));
   const sec = (k, l) =>
-    `<section><h3>${esc(k)}<small class="soft">${l.length}</small></h3>${l.map((i) => `<button data-i="${esc(i.id)}">${esc(i.n)}<span>${esc([by === "g" ? HOMES[i.h] : i.g, SEAS[i.s], i.ph && "IMG 00" + i.ph].filter(Boolean).join(" · "))}${i.t ? "<br>" + esc(i.t) : ""}</span></button>`).join("")}</section>`;
+    `<section><h3>${esc(k)}<small class="soft">${l.length}</small></h3>${l.map((i) => `<button data-i="${esc(i.id)}">${esc(i.n)}<span>${esc([by === "g" ? homeName(i.h) : i.g, SEAS[i.s], i.ph && "IMG 00" + i.ph].filter(Boolean).join(" · "))}${i.t ? "<br>" + esc(i.t) : ""}</span></button>`).join("")}</section>`;
   $("list").innerHTML = !v.length
     ? "<p>" +
       (f === "c:Gardening" && !q && !s
@@ -6150,7 +6826,7 @@ function invEdit(i) {
       ["g", "Category", i?.g || gs[0], Object.fromEntries(gs.map((g) => [g, g]))],
       ["ng", "Or a new category", ""],
       ["s", "Season", i?.s || "all", SEAS],
-      ["h", "Where it goes", i?.h || "ask", HOMES],
+      ["h", "Where it goes", i?.h || "ask", homeNames()],
       ["t", "Note", i?.t || ""],
     ],
     (v) => {
@@ -6292,6 +6968,7 @@ $("bkfile").onchange = async (e) => {
       !Array.isArray(o.draft.items) ||
       !Array.isArray(o.draft.inv) ||
       !Array.isArray(o.layouts) ||
+      !(o.draft.outs || []).every((k) => /^[NESW]$/.test(k.wall) && typeof k.p === "number") ||
       [...o.draft.items, ...o.layouts.flatMap((l) => l.items || [])].some(
         (i) => !/^[\w-]+$/.test(i.id) || [i.x, i.y, i.w, i.d, i.h, i.r].some((n) => typeof n !== "number"),
       ) ||
@@ -6330,7 +7007,10 @@ $("chips").onclick = $("saved").onclick = async (e) => {
     if (running) return;
     const s = saved.find((x) => x.id === d.l);
     push();
+    const it = S.items,
+      bn = S.board.name;
     S.items = clone(s.items);
+    keepNames(it);
     resize(S.items);
     if (!S.items.some((i) => i.id === "ch")) S.items.push(clone(ITEMS.find((i) => i.id === "ch")));
     S.today = false;
@@ -6341,6 +7021,7 @@ $("chips").onclick = $("saved").onclick = async (e) => {
     }
     S.boxes = clone(s.boxes || []);
     if (s.board) S.board = clone(s.board);
+    if (bn) S.board.name = bn;
     S.start = snapS();
     S.inv.forEach((i) => {
       if (s.homes?.[i.id]) i.h = s.homes[i.id];
@@ -6440,10 +7121,14 @@ function drawTip() {
     sel || pane || page !== "room"
       ? ""
       : view === "plan"
-        ? "Drag things to move them. Tap a measurement to change it."
+        ? UI.show.fur === "none"
+          ? "Furniture is hidden. Tap Show to bring it back."
+          : "Drag things to move them. Tap a measurement or an outlet to change it."
         : view === "3d"
           ? "Drag to turn the room. Tap something to change it."
-          : "Zoom in for more labels. Tap something for details.";
+          : isFloor()
+            ? "Everything you own, 2 feet apart. Zoom in for more names."
+            : "Tap something for details.";
 }
 function hint() {
   $("hint").textContent =
@@ -6454,10 +7139,13 @@ function hint() {
         "Zoom in to see more labels. Tap an item for details."
       : view === "3d"
         ? "Tap a unit for options. Drag to turn the view, pinch to zoom. Yellow plugs are outlets, shown even behind furniture. " +
-          (tab === "room" ? "" : "Switch to Plan to drag things.")
+          (tab === "room" ? "" : "Switch to Top down to drag things.")
         : tab === "room"
           ? "Thick lines are walls, and gaps with thin lines are windows. Arcs show how doors swing. Dashed lines are overhead: the closet rod and where the ceiling starts to slope. Hatching is the ledge, S is the light switch, plugs are outlets."
-          : "Grid squares are 1 foot. A heavier edge is a front, an X is open shelves or stacked bins, S is the light switch, plugs are outlets, and numbered tags are windows. Ovals are 4 loose shoes. A dashed outline means stacked on something; a yellow number counts added boxes. A padlock means locked, a star means used often.";
+          : "A heavier edge is a front, plugs are outlets, and ovals are 4 loose shoes. A yellow number counts added boxes." +
+            (UI.show.det
+              ? " Grid squares are 1 foot. An X is open shelves or stacked bins, S is the light switch, and numbered tags are windows. A dashed outline means stacked on something. A padlock means locked, a star means used often."
+              : "");
 }
 function all() {
   sync();
@@ -6466,11 +7154,12 @@ function all() {
     lastSel = sel;
     if (sel && pane) return setPane("");
   }
+  syncFocus();
   drawIss();
   if (tab !== "items") {
     view === "plan" ? draw() : draw3();
   }
-  drawSel();
+  if (!renaming) drawSel();
   drawTip();
   drawTray();
   drawTest();
@@ -6482,21 +7171,22 @@ function all() {
   $("undo").disabled = !past.length;
   $("redo").disabled = !fut.length;
   $("redo").hidden = !fut.length;
-  for (const b of $("presets").children) b.classList.toggle("on", b.dataset.p === S.pre);
+  drawPresets();
   $("pnote").textContent = S.pre
-    ? PRE[S.pre].t
+    ? withNames(PRE[S.pre].t)
     : loaded && loaded.s === core()
       ? "This is your saved layout “" + (saved.find((x) => x.id === loaded.id)?.name || "") + "”."
       : "This isn’t one of the ready-made layouts. Save it to keep it.";
 }
-// The three pages (Room, Inventory, What goes where), and the panels that open over the room.
+// The three pages (Room, Inventory, What Goes Where), and the panels that open over the room.
 
 const PANES = {
   lay: "Layouts",
   chk: "Checks",
   arr: "Organize",
   add: "Add item",
-  see: "All my stuff",
+  show: "What to show",
+  see: "What to show",
   room: "Room size",
 };
 let page = "room",
@@ -6516,7 +7206,7 @@ function setPane(k, from) {
   $("left").classList.toggle("open", !!k);
   for (const e of $("right").querySelectorAll("[data-pane]")) e.hidden = e.dataset.pane !== k;
   for (const e of document.querySelectorAll("[data-open][aria-expanded]"))
-    e.setAttribute("aria-expanded", e.dataset.open === k);
+    e.setAttribute("aria-expanded", e.dataset.open === (k === "see" ? "show" : k));
   if (k) {
     $("ptitle").textContent = PANES[k];
     // what the solver has to say shows in the panel it was started from
@@ -6552,7 +7242,9 @@ $("tabs").onclick = (e) => {
 };
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-open]");
-  if (b && !running) setPane(pane === b.dataset.open ? "" : b.dataset.open, b);
+  if (!b || running) return;
+  const k = b.dataset.open === "show" && view === "inv" ? "see" : b.dataset.open;
+  setPane(pane === k ? "" : k, b);
 });
 $("pclose").onclick = () => setPane("");
 document.addEventListener("keydown", (e) => {
@@ -6576,12 +7268,13 @@ function show() {
   for (const [id, on] of [
     ["v-plan", view === "plan"],
     ["v-3d", view === "3d"],
+    ["v-all", isFloor()],
   ]) {
     $(id).classList.toggle("on", on);
     $(id).setAttribute("aria-pressed", on);
   }
-  $("vchip").hidden = !v;
-  $("vname").textContent = isFloor() ? "All my stuff, 2 feet apart" : "All my stuff, where it started";
+  $("vchip").hidden = !v || isFloor();
+  $("vname").textContent = "All my stuff, where it started";
   for (const b of document.querySelectorAll("#right [data-m]")) {
     const on = v && b.dataset.m === UI.iv.m;
     b.classList.toggle("on", on);
@@ -6592,18 +7285,27 @@ function show() {
   $("aout").value = UI.iv.out ? "1" : "";
   $("aout").disabled = !UI.iv.big;
   $("alab").value = UI.iv.lab;
+  drawShowOptions();
   hint();
   all();
 }
-// Plan and 3D buttons, and the two ways to see everything you own.
+// The view buttons, and the two ways to see everything you own.
 
 const go = (v) => {
   if ((view === "inv") !== (v === "inv")) sel = null;
   view = v;
-  show();
+  // the Show panel has different choices in each view
+  if (pane === "show" || pane === "see") setPane("");
+  else show();
 };
 $("v-plan").onclick = () => go("plan");
 $("v-3d").onclick = () => go("3d");
+$("v-all").onclick = () => {
+  UI.iv.m = "floor";
+  saveUI();
+  Object.assign(camF, CAMF);
+  go("inv");
+};
 $("vdone").onclick = () => go("3d");
 $("vopt").onclick = () => setPane("see", $("vopt"));
 document.addEventListener("click", (e) => {
@@ -6632,8 +7334,10 @@ $("astrip").onchange = () => {
 document.addEventListener(
   "click",
   (e) => {
-    if (view === "inv" && e.target.closest("#presets button,#chips button,#reset,#relay,#again,#fix,#addgo"))
-      go("3d");
+    if (!e.target.closest("#presets button,#chips button,#reset,#relay,#again,#fix,#addgo,#tray button"))
+      return;
+    if (UI.show.fur === "none") setShow({ fur: "full" });
+    if (view === "inv") go("3d");
   },
   true,
 );
