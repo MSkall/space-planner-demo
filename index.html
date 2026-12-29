@@ -414,8 +414,7 @@ body {
   display: none;
 }
 #dock[data-mode="look"] [data-when~="look"],
-#dock[data-mode="start"] [data-when~="start"],
-#dock[data-mode="review"] [data-when~="review"] {
+#dock[data-mode="start"] [data-when~="start"] {
   display: flex;
 }
 .bar {
@@ -490,26 +489,90 @@ body {
   bottom: calc(100% + 8px);
   min-width: 210px;
 }
-#review {
-  align-items: center;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 14px;
+/* an open menu goes over the suggestion bar */
+#dmenu {
+  z-index: 1;
 }
-#review > div {
+/* after Organize: sits above the other buttons and blocks nothing */
+#review {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+#review[hidden] {
+  display: none;
+}
+#review span {
+  padding: 0 8px 0 12px;
+  color: var(--soft);
 }
 #review button {
   border: 0;
-  min-height: 48px;
-  white-space: nowrap;
+  min-height: 44px;
+  padding: 0 12px;
 }
-#rvmsg {
+#rvno {
+  display: grid;
+  place-items: center;
+  width: 42px;
+}
+#recbar {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: var(--b);
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 9px;
-  text-align: left;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#recbar[hidden] {
+  display: none !important;
+}
+#recbar i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red);
+}
+#recbar button {
+  border: 0;
+}
+#left.rec #barebar {
+  display: none;
+}
+#left.rec #three {
+  pointer-events: none;
+}
+.pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+.pick button {
+  padding: 0 6px;
+}
+#vid {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  border-radius: 9px;
+  background: var(--fill);
+}
+#vid[hidden] {
+  display: none;
 }
 .seg {
   display: flex;
@@ -665,7 +728,7 @@ button.write {
   display: none;
 }
 /* only the room: for screenshots, or just to look */
-#left.bare > :not(#stage, #barebar, #toast, h1) {
+#left.bare > :not(#stage, #barebar, #recbar, #toast, h1) {
   display: none !important;
 }
 #left.bare #plan {
@@ -867,16 +930,19 @@ button.write {
   border-radius: 2px;
   margin-right: 4px;
 }
-/* phones: the views, Tips and Organize are in the menu, so there is a single button */
-#dtips {
-  display: none;
-}
+/* phones: the views and Organize are in the menu, so there is a single button, with Tips in the other corner */
 @media (max-width: 819px), (max-height: 520px) {
-  #dtips {
-    display: block;
-  }
   #help {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  #left #helpw #help span {
     display: none;
+  }
+  #tipbox {
+    bottom: 52px;
   }
   #dmenu #viewbar {
     display: block;
@@ -1011,16 +1077,25 @@ button.write {
     width: 54px;
     min-height: 54px;
   }
+  /* between Tips and the menu */
   #review {
-    flex: 1;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 8px;
+    left: 52px;
+    right: 62px;
+    bottom: 2px;
+    transform: none;
+    justify-content: space-between;
   }
-  #review > div button {
-    flex: 1;
-    padding: 0 6px;
-    border: 1px solid var(--edge);
+  #review span {
+    display: none;
+  }
+  #review button {
+    flex: 1 1 auto;
+    padding: 0 4px;
+    font-size: 15px;
+  }
+  #review #rvno {
+    flex: 0 0 34px;
+    padding: 0;
   }
   #lhead {
     max-width: calc(100% - 104px);
@@ -1041,8 +1116,8 @@ button.write {
   }
   /* in the space beside the button */
   #tip {
-    left: var(--l);
-    right: calc(var(--r) + 64px);
+    left: calc(var(--l) + 50px);
+    right: calc(var(--r) + 62px);
     bottom: calc(var(--b) + 27px);
     transform: translateY(50%);
     width: auto;
@@ -1050,7 +1125,14 @@ button.write {
     font-size: 15px;
   }
   #helpw {
-    bottom: calc(var(--b) + 10px);
+    bottom: calc(var(--b) + 5px);
+  }
+  /* the first steps fill the row, and a card or panel covers it */
+  #left[data-dock="start"] #helpw {
+    bottom: calc(var(--b) + 64px);
+  }
+  #left[data-dock="away"] #helpw {
+    display: none;
   }
   #svform {
     width: calc(100vw - var(--l) - var(--r));
@@ -1128,9 +1210,8 @@ button.write {
   }
   #tipbox {
     width: calc(100vw - var(--l) - var(--r) - 184px);
-    max-height: calc(100vh - 20px);
+    max-height: calc(100vh - 76px);
     overflow: auto;
-    bottom: 0;
   }
   #tip {
     display: none;
@@ -1215,20 +1296,10 @@ button.write {
     grid-column: 1 / -1;
   }
   #review {
-    flex: none;
-    flex-direction: row;
-    align-items: center;
-    padding: 5px;
-  }
-  #review > div button {
-    flex: none;
-    padding: 0 12px;
-  }
-  #dock[data-mode="review"] {
-    left: calc(var(--l) + 164px);
-    width: auto;
-    min-height: 0;
-    align-items: flex-end;
+    left: auto;
+    right: 62px;
+    bottom: 2px;
+    transform: none;
   }
   #vchip {
     left: calc(var(--l) + 164px);
@@ -1363,6 +1434,11 @@ th {
 }
 .nudge button {
   padding: 0;
+  /* a long press is for moving, not for scrolling or selecting text */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .tray {
   margin: 8px 0 22px;
@@ -1429,6 +1505,10 @@ th {
   width: auto;
   min-width: 0;
   font-weight: 600;
+}
+.holdtip {
+  margin: 0 0 12px;
+  font-size: 14px;
 }
 </style>
 <style>
@@ -1827,11 +1907,12 @@ dialog label {
 <div id="viewbar" class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
 <button id="org" class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
 <div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add furniture</button></div>
-<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add furniture</button><button data-open="show">Names and outlines</button><button data-open="pics">Pictures and views</button><button id="dtips">Tips</button></div></div>
-<div id="review" class="float" data-when="review"><button id="rvmsg"></button><div><button id="keepit" class="main">Keep it</button><button id="another">Try another</button><button id="putback">Put it back</button></div></div>
+<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add furniture</button><button data-open="show">Names and outlines</button><button data-open="case">Showcase</button></div></div>
+<div id="review" class="float" role="group" aria-label="Suggested arrangement" hidden><span>Suggestion</span><button id="another">Try another</button><button id="putback">Put it back</button><button id="rvno" aria-label="Hide these buttons"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 </div>
 <p id="tip"></p>
-<div id="barebar" class="float" role="group" aria-label="Clean view" hidden><button id="baresnap">Save picture</button><button id="bareview">Save view</button><button id="bareoff" class="main">Show buttons</button></div>
+<div id="barebar" class="float" role="group" aria-label="Showcase" hidden><button id="barespin">Spin</button><button id="barerec">Video</button><button id="baresnap">Picture</button><button id="bareoff">Show UI</button></div>
+<div id="recbar" class="float" hidden><i aria-hidden="true"></i><span id="recmsg"></span><button id="recstop">Cancel</button></div>
 <div id="sel" class="float" hidden></div>
 <div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
 <div id="phead"><h2 id="ptitle"></h2><button id="pclose" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1846,10 +1927,11 @@ dialog label {
 </section>
 <section data-pane="chk"><div id="tres"></div><div class="slot"></div><div class="foot" id="fixrow"><button class="write" id="fix"></button></div></section>
 <section data-pane="arr"><p class="soft">Check what you care about. Everything that isn’t locked may move, and Undo brings it back.</p>
+ <p class="soft">Each piece also has its own rules, such as how much of it can be blocked. Tap it in the room, then <b>Placement rules</b>.</p>
  <h3>What matters to you</h3><div id="ogoals"></div><h3>Options</h3><div id="oopts"></div>
 <details id="locks"><summary></summary><p class="soft">Checked things stay put when you load a layout, reset or rearrange.</p><div></div></details>
 
-  <details><summary>Always on</summary><p class="soft"><small> no blocked doors, drawers or shelves; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the <span data-nm="wp">Whirlpool</span> can go on the short cabinet; the <span data-nm="ch">chair</span> keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
+  <details><summary>Always on</summary><p class="soft"><small> no blocked doors; no piece blocked more than its own rules allow; nothing touches the slanted ceiling; fridges aren’t stacked on fridges, or file cabinets on file cabinets; only the <span data-nm="wp">Whirlpool</span> can go on the short cabinet; the <span data-nm="ch">chair</span> keeps its back to a wall; locked things never move, and nothing stands in front of the bulletin board while it’s locked. Outlets can be blocked, and low things can stand under the light switch.</small></p></details>
  
  <div class="slot"></div>
  <div class="foot"><button type="button" class="write" id="relay">Organize the room</button><button type="button" id="again" hidden>Try another</button></div></section>
@@ -1870,9 +1952,10 @@ dialog label {
  <p id="wfk" hidden></p>
  <p class="soft">The room’s own measurements always show in the top-down view.</p>
 </section>
-<section data-pane="pics">
- <div class="row"><button type="button" id="gobare" class="main">Hide the buttons</button><button type="button" id="snap">Save a picture</button></div>
- <p class="soft">The picture shows the room the way it is now, without any buttons.</p>
+<section data-pane="case">
+ <p class="soft">Show this layout to someone, starting from the angle you’re looking at now.</p>
+ <div class="pick"><button type="button" id="spin">Spin the room</button><button type="button" id="record">Record a video</button><button type="button" id="snap">Save a picture</button><button type="button" id="gobare">Hide UI</button></div>
+ <p class="soft">The video is one full turn in 3D and takes 12 seconds. Turn names on or off first under Names and outlines.</p>
  <h3>Saved views</h3><div id="views"></div>
  <div class="row"><button type="button" id="saveview">Save this view</button></div>
  <p class="soft">A view remembers the angle and what’s showing. It works with any layout.</p>
@@ -1889,11 +1972,11 @@ dialog label {
  <details><summary>Outlets</summary><p class="soft">Tap an outlet in the room to move or remove it.</p><div class="row"><button type="button" id="addout">Add an outlet</button></div></details>
  <details><summary>Still to confirm</summary>
  <ol class="ask">
- <li><b>Window 2 position.</b> I drew it 4" from wall A, at the same height as window 1. You said it can be blocked, so this only affects the drawing.</li>
+ <li><b>Window 2 position.</b> I drew it 4" from the closet wall, at the same height as window 1. You said it can be blocked, so this only affects the drawing.</li>
  <li><b>Window 1 height.</b> Its bottom edge works out to 52¼" (94" ceiling, less the 8½" drop, less the 33¼" window).</li>
- <li><b>Outlet positions.</b> I drew one under the light switch and one centered under each window. Measure the wall D one first, since the fridges depend on it, then tap each outlet to correct it.</li>
- <li><b>Room door hinge.</b> I drew it 6" from wall A. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from wall A, under the switch.</li>
- <li><b>Wall B ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
+ <li><b>Outlet positions.</b> I drew one under the light switch and one centered under each window. Measure the one on the door wall first, since the fridges depend on it, then tap each outlet to correct it.</li>
+ <li><b>Room door hinge.</b> I drew it 6" from the closet wall. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from the closet wall, under the switch.</li>
+ <li><b>Far wall ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
  </ol></details>
  <details><summary>Furniture sizes, in inches</summary>
  <p class="soft">Tap a name to correct its size.</p>
@@ -2080,13 +2163,13 @@ const OUTLETS = [
 // wall-mounted: p = distance along the wall, top = gap below the ceiling
 const BOARD = { wall: "W", p: 51.5, w: 36, h: 24, top: 23.5, lock: true };
 const RF = [
-  ["L", "Room length (walls A and C)"],
-  ["W", "Room width (walls B and D)"],
+  ["L", "Room length, from the door wall to the far wall"],
+  ["W", "Room width, from the closet wall to the slanted wall"],
   ["H", "Ceiling height"],
-  ["sd", "Slant starts from wall C"],
-  ["sh", "Slant drop at wall C"],
-  ["lip", "Wall B ledge sticks out"],
-  ["lipH", "Wall B ledge height", 1],
+  ["sd", "Slant starts this far from the slanted wall"],
+  ["sh", "Slant drop at the slanted wall"],
+  ["lip", "Far wall ledge sticks out"],
+  ["lipH", "Far wall ledge height", 1],
   ["closet", "Closet doorway"],
   ["cdw", "Each closet door"],
   ["ci", "Closet inside width"],
@@ -2094,12 +2177,12 @@ const RF = [
   ["rod", "Closet rod height"],
   ["entry", "Room door + switch"],
   ["dw", "Room door width"],
-  ["dh", "Room door hinge from wall A", 1],
+  ["dh", "Room door hinge from the closet wall", 1],
   ["trim", "Door frame past the opening", 1],
   ["swh", "Light switch height"],
-  ["w1", "Window 1 from wall D"],
+  ["w1", "Window 1 from the door wall"],
   ["w1w", "Window 1 width"],
-  ["w2", "Window 2 from wall A", 1],
+  ["w2", "Window 2 from the closet wall", 1],
   ["w2w", "Window 2 width"],
   ["winH", "Window height"],
   ["sill", "Window bottom from floor", 1],
@@ -2140,7 +2223,7 @@ ITEMS.find((i) => i.id === "sL").pri = 2; // 2 = used often, 1 = sometimes, 0 = 
 const PRE = {
   rec: {
     n: "Recommended",
-    t: "The shoe rack is the first thing inside the door, under the light switch, with the chair right beside it and the bulletin board above them. The Magic Chef stands by the outlet under window 1, next to the Whirlpool on the short cabinet. The white drawers are stacked, and both metal shelves run straight along wall B. The bin stack is emptied onto the shelves.",
+    t: "The shoe rack is the first thing inside the door, under the light switch, with the chair right beside it and the bulletin board above them. The Magic Chef stands by the outlet under window 1, next to the Whirlpool on the short cabinet. The white drawers are stacked, and both metal shelves run straight along the far wall. The bin stack is emptied onto the shelves.",
     p: (L, W, R) => {
       const d = R.dh + R.dw + R.trim + 0.25;
       return {
@@ -2182,7 +2265,7 @@ const PRE = {
   },
   flr: {
     n: "Both fridges on the floor",
-    t: "Both fridges stand by the light switch outlet, starting under the switch. The shoe rack and chair sit together just around the corner on wall C.",
+    t: "Both fridges stand by the light switch outlet, starting under the switch. The shoe rack and chair sit together just around the corner on the slanted wall.",
     p: (L, W, R) => {
       const d = R.dh + R.dw + R.trim + 0.25;
       return {
@@ -2666,10 +2749,10 @@ let tab = "layout",
 const L = () => S.room.L - S.room.lip,
   R = () => S.room;
 const wall = {
-  N: "Wall A (closet)",
-  E: "Wall B (facing the room door)",
-  S: "Wall C (slant and window 1)",
-  W: "Wall D (room door)",
+  N: "Closet wall",
+  E: "Far wall",
+  S: "Slanted wall",
+  W: "Door wall",
 };
 // What things are called. Renaming something changes its name everywhere it is mentioned.
 
@@ -2729,14 +2812,17 @@ function setName(o, v) {
   }
   return true;
 }
-// layouts store their own copy of every item, but a name belongs to the item, not to a layout
+// layouts store their own copy of every item, but its name and rules belong to the item, not to a layout
 const keepNames = (from) => {
   for (const i of S.items) {
     const k = from.find((x) => x.id === i.id);
     if (k) {
       i.name = k.name;
       i.lab = k.lab;
-      // so does being deleted
+      // so do its placement rules, and being deleted
+      for (const r of OWN_RULES)
+        if (k[r] === undefined) delete i[r];
+        else i[r] = k[r];
       delete i.gone;
       if (k.gone) Object.assign(i, { gone: 1, on: false });
     }
@@ -2769,22 +2855,7 @@ const boardBox = (d = 24, b = S.board) =>
 const hitsBoard = (i, b) =>
   !inCloset(i) && (base(i)?.h || 0) + i.h > boardZ() + 0.01 && ov(box(i), boardBox(24, b)) > 0;
 const boardSpan = (w) => ({ W: [R().entry, R().W], E: [0, R().W], N: [R().closet, L()], S: [0, L()] })[w];
-const boardWhere = () => {
-  const b = S.board,
-    al = b.wall === "N" || b.wall === "S";
-  return (
-    wall[b.wall] +
-    ". " +
-    ft(b.p) +
-    " from wall " +
-    (al ? "D" : "A") +
-    ", " +
-    inch(b.top) +
-    " below the ceiling, so its bottom edge is " +
-    inch(boardZ()) +
-    " up."
-  );
-};
+const boardWhere = () => `On the ${wall[S.board.wall].toLowerCase()}, ${inch(boardZ())} off the floor.`;
 let work = null;
 const U = () => work || S.items; // the solver swaps in a scratch copy
 const by = (id, l = U()) => l.find((i) => i.id === id);
@@ -2809,25 +2880,6 @@ const base = (i) => {
   const b = box(i);
   return U().find((o) => o.on && o.kind === "file" && o.h < 40 && ov(b, box(o)) >= 0.85 * b.w * b.h) || null;
 };
-const CLR = {
-  fridge: [19, 0.05],
-  file: [18, 0.05],
-  drawer: [17, 0.05],
-  metal: [18, 0.35],
-  black: [18, 0.35],
-  shoe: [14, 0.35],
-  bins: [12, 0.6],
-  box: [12, 0.6],
-  unit: [18, 0.35],
-  cab: [18, 0.05],
-  chair: [20, 0.05],
-  fold: [10, 0.6],
-  tall: [10, 0.6],
-};
-const clr = (i) => {
-  const c = CLR[i.kind] || CLR.box;
-  return i.cl == null ? c : [i.cl, i.cl >= 15 ? 0.05 : c[1]];
-};
 function front(i, c) {
   const b = box(i);
   return i.r === 0
@@ -2848,9 +2900,56 @@ const overWin = (b, top) => {
   const q = R();
   return top > q.sill + 1 && q.W - b.y - b.h < q.sd && ov(b, { x: q.w1, y: q.W - q.sd, w: q.w1w, h: q.sd });
 };
-// Finds problems: overlaps, blocked doors, shelves and windows.
+// What each piece of furniture allows in front of it, and what can stand in the way.
+//
+// Every kind starts with a sensible rule, and people can change it for one piece on its card. A rule belongs to
+// the piece, not to a layout: see keepNames in core/names.js.
 
-// share of a unit's front that other things stand in
+const OWN_RULES = ["blk", "okm", "mv", "cl", "pri"];
+// kind: [open floor needed in front, share of the front that can be blocked]
+const CLR = {
+  fridge: [19, 0.05],
+  file: [18, 0.05],
+  drawer: [17, 0.05],
+  metal: [18, 0.35],
+  black: [18, 0.35],
+  shoe: [14, 0.35],
+  bins: [12, 0.6],
+  box: [12, 0.6],
+  unit: [18, 0.35],
+  cab: [18, 0.05],
+  chair: [20, 0.05],
+  fold: [10, 0.6],
+  tall: [10, 0.6],
+};
+// "None" leaves a little slack, so an inch of overlap isn't a problem
+const CLEAR = 0.05;
+const clr = (i) => {
+  const [c, t] = CLR[i.kind] || CLR.box,
+    d = i.cl ?? c;
+  return [d, i.blk ?? (i.cl >= 15 ? CLEAR : t)];
+};
+const easyMove = (i) => !!(i.mv ?? i.kind === "chair"),
+  movable = () => S.items.filter((i) => i.on && easyMove(i)),
+  allowText = (t) => (t <= CLEAR ? "None of it" : t >= 1 ? "All of it" : `Up to ${Math.round(t * 100)}%`);
+// standing right in front of a piece that allows it, with its back against that piece
+const leansOn = (i, l = U()) =>
+  easyMove(i) &&
+  l.find(
+    (o) =>
+      o !== i &&
+      o.on &&
+      o.okm &&
+      !inCloset(o) &&
+      o.r === i.r &&
+      gapOf(box(i), box(o)) <= 2 &&
+      ov(front(o, clr(o)[0]), box(i)),
+  );
+// a chair needs something behind it: a wall, or a piece that lets it stand there
+const backed = (i, l) => backGap(i) <= 2 || !!leansOn(i, l);
+
+// share of a piece's front that other things stand in. f is what counts against its rule, all is everything there,
+// and shift lists the easy-to-move things that don't count because this piece allows them
 function cover(i, on) {
   const z = front(i, clr(i)[0]),
     b = box(i),
@@ -2858,29 +2957,112 @@ function cover(i, on) {
     side = i.r % 180,
     len = side ? z.h : z.w,
     st = side ? z.y : z.x,
-    seg = [],
-    who = [];
+    who = [],
+    shift = [],
+    fixed = [],
+    loose = [];
   for (const o of on) {
     if (o === i || s === o || inCloset(o)) continue;
     const q = box(o);
     if (!ov(z, q) || base(o) === i || ov(b, q)) continue;
-    seg.push(side ? [q.y, q.y + q.h] : [q.x, q.x + q.w]);
-    who.push(o.name);
+    const ok = i.okm && easyMove(o);
+    (ok ? loose : fixed).push(side ? [q.y, q.y + q.h] : [q.x, q.x + q.w]);
+    (ok ? shift : who).push(o.name);
   }
-  let n = 0,
-    e = st;
-  seg
-    .sort((p, q) => p[0] - q[0])
-    .forEach(([p, q]) => {
-      p = Math.max(p, e);
-      q = Math.min(q, st + len);
-      if (q > p) {
-        n += q - p;
-        e = q;
-      }
-    });
-  return { f: n / len, who };
+  const share = (seg) => {
+    let n = 0,
+      e = st;
+    seg
+      .sort((p, q) => p[0] - q[0])
+      .forEach(([p, q]) => {
+        p = Math.max(p, e);
+        q = Math.min(q, st + len);
+        if (q > p) {
+          n += q - p;
+          e = q;
+        }
+      });
+    return n / len;
+  };
+  const f = share(fixed);
+  return { f, all: loose.length ? share([...fixed, ...loose]) : f, who, shift };
 }
+const andList = (l) =>
+  l.length < 3 ? l.join(" and ") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
+
+// What the card says: anything about this piece you can't see from above, then how clear its front is.
+function itemSays(i) {
+  const s = base(i),
+    say = [];
+  if (inCloset(i)) return "In the closet.";
+  if (s) say.push(`On top of the ${midName(s)}.`);
+  const gap = backGap(i);
+  if (leansOn(i)) say.push(`Against the front of the ${midName(leansOn(i))}.`);
+  else if (gap > 0.6 && !s) say.push(`${inch(gap)} out from the wall behind it.`);
+  const [c, tol] = clr(i),
+    { f, all, who, shift } = cover(
+      i,
+      S.items.filter((k) => k.on),
+    );
+  if (tol >= 1) say.push("Anything can stand in front of it.");
+  else if (oob(front(i, c)))
+    say.push(`It’s too close to the wall in front of it. It needs ${inch(c)} of open floor.`);
+  else {
+    if (f > CLEAR)
+      say.push(
+        `${andList(who)} ${who.length > 1 ? "block" : "blocks"} ${Math.round(f * 100)}% of its front. ` +
+          (tol <= CLEAR ? "You want it all clear." : `You allow up to ${Math.round(tol * 100)}%.`),
+      );
+    if (shift.length && all > CLEAR) say.push(`${andList(shift)} would need to move before you use it.`);
+    if (all <= CLEAR) say.push("Nothing blocks its front.");
+  }
+  return say.join(" ");
+}
+function rulesForm(i) {
+  const [c, tol] = clr(i),
+    // whatever it starts with is always one of the choices
+    picks = [...new Set([CLEAR, 0.25, 0.35, 0.5, 0.75, 1, tol])].sort((a, b) => a - b),
+    others = movable().filter((k) => k !== i),
+    tick = (k, on, t, sub) =>
+      `<label class="set"><input type="checkbox" data-rule="${k}" ${on ? "checked" : ""}><span>${t}<small>${esc(sub)}</small></span></label>`;
+  return `<label class="use">How much of its front can be blocked<select data-rule="blk">${picks.map((p) => `<option value="${p}" ${p === tol ? "selected" : ""}>${allowText(p)}</option>`).join("")}</select></label>
+ ${
+   tol < 1
+     ? tick(
+         "okm",
+         i.okm,
+         "OK if I have to move something first",
+         others.length
+           ? `Only things marked easy to move: ${andList(others.map((k) => k.name))}.`
+           : "Only things marked easy to move. Nothing else in the room is yet.",
+       ) +
+       `<label class="use">Open floor it needs in front<input data-rule="cl" value="${esc(inch(c))}"></label>`
+     : ""
+ }
+ ${tick("mv", easyMove(i), "Easy to move", "It can stand in front of anything that allows it.")}
+ <label class="use">How often it’s used<select id="pri" data-rule="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label>`;
+}
+function setRule(i, e) {
+  const k = e.dataset.rule;
+  if (!k) return;
+  let v = e.type === "checkbox" ? e.checked : k === "cl" ? parse(e.value) : +e.value;
+  if (k === "cl" && !(v >= 0 && v <= 60)) {
+    e.value = inch(clr(i)[0]);
+    return;
+  }
+  // stacked drawers share one front
+  const l = k !== "pri" && k !== "mv" && stacked()?.includes(i) ? stacked() : [i];
+  push();
+  for (const x of l) {
+    // changing the floor it needs leaves the share alone
+    if (k === "cl") x.blk = clr(x)[1];
+    x[k] = v;
+  }
+  save();
+  all();
+}
+// Finds problems: overlaps, blocked doors, shelves and windows.
+
 function check() {
   const out = [],
     on = U().filter((i) => i.on),
@@ -2965,7 +3147,7 @@ function check() {
         "The switch is " + inch(R().swh) + " up. Only lower things fit under it.",
         [i.id],
       );
-    if (i.kind === "chair" && backGap(i) > 2)
+    if (i.kind === "chair" && !backed(i))
       add(
         "bad",
         i.name + " needs its back to a wall",
@@ -2973,7 +3155,7 @@ function check() {
         [i.id],
       );
     const [c, tol] = clr(i);
-    if (oob(front(i, c))) {
+    if (tol < 1 && oob(front(i, c))) {
       add(
         "bad",
         i.name + " faces a wall",
@@ -2990,7 +3172,9 @@ function check() {
         who.join(" and ") +
           (who.length > 1 ? " cover " : " covers ") +
           Math.round(f * 100) +
-          "% of its front.",
+          "% of its front. " +
+          (tol <= CLEAR ? "You want it all clear." : "You allow up to " + Math.round(tol * 100) + "%.") +
+          " Move something, or tap it and change its rules.",
         [i.id],
       );
   }
@@ -3051,7 +3235,7 @@ function where(i) {
   return (
     wall[w] +
     ". " +
-    (al ? ft(b.x) + " from wall D" : ft(b.y) + " from wall A") +
+    (al ? ft(b.x) + " from the door wall" : ft(b.y) + " from the closet wall") +
     (gap > 0.6
       ? ", " + inch(gap) + " out from the wall behind it"
       : w === "E" && R().lip
@@ -3307,7 +3491,7 @@ function draw() {
         S: [x, W + WALL + 3.6],
       }[o.wall],
       on = sel === "o:" + n;
-    outs += `<g class="it" data-i="o:${n}" tabindex="0" role="button" aria-label="Outlet on ${WALLS[o.wall].replace("W", "w")}, ${esc(ft(o.p))}"><circle cx="${ox}" cy="${oy}" r="6.5" fill="transparent"/><circle cx="${ox}" cy="${oy}" r="${on ? 3.6 : 2.7}" fill="#f5df3d" stroke="${on ? "var(--blue)" : "#15171c"}" stroke-width="${on ? 1.2 : 0.6}"/><path d="M${ox - 0.9} ${oy - 1.1}v2.2M${ox + 0.9} ${oy - 1.1}v2.2" stroke="#15171c" stroke-width=".6"/></g>`;
+    outs += `<g class="it" data-i="o:${n}" tabindex="0" role="button" aria-label="Outlet on the ${onWall(o.wall)}, ${esc(ft(o.p))}"><circle cx="${ox}" cy="${oy}" r="6.5" fill="transparent"/><circle cx="${ox}" cy="${oy}" r="${on ? 3.6 : 2.7}" fill="#f5df3d" stroke="${on ? "var(--blue)" : "#15171c"}" stroke-width="${on ? 1.2 : 0.6}"/><path d="M${ox - 0.9} ${oy - 1.1}v2.2M${ox + 0.9} ${oy - 1.1}v2.2" stroke="#15171c" stroke-width=".6"/></g>`;
   });
   {
     const b = S.board,
@@ -3464,6 +3648,21 @@ function draw() {
           "</g>";
       }
     }
+  // the floor the picked piece needs in front, in red if more of it is blocked than its rule allows
+  const pk = !room && fur !== "none" && S.items.find((i) => i.id === sel && i.on && !inCloset(i));
+  if (pk && clr(pk)[1] < 1) {
+    const [c, tol] = clr(pk),
+      z = front(pk, c),
+      x = Math.max(0, z.x),
+      y = Math.max(0, z.y),
+      over =
+        oob(z) ||
+        cover(
+          pk,
+          S.items.filter((i) => i.on),
+        ).f > tol;
+    outs += `<rect id="frontz" class="${over ? "over" : ""}" pointer-events="none" x="${x}" y="${y}" width="${Math.max(0, Math.min(L(), z.x + z.w) - x)}" height="${Math.max(0, Math.min(R().W, z.y + z.h) - y)}" fill="none" stroke="var(--${over ? "red" : "blue"})" stroke-width=".8" stroke-dasharray="2.4 1.8"/>`;
+  }
   if (!room && fur !== "none" && cfg("loose") && S.items.some((i) => i.on)) {
     const z = shoePatch(S.items),
       v = z.h > z.w;
@@ -3521,7 +3720,7 @@ function insets() {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
     },
-    // in 3D the card for an item, and the one after Organize, float over the room so that it never moves
+    // in 3D the card for an item floats over the room so that it never moves
     fixed = view === "3d",
     card = at("right") || (!fixed && at("sel")) || null,
     dock = at("dock"),
@@ -3533,7 +3732,7 @@ function insets() {
           l: (card && view === "plan" ? top : at("tabs")).right - s.left + 8,
           r: Math.max(card ? s.right - card.left + 10 : 0, 136),
           t: 8,
-          b: at("vchip") ? s.bottom - at("vchip").top + 6 : review && !fixed ? s.bottom - dock.top + 6 : 12,
+          b: at("vchip") ? s.bottom - at("vchip").top + 6 : 12,
         };
   if (small.matches)
     return {
@@ -3554,7 +3753,7 @@ function insets() {
       (at("vchip") || (keep && !beside ? keep : top.top > at("tabs").top + 20 ? top : at("tabs"))).bottom -
       s.top +
       8,
-    b: s.bottom - dock.top + 12,
+    b: s.bottom - (fixed ? dock.top : (at("review")?.top ?? dock.top)) + 12,
   };
 }
 // draw into the uncovered part, and let the picture run on behind the controls
@@ -5433,6 +5632,7 @@ $("reset").onclick = () => {
   for (const i of it) if (!has(S.items, i)) S.items.push({ ...i, on: false });
   for (const x of bx) if (!has(S.boxes, x)) S.boxes.push({ ...x, u: null });
   sel = null;
+  review = null;
   $("res").innerHTML = "";
   S.pre =
     Object.keys(PRE).find((k) => {
@@ -5523,24 +5723,119 @@ let renaming = false;
     drawSel();
   });
 }
+// The arrows on a card: a tap moves one inch, and holding one keeps moving until you let go.
+
+// what the arrows on the open card move. Each card sets it: right and down (or up, for an outlet) in inches
+let nudge = null;
+// In 3D the arrows go the way they point on the screen, to the nearest wall direction
+function asSeen(x, y) {
+  if (view !== "3d") return [x, y];
+  const q = Math.round(cam.a / (Math.PI / 2)) * (Math.PI / 2),
+    s = Math.round(Math.sin(q)),
+    c = Math.round(Math.cos(q));
+  return [x * c + y * s, y * c - x * s];
+}
+{
+  const card = $("sel"),
+    WAIT = 350,
+    EVERY = 70;
+  let timer = 0,
+    began = 0,
+    ended = -1e4,
+    pointer = null,
+    moved = false;
+  const step = (by) => {
+    const was = snapS();
+    nudge(...by.map((n) => n * (performance.now() - began > 1200 ? 2 : 1)));
+    sync();
+    if (snapS() === was) return; // it has reached a wall
+    // the whole hold is one step to undo
+    if (!moved) {
+      past.push(was);
+      if (past.length > 60) past.shift();
+      fut = [];
+      moved = true;
+    }
+    // the card is left alone until the end, because redrawing it would let go of the button
+    view === "plan" ? draw() : draw3();
+    timer = setTimeout(step, EVERY, by);
+  };
+  const stop = (e) => {
+    if (pointer === null || (e?.pointerId !== undefined && e.pointerId !== pointer)) return;
+    clearTimeout(timer);
+    pointer = null;
+    if (!began) return;
+    began = 0;
+    ended = performance.now();
+    if (!moved) return;
+    S.pre = null;
+    save();
+    all();
+  };
+  card.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest("[data-n]");
+    if (!b || e.button || running || !nudge || pointer !== null) return;
+    pointer = e.pointerId;
+    moved = false;
+    timer = setTimeout(() => {
+      began = performance.now();
+      step(b.dataset.n.split(",").map(Number));
+    }, WAIT);
+  });
+  for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, stop);
+  document.addEventListener("visibilitychange", () => stop());
+  // picking something low in the room opens the card under your finger, and the end of that tap isn't meant for it
+  let onCard = false;
+  addEventListener("pointerdown", (e) => (onCard = card.contains(e.target)), true);
+  addEventListener(
+    "click",
+    (e) => {
+      if (onCard || !e.detail || !card.contains(e.target)) return;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true,
+  );
+  // letting go also counts as a click, which would move it one more inch
+  card.addEventListener(
+    "click",
+    (e) => {
+      if (performance.now() - ended > 400) return;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true,
+  );
+  // opening a part of the card brings what's inside it into view, and the room moves clear of the taller card
+  card.addEventListener("click", (e) => {
+    const d = e.target.closest("summary")?.parentNode;
+    if (!d) return;
+    requestAnimationFrame(() => {
+      if (d.open) d.scrollIntoView({ block: "nearest" });
+      if (view === "plan") draw();
+    });
+  });
+  card.addEventListener("contextmenu", (e) => e.target.closest("[data-n]") && e.preventDefault());
+}
+const HOLD = '<p class="soft holdtip">Tap for 1 inch, or hold to keep moving.</p>';
 // Outlets: where they are, moving them along the walls, and their card.
 //
-// p = distance along the wall, from wall A on walls B and D, and from wall D on walls A and C.
+// p = distance along the wall: from the closet wall on the far and door walls, and from the door wall on the others.
 // On the card everything is said as you see it facing the wall: left, right, up and down.
 
 const outletSpan = (w) => ({ W: [doorEnd(), R().W], E: [0, R().W], N: [R().closet, L()], S: [0, L()] })[w],
   outletAt = (o) =>
     ({ W: { x: 0, y: o.p }, E: { x: L(), y: o.p }, N: { x: o.p, y: 0 }, S: { x: o.p, y: R().W } })[o.wall],
   outletZ = (o) => o.z ?? 13,
-  WALLS = { N: "Wall A", E: "Wall B", S: "Wall C", W: "Wall D" };
+  onWall = (w) => wall[w].toLowerCase();
 const outletOf = (id) => (id?.startsWith("o:") ? S.outs[+id.slice(2)] : null);
 // facing a wall: how long it is, which walls its ends meet, and whether p runs from the left or the right
 const facing = (w) =>
   ({
-    N: { len: L() + R().lip, left: "D", right: "B", flip: false },
-    E: { len: R().W, left: "A", right: "C", flip: false },
-    S: { len: L() + R().lip, left: "B", right: "D", flip: true },
-    W: { len: R().W, left: "C", right: "A", flip: true },
+    N: { len: L() + R().lip, left: "W", right: "E", flip: false },
+    E: { len: R().W, left: "N", right: "S", flip: false },
+    S: { len: L() + R().lip, left: "E", right: "W", flip: true },
+    W: { len: R().W, left: "S", right: "N", flip: true },
   })[w];
 const fromLeft = (o) => (facing(o.wall).flip ? facing(o.wall).len - o.p : o.p);
 function setOutlet(o, left, z = outletZ(o)) {
@@ -5589,19 +5884,19 @@ function wallPicture(o) {
     s = rect(q.w2, q.w2w, q.sill, top, glass) + name(q.w2, q.w2w, (q.sill + top) / 2, "Window 2");
   const x = fromLeft(o),
     y = H - outletZ(o);
-  return `<svg id="owallpic" viewBox="-1 -1 ${f.len + 2} ${H + 2}" role="img" aria-label="${WALLS[o.wall]}, seen facing it"><rect width="${f.len}" height="${H}" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>${s}<circle cx="${x}" cy="${y}" r="5.5" fill="#f5df3d" stroke="var(--blue)" stroke-width="1.6"/><path d="M${x - 1.8} ${y - 2.2}v4.4M${x + 1.8} ${y - 2.2}v4.4" stroke="#15171c" stroke-width="1.2"/></svg>
- <p class="ends soft"><span>Wall ${f.left}</span><span>Wall ${f.right}</span></p>`;
+  return `<svg id="owallpic" viewBox="-1 -1 ${f.len + 2} ${H + 2}" role="img" aria-label="${wall[o.wall]}, seen facing it"><rect width="${f.len}" height="${H}" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>${s}<circle cx="${x}" cy="${y}" r="5.5" fill="#f5df3d" stroke="var(--blue)" stroke-width="1.6"/><path d="M${x - 1.8} ${y - 2.2}v4.4M${x + 1.8} ${y - 2.2}v4.4" stroke="#15171c" stroke-width="1.2"/></svg>
+ <p class="ends soft"><span>${wall[f.left]}</span><span>${wall[f.right]}</span></p>`;
 }
 function drawOutletSel(e, o) {
   e.hidden = false;
-  e.innerHTML = `<div class="hd"><h3>Outlet on ${WALLS[o.wall].replace("W", "w")}</h3><button data-a="d" class="main">Done</button></div>
- <div class="seg" role="group" aria-label="Which wall">${Object.entries(WALLS)
+  e.innerHTML = `<div class="hd"><h3>Outlet on the ${onWall(o.wall)}</h3><button data-a="d" class="main">Done</button></div>
+ <div class="seg" role="group" aria-label="Which wall">${Object.entries(wall)
    .map(
      ([k, n]) =>
-       `<button data-w="${k}" class="${k === o.wall ? "on" : ""}" aria-pressed="${k === o.wall}">${n}</button>`,
+       `<button data-w="${k}" class="${k === o.wall ? "on" : ""}" aria-pressed="${k === o.wall}" aria-label="${n}">${n.replace(" wall", "")}</button>`,
    )
    .join("")}</div>
- <p class="soft">Facing the wall. Drag the outlet, or use the arrows.</p>
+ <p class="soft">Facing the wall. Drag the outlet, or tap or hold the arrows.</p>
  <div id="opic">${wallPicture(o)}</div>
  <div class="nudge">${[
    ["-1,0", "←", "left"],
@@ -5619,6 +5914,15 @@ function drawOutletSel(e, o) {
     save();
     all();
   };
+  const redraw = () => {
+    $("opic").innerHTML = wallPicture(o);
+    $("opos").value = ft(fromLeft(o));
+    $("ohigh").value = ft(outletZ(o));
+  };
+  nudge = (x, z) => {
+    setOutlet(o, fromLeft(o) + x, outletZ(o) + z);
+    redraw();
+  };
   e.onchange = (v) => {
     const n = parse(v.target.value);
     if (v.target.id === "opos") n >= 0 ? change(() => setOutlet(o, n)) : (v.target.value = ft(fromLeft(o)));
@@ -5631,7 +5935,7 @@ function drawOutletSel(e, o) {
     if (b.dataset.n) {
       const [x, z] = b.dataset.n.split(",").map(Number),
         k = b.dataset.n;
-      change(() => setOutlet(o, fromLeft(o) + x, outletZ(o) + z));
+      change(() => nudge(x, z));
       e.querySelector(`[data-n="${k}"]`)?.focus({ preventScroll: true });
     } else if (b.dataset.w)
       change(() => {
@@ -5656,9 +5960,7 @@ function drawOutletSel(e, o) {
     const g = $("owallpic"),
       p = new DOMPoint(v.clientX, v.clientY).matrixTransform(g.getScreenCTM().inverse());
     setOutlet(o, Math.round(p.x * 2) / 2, Math.round((R().H - p.y) * 2) / 2);
-    pic.innerHTML = wallPicture(o);
-    $("opos").value = ft(fromLeft(o));
-    $("ohigh").value = ft(outletZ(o));
+    redraw();
     view === "plan" ? draw() : draw3();
   };
   pic.onpointerdown = (v) => {
@@ -5699,8 +6001,12 @@ function drawBoardSel(e) {
       dlg(
         "Edit " + (S.board.name || "bulletin board"),
         [
-          ["wall", "Wall", b.wall, { N: "Wall A", E: "Wall B", S: "Wall C", W: "Wall D" }],
-          ["p", "Distance from wall A (or from wall D, on walls A and C)", ft(b.p)],
+          ["wall", "Wall", b.wall, wall],
+          [
+            "p",
+            "Distance from the closet wall, or from the door wall if it’s on the closet or slanted wall",
+            ft(b.p),
+          ],
           ["w", "Width", b.w],
           ["h", "Height", b.h],
           ["top", "Gap below the ceiling", b.top],
@@ -5753,6 +6059,7 @@ function drawWireSel(e, i) {
   };
 }
 function drawSel() {
+  nudge = null;
   if (foundItem()) return drawFoundSel($("sel"), foundItem());
   if (sel?.startsWith("b:")) return drawBigSel($("sel"));
   if (sel?.startsWith("w:")) {
@@ -5770,18 +6077,14 @@ function drawSel() {
     sel = null;
   }
   $("sel").onchange = (e) => {
-    if (e.target.id !== "pri") return;
     const i = S.items.find((k) => k.id === sel);
-    push();
-    i.pri = +e.target.value;
-    save();
-    all();
+    if (i) setRule(i, e.target);
   };
   const i = S.items.find((k) => k.id === sel && k.on),
     e = $("sel");
   e.hidden = !i;
   if (!i) return;
-  const kept = e.dataset.for === i.id && e.querySelector("details")?.open;
+  const kept = e.dataset.for !== i.id ? [] : [...e.querySelectorAll("details[open]")].map((d) => d.className);
   e.dataset.for = i.id;
   e.innerHTML = `${cardHead(i.name, i.lock ? LK : "")}${
     stacked()?.includes(i)
@@ -5793,9 +6096,10 @@ function drawSel() {
           )
           .join("")}</div>`
       : ""
-  }<p class="soft">${esc(where(i))}</p>
+  }<p class="soft">${esc(itemSays(i))}</p>
  <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Turn</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x">Take out</button>${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}</div>
- <details ${kept ? "open" : ""}><summary>More</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div><button data-a="s">Edit or delete</button><label class="use">How often it’s used<select id="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : ""}${S.boxes
+ <details class="rules" ${kept.includes("rules") ? "open" : ""}><summary>Placement rules</summary>${rulesForm(i)}</details>
+ <details class="move" ${kept.includes("move") ? "open" : ""}><summary>Move or edit</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div>${i.lock ? "" : HOLD}<button data-a="s">Edit or delete</button></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : ""}${S.boxes
    .filter((x) => x.u === i.id)
    .map(
      (x) => `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
@@ -5803,6 +6107,10 @@ function drawSel() {
    .join("")}`;
   // stacked drawers move and lock as one, so those buttons act on the bottom unit and the top one follows
   const m = stacked()?.includes(i) ? stacked()[0] : i;
+  nudge = (x, y) => {
+    const [a, b] = asSeen(x, y);
+    place(m, m.x + a, m.y + b);
+  };
   e.onclick = (v) => {
     const b = v.target.closest("button");
     if (!b) return;
@@ -5811,7 +6119,7 @@ function drawSel() {
       all();
     } else if (b.dataset.n) {
       const [x, y] = b.dataset.n.split(",").map(Number);
-      act(() => place(m, m.x + x, m.y + y));
+      act(() => nudge(x, y));
     } else if (b.dataset.b) boxEdit(S.boxes.find((x) => x.id === b.dataset.b));
     else if (b.dataset.a === "d") {
       sel = null;
@@ -6225,8 +6533,19 @@ function shoePatch(l, n = 4) {
   const z = front(k, d);
   return k.r % 180 ? { ...z, h: Math.min(22, z.h) } : { ...z, w: Math.min(22, z.w) };
 }
-// Can a person 20" wide get from the door to within arm's reach (26") of every unit's front? Returns the ones they can't.
+// Which fronts a person can't get to, following each piece's rules: one that allows it can have easy things moved
+// out of the way first, and one that can be fully blocked doesn't need reaching
 function cutOff(l, extra = []) {
+  const no = unreached(l, extra).filter((i) => clr(i)[1] < 1);
+  if (!no.some((i) => i.okm)) return no;
+  const still = unreached(
+    l.filter((i) => !easyMove(i)),
+    extra,
+  );
+  return no.filter((i) => !i.okm || still.includes(i));
+}
+// Can a person 20" wide get from the door to within arm's reach (26") of every unit's front? Returns the ones they can't.
+function unreached(l, extra = []) {
   const st = 2,
     rad = 10,
     W = R().W,
@@ -6300,7 +6619,7 @@ function goalState(l) {
     win4: on.length ? !on.some((i) => covers(i, overWin)) : null,
     win3: on.length ? !on.some((i) => covers(i, overWin3)) : null,
     often: hi.length ? hi.every((i) => easy(i, on)) : null,
-    chw: ch.length ? ch.every((i) => backGap(i) <= 2) : null,
+    chw: ch.length ? ch.every((i) => backed(i, l)) : null,
     seat: ch.length && sh.length ? ch.some((i) => seatGap(i, on) <= 36) : null,
     coat: on.length ? rodLeft(l) >= 17 : null,
     loose: on.length ? shoesOk(l) : null,
@@ -6324,6 +6643,9 @@ async function solve(list, fresh, ms, opt = {}) {
   if (pairUp) {
     A.h += B.h;
     B.on = false;
+    // the pair is placed as one, by the stricter of their rules
+    A.blk = Math.min(clr(A)[1], clr(B)[1]);
+    A.okm = A.okm && B.okm;
   }
   const from = new Map(w.map((i) => [i.id, [i.x, i.y, i.r]])),
     isNew = (i) => fresh.has(i.id);
@@ -6338,13 +6660,13 @@ async function solve(list, fresh, ms, opt = {}) {
     if (S.board.lock && hitsBoard(i)) v += 1;
     for (const o of w) if (o.on && o !== i && ov(b, box(o)) && s !== o && base(o) !== i) v += 2;
     if (inCloset(i)) return v + (cfg("coat") && rodLeft(w) < 17 ? 1 : 0);
-    if (i.kind === "chair" && backGap(i) > 2) v += 1;
+    if (i.kind === "chair" && !backed(i)) v += 1;
     const c = clr(i);
     if (s && ((opt.noBase && !i.lock) || w.some((o) => o !== i && o.on && base(o) === s))) v += 1;
     if ((s ? s.h : 0) + i.h > ceilAt(b)) v += 2;
     if (ov(b, { x: 0, y: 0, w: q.closet, h: q.cdw })) v += 2;
     if (onDoor(b) || onSwitch(b, (s ? s.h : 0) + i.h)) v += 2;
-    if (oob(front(i, c[0]))) v += 2;
+    if (c[1] < 1 && oob(front(i, c[0]))) v += 2;
     else if (
       cover(
         i,
@@ -6383,7 +6705,7 @@ async function solve(list, fresh, ms, opt = {}) {
         if (g > 2 && g < 16) c += 5;
       }
     if (Math.hypot(b.x + b.w / 2 - e.x, b.y + b.h / 2 - e.y) < 44) c += 25;
-    if (cfg("chw") && backGap(i) > 2) c += 40;
+    if (cfg("chw") && !backed(i)) c += 40;
     return c;
   };
   const soft = (i) => {
@@ -6403,7 +6725,7 @@ async function solve(list, fresh, ms, opt = {}) {
           cover(
             i,
             w.filter((o) => o.on),
-          ).f;
+          ).all;
       if ((i.kind === "fridge" && cfg("fr2")) || (i.kind === "metal" && cfg("met")))
         for (const o of w)
           if (o !== i && o.on && o.kind === i.kind) {
@@ -6415,7 +6737,7 @@ async function solve(list, fresh, ms, opt = {}) {
           d = walk(i);
         if (p === 2) {
           const on = w.filter((o) => o.on);
-          c += d / 5 + (d > 66 ? 20 : 0) + (seen(i, on) ? 0 : 30) + 50 * (inCloset(i) ? 0 : cover(i, on).f);
+          c += d / 5 + (d > 66 ? 20 : 0) + (seen(i, on) ? 0 : 30) + 50 * (inCloset(i) ? 0 : cover(i, on).all);
         } else if (p === 0) c += Math.max(0, 75 - d) / 6;
       } else if (i.kind === "shoe") c += walk(i) / 30;
       if (i.kind === "chair") c += chairCost(i);
@@ -6484,6 +6806,14 @@ async function solve(list, fresh, ms, opt = {}) {
         ...o.filter((b) => b.y < -0.5).flatMap((b) => [b.x + b.w, b.x - i.w]),
       ]))
         if (x >= 0 && x + i.w <= q.ci + 0.01) out.push([x, -i.d - 0.5, 0]);
+    // easy things can stand against the front of a piece that allows it
+    if (easyMove(i))
+      for (const k of w)
+        if (k !== i && k.on && k.okm && !inCloset(k)) {
+          const z = front(k, i.d);
+          if (k.r % 180) out.push([z.x, z.y, k.r], [z.x, z.y + z.h - i.w, k.r]);
+          else out.push([z.x, z.y, k.r], [z.x + z.w - i.w, z.y, k.r]);
+        }
     if (i.id === "wp" && !opt.noBase)
       for (const k of w)
         if (k.on && k.kind === "file" && k.h < 40 && !w.some((z) => z !== i && z.on && base(z) === k)) {
@@ -6582,7 +6912,7 @@ async function solve(list, fresh, ms, opt = {}) {
     await new Promise((f) => setTimeout(f));
   }
   const loose = (i) => {
-    if ((i.kind === "chair" && backGap(i) > 2) || inCloset(i)) return 0;
+    if ((i.kind === "chair" && !backed(i)) || inCloset(i)) return 0;
     const b = box(i);
     let c = 0;
     for (const o of w)
@@ -6637,6 +6967,11 @@ async function solve(list, fresh, ms, opt = {}) {
     const ok = best.h === 0 && !check().some((x) => x.lv === "bad");
     if (pairUp) {
       A.h -= B.h;
+      for (const k of ["blk", "okm"]) {
+        const was = by("dA", list)[k];
+        if (was === undefined) delete A[k];
+        else A[k] = was;
+      }
       Object.assign(B, { on: true, x: A.x, y: A.y, r: A.r });
     }
     return { ok, items: w, score: best };
@@ -6903,14 +7238,14 @@ const more = (m) => {
   if (m.length)
     $("res").insertAdjacentHTML("beforeend", "<ul>" + m.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>");
 };
-// After Organize: keep the new arrangement, try another, or put everything back.
+// After Organize: the result is a suggestion. It goes into the room like any other change, and a small bar offers
+// another one or a way back for as long as it's useful. Nothing has to be decided, and everything else still works.
 
 let review = null;
-const reviewing = () => review && review.core === core();
-// runs the solver, and on success closes the panel so the result can be seen
-async function organize(another) {
+// a: true for a different result from last time. onBar: asked for from the bar, so the way back stays the same
+async function organize(another, onBar) {
   if (running) return;
-  const before = reviewing() ? review.before : snapS(),
+  const before = onBar && review ? review.before : snapS(),
     was = core();
   push();
   const ok = await relayout([], "", another);
@@ -6919,7 +7254,7 @@ async function organize(another) {
   save();
   lastSel = sel;
   if (ok && core() !== was) {
-    review = { before, core: core() };
+    review = { before, start: S.start };
     sel = null;
     if (view === "inv") view = "3d";
     setPane("");
@@ -6932,28 +7267,46 @@ async function organize(another) {
 }
 $("again").onclick = () => organize(true);
 $("relay").onclick = () => organize();
-$("another").onclick = () => organize(true);
-$("keepit").onclick = () => {
-  // if this began as one of your own layouts, offer its name, so keeping it updates that layout
-  const n = JSON.parse(review.before).n?.n;
-  askName(true, saved.some((x) => x.name === n) ? n : "");
-};
+$("another").onclick = () => organize(true, true);
+// back to the layout from before the suggestion. Names, rules and outlets changed since then stay
 $("putback").onclick = () => {
   if (running || !review) return;
   push();
+  const { items, boxes, outs } = S,
+    name = S.board.name;
   unsnap(review.before);
+  keepNames(items);
+  S.outs = outs;
+  if (name) S.board.name = name;
+  const has = (l, x) => l.some((k) => k.id === x.id);
+  for (const i of items) if (!has(S.items, i)) S.items.push({ ...i, on: false });
+  for (const x of boxes) if (!has(S.boxes, x)) S.boxes.push({ ...x, u: null });
   review = null;
+  sel = null;
   save();
   all();
 };
-$("rvmsg").onclick = () => setPane("chk", $("rvmsg"));
+$("rvno").onclick = () => {
+  review = null;
+  all();
+};
+// saving it offers the name of the layout it began as, if that was one of yours
+const suggestedName = () => {
+  if (!review) return undefined;
+  const n = JSON.parse(review.before).n?.n;
+  return saved.some((x) => x.name === n) ? n : "";
+};
 function drawReview() {
-  if (review && !reviewing()) review = null;
-  if (!review) return;
-  const n = [...S.test.rules, ...S.test.goals].filter((x) => x.f.length).length;
-  $("rvmsg").innerHTML =
-    TI(!n) +
-    `<span>New arrangement, ${n ? n + (n > 1 ? " things" : " thing") + " to fix" : "all good"}</span>`;
+  if (review) {
+    const o = JSON.parse(review.before);
+    // it has been undone, saved, or replaced by another layout
+    if (
+      review.start !== S.start ||
+      coreOf({ items: o.i, boxes: o.b, board: o.w || S.board }, o.k ?? cfg("stk")) === core()
+    )
+      review = null;
+  }
+  $("review").hidden = !review;
 }
 // What happens when an item is added.
 
@@ -7369,7 +7722,23 @@ const sig = () =>
   JSON.stringify([
     S.items
       .filter((i) => i.on)
-      .map((i) => [i.id, +i.x.toFixed(1), +i.y.toFixed(1), i.r, i.w, i.d, i.h, i.lock, i.pri, i.pw, i.name]),
+      .map((i) => [
+        i.id,
+        +i.x.toFixed(1),
+        +i.y.toFixed(1),
+        i.r,
+        i.w,
+        i.d,
+        i.h,
+        i.lock,
+        i.pri,
+        i.blk,
+        i.okm,
+        i.mv,
+        i.cl,
+        i.pw,
+        i.name,
+      ]),
     S.board,
     S.outs,
     S.boxes,
@@ -8055,7 +8424,7 @@ async function saveAs(name) {
 $("svnow").onclick = () => {
   const c = currentSave();
   if (c) saveAs(c.name);
-  else askName(true);
+  else askName(true, suggestedName());
 };
 $("svnew").onclick = () => askName(true);
 $("svform").onsubmit = (e) => {
@@ -8821,7 +9190,15 @@ function hintDone() {
 }
 function drawTip() {
   const show =
-    !(sel || pane || bare || page !== "room" || $("dock").dataset.mode !== "look" || UI.hinted[view]) &&
+    !(
+      sel ||
+      pane ||
+      bare ||
+      page !== "room" ||
+      $("dock").dataset.mode !== "look" ||
+      review ||
+      UI.hinted[view]
+    ) &&
     (view !== "inv" || isFloor());
   $("tip").textContent = show ? HINTS[view] : "";
   if (show) hintTimer ||= setTimeout(hintDone, 7000);
@@ -8867,7 +9244,7 @@ function all() {
       ? "This is your saved layout “" + (saved.find((x) => x.id === loaded.id)?.name || "") + "”."
       : "This isn’t one of the ready-made layouts. Save it to keep it.";
 }
-// Hiding the buttons to see only the room, and saving that as a picture.
+// Hide UI: only the room, and saving that as a picture.
 
 // while clean, the room gets the whole screen: insets() leaves only a small margin
 let clean = false,
@@ -8881,6 +9258,10 @@ function showBareBar() {
 }
 function setBare(on) {
   bare = clean = on;
+  if (!on) {
+    recording?.stop();
+    stopSpin();
+  }
   $("left").classList.toggle("bare", on);
   $("barebar").hidden = !on;
   sel = null;
@@ -9008,6 +9389,177 @@ async function takePicture() {
   if (r === "failed") note("Pictures can’t be saved here. Take a screenshot instead.");
 }
 for (const k of ["snap", "baresnap"]) $(k).onclick = takePicture;
+// Showing a layout to someone: the room turns by itself, and one full turn can be saved as a video.
+//
+// No camera is involved. The video is a recording of the 3D drawing, so nothing else on the screen is in it.
+
+const TURN = 12; // seconds for one full turn
+let spinning = 0,
+  recording = null;
+// the room has to be in 3D, and drawn, before it can turn
+async function goIn3d() {
+  if (view !== "3d") {
+    view = "3d";
+    show();
+  }
+  for (let n = 0; n < 40 && !g3?.s; n++) await new Promise((ok) => setTimeout(ok, 100));
+  if (g3?.s) return true;
+  note("The 3D view isn’t ready yet");
+  return false;
+}
+function stopSpin() {
+  cancelAnimationFrame(spinning);
+  spinning = 0;
+  $("barespin").textContent = "Spin";
+}
+// turns until stopped. Holding or dragging the room pauses it, and it carries on from there
+let handsOn = false;
+$("three").addEventListener("pointerdown", () => (handsOn = true));
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => (handsOn = false));
+async function startSpin() {
+  if (!(await goIn3d())) return;
+  if (!bare) setBare(true);
+  cancelAnimationFrame(turning);
+  cancelAnimationFrame(spinning);
+  $("barespin").textContent = "Stop";
+  let last = performance.now();
+  const step = (t) => {
+    if (!handsOn) {
+      cam.a += (Math.min(100, Math.max(0, t - last)) / 1000 / TURN) * 2 * Math.PI;
+      ren();
+    }
+    last = t;
+    spinning = requestAnimationFrame(step);
+  };
+  spinning = requestAnimationFrame(step);
+}
+$("spin").onclick = () => {
+  opener = null;
+  startSpin();
+};
+$("barespin").onclick = () => (spinning ? stopSpin() : startSpin());
+
+// MP4 opens everywhere, so it comes first. Some browsers can only make WebM
+const videoType = () =>
+  window.MediaRecorder && HTMLCanvasElement.prototype.captureStream
+    ? [
+        "video/mp4;codecs=avc1.640028",
+        "video/mp4;codecs=avc1.42E01F",
+        "video/mp4",
+        "video/webm;codecs=vp9",
+        "video/webm",
+      ].find((t) => MediaRecorder.isTypeSupported(t))
+    : null;
+async function recordTurn() {
+  if (recording) return;
+  const type = videoType();
+  if (!type) return note("This browser can’t make videos. Use Spin and your phone’s screen recording.");
+  const wasBare = bare;
+  opener = null;
+  if (!(await goIn3d())) return;
+  stopSpin();
+  cancelAnimationFrame(turning);
+  if (!bare) setBare(true);
+  const cv = $("three"),
+    // an upright phone gives a square video, and a wide screen a wide one
+    [W, H] = cv.clientWidth < cv.clientHeight * 1.2 ? [1080, 1080] : [1920, 1080],
+    ratio = g3.r.getPixelRatio(),
+    sharp = (n) => {
+      g3.r.setPixelRatio(n);
+      g3.w = 0;
+    },
+    fit = () => Math.min(cv.width, (cv.height * W) / H),
+    from = cam.a,
+    out = document.createElement("canvas");
+  out.width = W;
+  out.height = H;
+  const x = out.getContext("2d"),
+    frame = (k) => {
+      cam.a = from + k * 2 * Math.PI;
+      ren();
+      const w = fit(),
+        h = (w * H) / W;
+      // copied straight after drawing, before the browser clears it
+      x.drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, 0, 0, W, H);
+    };
+  sharp(Math.min(4, Math.max(ratio, W / (fit() / ratio))));
+  let mr, raf;
+  const parts = [],
+    mine = (recording = {
+      stop(keep) {
+        if (recording !== mine) return;
+        recording = null;
+        cancelAnimationFrame(raf);
+        sharp(ratio);
+        cam.a = from;
+        $("left").classList.remove("rec");
+        $("recbar").hidden = true;
+        if (mr && mr.state !== "inactive") {
+          mr.onstop = () => {
+            mr.stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(parts, { type: type.split(";")[0] });
+            if (keep) blob.size ? showVideo(blob) : note("The video couldn’t be made");
+          };
+          mr.stop();
+        }
+        if (!wasBare && bare) setBare(false);
+        else ren();
+      },
+    });
+  $("left").classList.add("rec");
+  $("recbar").hidden = false;
+  try {
+    frame(0);
+    mr = new MediaRecorder(out.captureStream(30), { mimeType: type, videoBitsPerSecond: 8e6 });
+    mr.ondataavailable = (e) => e.data.size && parts.push(e.data);
+    mr.onerror = () => mine.stop();
+    mr.start(1000);
+  } catch {
+    mine.stop();
+    return note("The video couldn’t be made");
+  }
+  const t0 = performance.now(),
+    step = (t) => {
+      const k = Math.min(1, Math.max(0, t - t0) / 1000 / TURN);
+      frame(k);
+      $("recmsg").textContent = `Recording, ${Math.ceil(TURN * (1 - k))} seconds left`;
+      if (k < 1) raf = requestAnimationFrame(step);
+      else setTimeout(() => mine.stop(true), 60);
+    };
+  raf = requestAnimationFrame(step);
+}
+// saving waits for its own tap, because a phone only opens its share sheet right after one
+function showVideo(blob) {
+  const url = URL.createObjectURL(blob),
+    ext = blob.type.includes("mp4") ? "mp4" : "webm",
+    name = (layName() + " 360").replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/ +/g, " ");
+  popUp(`<h2>Your video</h2><video id="vid" src="${url}" autoplay loop muted playsinline controls></video>
+    <p id="vidmsg" role="status" class="soft"></p>
+    <div class="row"><button type="button" class="main" id="vidsave">Save video</button><button type="button" id="vidagain">Record again</button><button type="button" id="dno">Close</button></div>`);
+  $("vid").onerror = () => ($("vid").hidden = true);
+  $("dlg").addEventListener("close", () => URL.revokeObjectURL(url), { once: true });
+  $("vidsave").onclick = async () => {
+    const r = await saveFile(`${name}.${ext}`, blob);
+    if ($("vidmsg"))
+      $("vidmsg").textContent = {
+        saved: "Video saved.",
+        declined: "The video wasn’t saved.",
+        failed: "Videos can’t be saved here. Open the planner in its own tab and try again.",
+      }[r];
+  };
+  $("vidagain").onclick = () => {
+    $("dlg").close();
+    recordTurn();
+  };
+}
+for (const k of ["record", "barerec"]) $(k).onclick = recordTurn;
+$("recstop").onclick = () => recording?.stop();
+// a hidden page stops drawing, which would leave a frozen stretch in the video
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden || !recording) return;
+  recording.stop();
+  note("Recording stopped because you left the page");
+});
 // Saved views: an angle, and what was showing. They work with any layout.
 
 function saveView() {
@@ -9069,7 +9621,7 @@ $("views").onclick = (e) => {
     },
   );
 };
-for (const k of ["saveview", "bareview"]) $(k).onclick = saveView;
+$("saveview").onclick = saveView;
 // The question mark in the corner: tips for the view you are in, on hover or tap.
 
 function tipList() {
@@ -9140,16 +9692,18 @@ function drawTips(open = tipsPinned) {
 }
 // The buttons at the bottom of the room, which change with what you are doing.
 //
-// look: the views, Organize and a menu, or on a phone just the menu with the others in it. start: the room is empty, so the first two steps. review: after Organize.
+// look: the views, Organize and a menu, or on a phone just the menu with the others in it. start: the room is empty, so the first
+// two steps. After Organize a small bar joins them: see solver/review.js.
 // While something is picked or a panel is open, that is all there is to deal with, so the buttons step aside.
 // They keep their space while hidden, so the room doesn't move.
 
 function drawDock() {
   drawReview();
   const d = $("dock");
-  d.dataset.mode = review ? "review" : view !== "inv" && !S.items.some((i) => i.on) ? "start" : "look";
+  d.dataset.mode = view !== "inv" && !S.items.some((i) => i.on) ? "start" : "look";
   d.classList.toggle("away", !!(sel || pane));
-  for (const k of ["another", "putback", "keepit"]) $(k).disabled = running;
+  $("left").dataset.dock = d.classList.contains("away") ? "away" : d.dataset.mode;
+  for (const k of ["another", "putback"]) $(k).disabled = running;
 }
 // small menus that open from a three-dot button
 function popMenu(button, menu) {
@@ -9172,7 +9726,7 @@ function popMenu(button, menu) {
 const moreMenu = popMenu($("dmore"), $("dmenu")),
   layoutMenu = popMenu($("lmore"), $("keep"));
 $("dmenu").addEventListener("click", () => moreMenu(false));
-// on a phone the views, Tips and Organize go in the menu, which leaves a single button
+// on a phone the views and Organize go in the menu, which leaves a single button
 function placeViewButtons() {
   const menu = small.matches;
   if (menu) $("dmenu").prepend($("viewbar"));
@@ -9184,10 +9738,6 @@ function placeViewButtons() {
 }
 placeViewButtons();
 small.addEventListener("change", placeViewButtons);
-$("dtips").onclick = () => {
-  tipsPinned = true;
-  drawTips();
-};
 // The three pages (Room, Inventory, What Goes Where), and the panels that open over the room.
 
 const PANES = {
@@ -9196,7 +9746,7 @@ const PANES = {
   arr: "Organize",
   add: "Add furniture",
   show: "Names and outlines",
-  pics: "Pictures and views",
+  case: "Showcase",
   see: "What to show",
   room: "Measurements",
 };
@@ -9221,7 +9771,7 @@ function setPane(k, from) {
     e.setAttribute("aria-expanded", e.dataset.open === (k === "see" ? "show" : k));
   if (k) {
     $("ptitle").textContent = PANES[k];
-    if (k === "pics") drawViews();
+    if (k === "case") drawViews();
     // what the solver has to say shows in the panel it was started from
     const slot = $("right").querySelector(`[data-pane="${k}"] .slot`);
     if (slot && slot !== $("res").parentNode) {
@@ -9288,14 +9838,7 @@ function setQuiet(on) {
 {
   const stage = $("stage"),
     busy = () =>
-      sel ||
-      pane ||
-      alone ||
-      review ||
-      running ||
-      bare ||
-      !$("tipbox").hidden ||
-      document.querySelector(".open");
+      sel || pane || alone || running || bare || !$("tipbox").hidden || document.querySelector(".open");
   let at = null;
   // noted before anything else reacts, because the same tap may be closing a card or a menu
   addEventListener(
