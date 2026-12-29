@@ -4633,22 +4633,21 @@ function unitBody(bx, g, i, bold) {
     else
       for (let l = 1; l <= spec(i).n; l++)
         bx(g, w, bold ? 1.6 : 1, d, 0, levZ(i, l) - (bold ? 0.8 : 0.5), 0, c);
+  } else if (i.kind === "drawer") {
+    // a white frame and top, with four see-through drawers standing in for wire mesh
+    posts(0xffffff);
+    bx(g, w, 1, d, 0, h - 0.5, 0, 0xffffff);
+    for (let k = 0; k < 4; k++) {
+      const m = bx(g, w - 2.8, h / 4 - 1.8, d - 0.6, 0, ((h - 1) * (k + 0.5)) / 4, 0, 0xffffff).material;
+      if (!m.transparent) Object.assign(m, { transparent: true, opacity: 0.6, depthWrite: false });
+    }
   } else {
-    const c =
-      { fridge: 0x8b9098, file: 0xf0e8cf, drawer: 0xffffff, bins: 0xc79a6b, box: 0xf5df3d }[i.kind] ||
-      0xf5df3d;
+    const c = { fridge: 0x8b9098, file: 0xf0e8cf, bins: 0xc79a6b, box: 0xf5df3d }[i.kind] || 0xf5df3d;
     bx(g, w, h, d, 0, h / 2, 0, c);
     if (i.kind === "fridge") {
       bx(g, w, 0.7, 0.6, 0, h * 0.66, d / 2 + 0.2, 0x15171c, 0);
     } else {
-      const n =
-        i.kind === "file"
-          ? Math.max(2, Math.round(h / 13))
-          : i.kind === "drawer"
-            ? 3
-            : i.kind === "bins"
-              ? 4
-              : 0;
+      const n = i.kind === "file" ? Math.max(2, Math.round(h / 13)) : i.kind === "bins" ? 4 : 0;
       for (let k = 0; k < n; k++) {
         if (k) bx(g, w, 0.4, 0.4, 0, (h * k) / n, d / 2 + 0.1, 0x15171c, 0);
         if (i.kind !== "bins") bx(g, 5, 0.8, 0.9, 0, (h * (k + 0.72)) / n, d / 2 + 0.4, 0x55585f, 0);
