@@ -868,6 +868,70 @@ button.write {
   padding: 10px 10px 6px 18px;
   background: var(--bg);
 }
+/* the name is in the middle, so it has as much space on its left as the X takes on its right */
+#sel .hd h3 {
+  flex: 1;
+  min-width: 0;
+  padding-left: 48px;
+  text-align: center;
+}
+/* a piece's card has tabs under its name. They look like the ones along the top, and only what's below them scrolls */
+#sel.tabbed {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+#sel.tabbed .hd {
+  flex: none;
+  background: var(--strip);
+  padding-bottom: 2px;
+}
+#sel.tabbed .hd > .ic {
+  background: none;
+}
+.ctabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin: 0 -18px;
+  padding: 0 12px;
+  background: var(--strip);
+}
+.ctabs button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: none;
+  color: var(--off);
+}
+.ctabs button.on {
+  background: var(--bg);
+  color: var(--ink);
+}
+.ctabs button:focus-visible {
+  outline-offset: -4px;
+}
+.cbody {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -18px;
+  padding: 12px 18px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cbody > :first-child {
+  margin-top: 0;
+}
+/* in the space to the left of the name, so locking a piece doesn't push the name onto a second line */
+#sel .hd .pad {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+}
 #sel .hd > .ic {
   align-self: flex-start;
   border: 0;
@@ -982,6 +1046,12 @@ button.write {
   margin-right: 4px;
 }
 /* phones: Tips, the views and the menu, in one row */
+/* an empty room has a longer row at the bottom. On an upright tablet Tips goes above it, as on a phone */
+@media (min-width: 820px) and (max-width: 940px) and (min-height: 521px) {
+  #left[data-dock="start"] #helpw {
+    bottom: calc(var(--b) + 68px);
+  }
+}
 @media (max-width: 819px), (max-height: 520px) {
   #help {
     min-width: 44px;
@@ -1154,6 +1224,10 @@ button.write {
     width: auto;
     max-height: 50%;
     padding-bottom: 14px;
+  }
+  /* it stands on the bottom edge, so it keeps one height or its buttons would move with every tab */
+  #sel.tabbed {
+    height: 272px;
   }
 }
 /* over the Layers panel there is only a little height, so the tips use the full width */
@@ -1346,6 +1420,16 @@ button.write {
     max-height: calc(100% - var(--t) - var(--b) - 54px);
     border-radius: 14px;
     border-width: 1px;
+  }
+  #sel.tabbed .hd {
+    padding-top: 2px;
+    padding-bottom: 0;
+  }
+  .ctabs button {
+    min-height: 38px;
+  }
+  #sel.tabbed {
+    height: auto;
   }
   #right[data-on="lay"] {
     right: auto;
@@ -1681,21 +1765,18 @@ th {
 #sel .seg button {
   padding: 0 4px;
 }
+/* equal widths, so a button whose word changes doesn't push the others */
 .acts {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
-  margin: 10px 0 4px;
+  margin: 10px 0;
 }
 .acts button {
-  flex: 1 1 auto;
-  padding: 0 6px;
+  padding: 0 2px;
+  font-size: 15px;
   white-space: nowrap;
-}
-#sel details summary {
-  min-height: 40px;
-  padding: 9px 0 0;
-  font-weight: 600;
-  cursor: pointer;
 }
 .nudge {
   display: grid;
@@ -1778,7 +1859,7 @@ th {
   font-weight: 600;
 }
 .holdtip {
-  margin: 0 0 12px;
+  margin: 8px 0 0;
   font-size: 14px;
 }
 </style>
@@ -6562,15 +6643,6 @@ function asSeen(x, y) {
     },
     true,
   );
-  // opening a part of the card brings what's inside it into view, and the room moves clear of the taller card
-  card.addEventListener("click", (e) => {
-    const d = e.target.closest("summary")?.parentNode;
-    if (!d) return;
-    requestAnimationFrame(() => {
-      if (d.open) d.scrollIntoView({ block: "nearest" });
-      view === "plan" ? draw() : ren();
-    });
-  });
   card.addEventListener("contextmenu", (e) => e.target.closest("[data-n]") && e.preventDefault());
 }
 const HOLD = '<p class="soft holdtip">Tap for 1 inch, or hold to keep moving.</p>';
@@ -6815,9 +6887,15 @@ function drawWireSel(e, i) {
     } else if (k === "e") invEdit(i);
   };
 }
-let cardFor = null;
+let cardFor = null,
+  // the open tab on a piece's card. Picking another piece goes back to Actions
+  cardTab = "act";
+const CARD_TABS = { act: "Actions", rules: "Rules", edit: "Edit" };
 function drawSel() {
   nudge = null;
+  const kept = sel === cardFor ? $("sel").querySelector(".cbody")?.scrollTop : 0;
+  $("sel").classList.remove("tabbed");
+  if (sel !== cardFor) cardTab = "act";
   // a card for something else starts at its top
   if (sel !== cardFor) $("sel").scrollTop = 0;
   cardFor = sel;
@@ -6846,11 +6924,8 @@ function drawSel() {
     e = $("sel");
   e.hidden = !i;
   if (!i) return;
-  const kept = e.dataset.for !== i.id ? [] : [...e.querySelectorAll("details[open]")].map((d) => d.className);
-  e.dataset.for = i.id;
-  const pair = pairOf(i);
-  e.innerHTML = `${cardHead(i.name, i.lock ? LK : "")}${
-    pair
+  const pair = pairOf(i),
+    which = pair
       ? `<div class="seg" role="group" aria-label="Which one">${[...pair]
           .reverse()
           .map(
@@ -6858,16 +6933,35 @@ function drawSel() {
               `<button data-s="${k.id}" class="${k === i ? "on" : ""}" aria-pressed="${k === i}">${n ? "Bottom" : "Top"}</button>`,
           )
           .join("")}</div>`
-      : ""
-  }<p class="soft">${esc(itemSays(i))}</p>
- <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Rotate</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x" aria-label="Remove from the room">Remove</button>${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}</div>
- <details class="rules" ${kept.includes("rules") ? "open" : ""}><summary>Placement rules</summary>${rulesForm(i)}</details>
- <details class="move" ${kept.includes("move") ? "open" : ""}><summary>Move or edit</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div>${i.lock ? "" : HOLD}<button data-a="s">Edit or delete</button></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : ""}${S.boxes
+      : "",
+    stays = i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : "",
+    // what changes as the piece moves goes below the buttons, so they stay where they are
+    body = {
+      act: () => `${which}<div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Rotate</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x" aria-label="Remove from the room">Remove</button>${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}</div>
+ <p class="soft says">${esc(itemSays(i))}</p>${stays}${S.boxes
    .filter((x) => x.u === i.id)
    .map(
      (x) => `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
    )
-   .join("")}`;
+   .join("")}`,
+      rules: () => rulesForm(i),
+      edit: () =>
+        `${
+          i.lock
+            ? stays
+            : `<div class="nudge"><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div>`
+        }<button data-a="s">Edit or delete</button>${i.lock ? "" : HOLD}`,
+    };
+  e.classList.add("tabbed");
+  e.innerHTML = `${cardHead(i.name, i.lock ? LK : "")}<div class="ctabs" role="group" aria-label="What to show">${Object.entries(
+    CARD_TABS,
+  )
+    .map(
+      ([k, t]) =>
+        `<button data-tab="${k}" class="${k === cardTab ? "on" : ""}" aria-pressed="${k === cardTab}">${t}</button>`,
+    )
+    .join("")}</div><div class="cbody">${body[cardTab]()}</div>`;
+  e.querySelector(".cbody").scrollTop = kept || 0;
   // stacked pieces move and lock as one, so those buttons act on the bottom unit and the top one follows
   const m = pair?.[0] || i;
   nudge = (x, y) => {
@@ -6877,7 +6971,14 @@ function drawSel() {
   e.onclick = (v) => {
     const b = v.target.closest("button");
     if (!b) return;
-    if (b.dataset.s) {
+    if (b.dataset.tab) {
+      if (b.dataset.tab === cardTab) return;
+      cardTab = b.dataset.tab;
+      drawSel();
+      e.querySelector(".cbody").scrollTop = 0;
+      e.querySelector(".ctabs .on").focus({ preventScroll: true });
+      view === "plan" ? draw() : ren();
+    } else if (b.dataset.s) {
       sel = b.dataset.s;
       all();
     } else if (b.dataset.n) {
@@ -10255,14 +10356,14 @@ function viewTips() {
   if (view === "3d")
     return [
       "Drag to turn the room. Pinch or scroll to zoom.",
-      "Tap an item to rename, turn or lock it. Focus shows it up close.",
+      "Tap an item to rename, rotate or lock it. Focus shows it up close.",
       ...(UI.show.out
         ? ["Yellow plugs are outlets, shown even behind other things. Tap one to move it."]
         : []),
-      "To move a piece, switch to Top down and drag.",
+      "To move a piece, tap it and use the arrows under Edit, or switch to Top down and drag.",
     ];
   return [
-    "Drag a piece to move it. Tap it to rename, turn or lock it.",
+    "Drag a piece to move it. Tap it to rename, rotate or lock it.",
     "Tap a window to say how much of it can be blocked.",
     "Tap a blue measurement to change the size of the room.",
     ...(UI.show.out ? ["Yellow plugs are outlets. Drag one along the walls, or tap it for its height."] : []),
