@@ -605,6 +605,10 @@ button.write {
 #left.open #sel {
   display: none;
 }
+#sel.flip {
+  right: auto;
+  left: var(--l);
+}
 #phead {
   position: sticky;
   top: 0;
@@ -961,7 +965,7 @@ button.write {
     flex-direction: column;
     align-items: stretch;
     gap: 6px;
-    width: 112px;
+    width: 116px;
     height: min(300px, calc(100% - var(--t) - var(--b) - 50px));
   }
   .bar {
@@ -987,7 +991,7 @@ button.write {
     flex: 1 1 0;
     min-height: 0;
     padding: 0;
-    font-size: 15px;
+    font-size: 14.5px;
   }
   #vchip {
     left: calc(var(--l) + 164px);
@@ -1460,7 +1464,7 @@ dialog label {
 <div id="keep"><div id="svrow" class="pair"><button id="svnow" class="float">Save</button><button id="svnew" class="float">Save as new</button></div><form id="svform" class="float" hidden><input id="svname" aria-label="Layout name" placeholder="Name this layout" maxlength="60" enterkeyhint="done"><button class="main">Save</button><button type="button" id="svno">Cancel</button></form></div>
 <div id="helpw"><div id="tipbox" class="float" hidden></div><button id="help" class="float" aria-expanded="false" aria-controls="tipbox"><b aria-hidden="true">?</b><span>Tips</span></button></div>
 <div id="vchip" class="float" hidden><span id="vname"></span><button id="vopt">Options</button><button id="vdone" class="main">Done</button></div>
-<div id="dock"><div class="float bar" role="group" aria-label="Views"><small>Views</small><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div><button data-open="show" aria-expanded="false">Show</button></div><div class="float bar" role="group" aria-label="Edit"><small>Edit</small><button data-open="room" aria-expanded="false">Room size</button><button data-open="add" aria-expanded="false">Add item</button><button data-open="arr" aria-expanded="false">Organize</button></div></div>
+<div id="dock"><div class="float bar" role="group" aria-label="Views"><small>Views</small><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div><button data-open="show" aria-expanded="false">Show</button></div><div class="float bar" role="group" aria-label="Edit"><small>Edit</small><button data-open="room" aria-expanded="false">Measurements</button><button data-open="add" aria-expanded="false">Add item</button><button data-open="arr" aria-expanded="false">Organize</button></div></div>
 <p id="tip"></p>
 <div id="sel" class="float" hidden></div>
 <div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
@@ -2287,7 +2291,8 @@ const homeName = (h) => {
       ? t.replace(/^Bulletin board/, () => S.board.name).replace(/bulletin board/g, () => S.board.name)
       : t;
 // in the middle of a sentence: our own names go lower case, a name someone typed stays as typed
-const midName = (i) => (DEFNAME[i.id]?.[0] === i.name ? i.name.toLowerCase() : i.name);
+const midName = (i) =>
+  DEFNAME[i.id]?.[0] === i.name ? i.name.replace(/\p{Lu}(?=\p{Ll})/gu, (c) => c.toLowerCase()) : i.name;
 // "White drawers A" and "White drawers B" read better as "White drawers A and B"
 function pairName(a, b, and = " and ") {
   const p = a.split(" "),
@@ -2956,7 +2961,8 @@ function draw() {
       .sort((a, b) => (a.kind === "fridge") - (b.kind === "fridge"))) {
       const b = box(i),
         f = front(i, 0),
-        me = sel === i.id,
+        // stacked drawers are one box from above, so picking either marks it
+        me = sel === i.id || (sel === "dB" && stacked()?.[0] === i),
         c = bad.has(i.id) ? "var(--red)" : me ? "var(--blue)" : "var(--ink)",
         top = S.items.find((o) => o.on && o.id === "wp" && base(o) === i),
         nam = caps(i.id === "dA" && stacked() ? pairName(i.lab, by("dB", S.items).lab, "+") : i.lab);
@@ -3098,7 +3104,11 @@ function insets() {
       const r = $(id).getBoundingClientRect();
       return r.width ? r : null;
     },
-    card = at("right") || at("sel"),
+    // in 3D the card for an item floats over the room, so picking and letting go never moves it
+    fixed = view === "3d",
+    card = at("right") || (!fixed && at("sel")) || null,
+    // where the hint line sits, whether or not it is showing
+    hint = fixed && !at("right") ? { top: at("dock").top - (small.matches ? 46 : 30) } : at("tip"),
     dock = at("dock"),
     top = at("lname");
   if (short.matches)
@@ -3115,7 +3125,7 @@ function insets() {
       l: 0,
       r: 0,
       t: (at("vchip") || at("keep") || top).bottom - s.top + 6,
-      b: s.bottom - Math.min(card?.top ?? 1e4, (at("tip") || dock)?.top ?? 1e4) + 8,
+      b: s.bottom - Math.min(card?.top ?? 1e4, (hint || dock)?.top ?? 1e4) + 8,
     };
   const left = card && card.left < s.width / 3,
     keep = card && !left && view === "plan" && at("keep"),
@@ -3129,7 +3139,7 @@ function insets() {
       (at("vchip") || (keep && !beside ? keep : top.top > at("tabs").top + 20 ? top : at("tabs"))).bottom -
       s.top +
       8,
-    b: s.bottom - (at("tip") || dock).top + 10,
+    b: s.bottom - (hint || dock).top + 10,
   };
 }
 // draw into the uncovered part, and let the picture run on behind the controls
@@ -3334,7 +3344,7 @@ function draw3() {
 }
 // 3D models of fridges, shelves, drawers and other units.
 
-// bold = the close-up: posts get outlines and shelves are thicker, so an open unit still reads as solid
+// bold = shown alone: posts get outlines and shelves are thicker, so an open unit still reads as solid
 function unitBody(bx, g, i, bold) {
   const { w, d, h } = i;
   const posts = (c) => {
@@ -4163,10 +4173,13 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
   c.raycast = still;
   s.add(c);
 }
-// The isometric close-up of one item, with everything else faded to outlines.
+// Showing one item: it stays solid and highlighted, and everything else fades to faint blocks.
+//
+// The room keeps its anchor point and its size on the screen. It only turns, so the item faces you, and it stays
+// where it is when you finish.
 
-let iso = null;
-const isoItem = () => iso && S.items.find((i) => i.id === iso.id && i.on);
+let alone = null;
+const aloneItem = () => alone && S.items.find((i) => i.id === alone && i.on);
 function focusOn(id) {
   const i = S.items.find((k) => k.id === id && k.on);
   if (!i) return;
@@ -4176,53 +4189,51 @@ function focusOn(id) {
     // of the two corners in front of it, look from the one nearer the middle of the room
     side = (s) =>
       Math.sin(front + s) * (L() / 2 - b.x - b.w / 2) + Math.cos(front + s) * (R().W / 2 - b.y - b.h / 2),
-    q = Math.PI / 4;
-  // 35.26 degrees down and 45 degrees round: the standard isometric angle
-  iso = { id, a: front + (side(q) > side(-q) ? q : -q), b: Math.atan(Math.SQRT1_2), d: 1 };
-  sel = id;
+    q = 0.62;
+  alone = sel = id;
   view = "3d";
+  turnTo(front + (side(q) > side(-q) ? q : -q));
 }
-// follows the selection: picking something else moves the close-up there, and picking nothing ends it
+// turns the room the short way round, and zooms back out if you were too close to see all of it
+let turning = 0;
+function turnTo(a) {
+  cancelAnimationFrame(turning);
+  const from = { ...cam },
+    by = Math.atan2(Math.sin(a - from.a), Math.cos(a - from.a)),
+    to = { a: from.a + by, b: CAM.b, d: Math.max(1, from.d) },
+    t0 = performance.now(),
+    still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const step = (t) => {
+    const k = still ? 1 : cl((t - t0) / 420, 0, 1),
+      e = k * k * (3 - 2 * k);
+    for (const p of ["a", "b", "d"]) cam[p] = from[p] + (to[p] - from[p]) * e;
+    ren();
+    if (k < 1) turning = requestAnimationFrame(step);
+    else placeCard();
+  };
+  turning = requestAnimationFrame(step);
+}
+// follows the selection: picking something else shows that instead, and picking nothing brings everything back
 function syncFocus() {
-  if (!iso) return;
-  if (view !== "3d" || !sel || pane) iso = null;
-  else if (sel !== iso.id) {
-    iso = S.items.some((i) => i.id === sel && i.on) ? iso : null;
-    if (iso) focusOn(sel);
-  }
+  if (!alone) return;
+  if (view !== "3d" || !sel || pane) alone = null;
+  else if (sel !== alone) alone = S.items.some((i) => i.id === sel && i.on) ? sel : null;
 }
-// what stays solid: the item, whatever it stands on and whatever stands on it
-const inFocus = (i) => {
-  const f = isoItem();
-  return !f || i === f || base(f) === i || base(i) === f;
-};
-function aimFocus(w, h, z) {
-  const T = THREE,
-    c = (g3.o ??= new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000)),
-    u = usable(w, h, z),
-    b = box(isoItem()),
-    set = S.items.filter((i) => i.on && inFocus(i)),
-    top = Math.max(...set.map((i) => (base(i)?.h || 0) + i.h)),
-    x = b.x + b.w / 2 - L() / 2,
-    y = top / 2,
-    v = b.y + b.h / 2 - R().W / 2,
-    // room for the item turned any way, plus some of what is around it
-    half = Math.max(30, Math.hypot(b.w, b.h, top) * 0.72) * iso.d,
-    asp = u.w / u.h,
-    D = 1200;
-  c.position.set(
-    x + D * Math.sin(iso.a) * Math.cos(iso.b),
-    y + D * Math.sin(iso.b),
-    v + D * Math.cos(iso.a) * Math.cos(iso.b),
-  );
-  c.lookAt(x, y, v);
-  c.top = half * Math.max(1, 1 / asp);
-  c.bottom = -c.top;
-  c.right = c.top * asp;
-  c.left = -c.right;
-  c.setViewOffset(u.w, u.h, -z.l, -z.t, w, h);
-  c.updateProjectionMatrix();
-  return c;
+// The card floats over the room without moving it. If the picked item is under the card, the card changes sides.
+function placeCard() {
+  const e = $("sel"),
+    i = S.items.find((k) => k.id === sel && k.on);
+  e.classList.remove("flip");
+  if (view !== "3d" || !i || !g3?.c || e.hidden || (small.matches && !short.matches)) return;
+  const b = box(i),
+    r = e.getBoundingClientRect(),
+    s = $("three").getBoundingClientRect(),
+    p = new THREE.Vector3(
+      b.x + b.w / 2 - L() / 2,
+      (base(i)?.h || 0) + i.h / 2,
+      b.y + b.h / 2 - R().W / 2,
+    ).project(g3.c);
+  if (s.left + ((p.x + 1) / 2) * s.width > r.left - 40) e.classList.add("flip");
 }
 // Draws the room and what is in it in 3D.
 
@@ -4257,7 +4268,7 @@ function drawRoom3() {
       const e = { W: [0.5, 0], E: [-0.5, 0], N: [0, 0.5], S: [0, -0.5] }[b.wall],
         side = b.wall === "W" || b.wall === "E";
       // outlines only while something else is in the close-up
-      if (isoItem()) return gh(s, w, h, d, x, y, z, true);
+      if (aloneItem()) return gh(s, w, h, d, x, y, z, true);
       bx(s, w, h, d, x, y, z, 0x8a5a34).raycast = () => {};
       return bx(s, side ? w : w - 3, h - 3, side ? d - 3 : d, x + e[0], y, z + e[1], c);
     };
@@ -4292,11 +4303,11 @@ function drawRoom3() {
     const tx = new T.CanvasTexture(c);
     S.outs.forEach((o, n) => {
       const { x: ox, y: oy } = outletAt(o),
-        size = sel === "o:" + n ? 12 : isoItem() ? 5 : 8,
-        m = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: !!isoItem(), transparent: true }));
+        size = sel === "o:" + n ? 12 : 8,
+        m = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: !!aloneItem(), transparent: true }));
       m.scale.set(size, size, 1);
-      // the close-up hides outlets behind things, so there they stand clear of the wall they are on
-      const [ix, iy] = isoItem() ? { N: [0, 5], S: [0, -5], E: [-5, 0], W: [5, 0] }[o.wall] : [0, 0];
+      // when one item is shown alone, outlets go behind it, so there they stand clear of their wall
+      const [ix, iy] = aloneItem() ? { N: [0, 5], S: [0, -5], E: [-5, 0], W: [5, 0] }[o.wall] : [0, 0];
       m.position.set(X((o.wall === "E" ? lx : ox) + ix), outletZ(o), Z(oy + iy));
       m.renderOrder = 8;
       if (all3) m.raycast = () => {};
@@ -4376,25 +4387,31 @@ function drawRoom3() {
         if (x.s.u === i.id)
           wire(x, g, -w / 2 + x.s.p[0] + x.s.d[0] / 2, x.s.p[2], -d / 2 + x.s.p[1] + x.s.d[1] / 2);
       if (!all3 || UI.iv.big) {
-        const near = isoItem();
-        // in the close-up the chosen item is always solid, and the rest are plain, faint blocks
-        if (near && !inFocus(i)) gh(g, w, h, d, 0, h / 2, 0, true);
+        const near = aloneItem();
+        // when one item is being shown it is always solid, and the rest are plain, faint blocks
+        if (near && near !== i) gh(g, w, h, d, 0, h / 2, 0, true);
         else unitBody((all3 ? UI.iv.out : fur === "wire" && !near) ? gh : bx, g, i, !!near);
+        // whatever is picked gets a blue outline
+        if (!all3 && sel === i.id) {
+          const o = new T.LineSegments(
+            new T.EdgesGeometry(new T.BoxGeometry(w + 1.2, h + 1.2, d + 1.2)),
+            new T.LineBasicMaterial({ color: dark ? 0x97a4ff : 0x2b3cc4 }),
+          );
+          o.position.y = h / 2;
+          o.raycast = () => {};
+          g.add(o);
+        }
       }
       if (all3) {
         if (UI.iv.big) lab3(g, [0, h, 0], i.name, 0, "b:" + i.id);
         continue;
       }
-      if (sel !== i.id && (!UI.show.lab || !inFocus(i))) continue;
-      // in the close-up, stacked drawers share one label on top
-      const pair = isoItem() && stacked();
-      if (pair && i.id === "dB") continue;
+      if (sel !== i.id && (!UI.show.lab || aloneItem())) continue;
       const c2 = document.createElement("canvas");
       const x = c2.getContext("2d"),
         font = "600 40px Barlow,Arial";
       x.font = font;
-      const tx =
-          pair && i.id === "dA" ? pairName(i.lab, pair[1].lab) : i.lab.replace("Whirl-pool", "Whirlpool"),
+      const tx = i.lab.replace("Whirl-pool", "Whirlpool"),
         st2 = pri(i) === 2 ? 34 : 0,
         lk = (i.lock ? 34 : 0) + st2,
         tw = x.measureText(tx).width + 28 + lk,
@@ -4430,16 +4447,19 @@ function drawRoom3() {
         new T.SpriteMaterial({ map: new T.CanvasTexture(c2), depthTest: false, transparent: true }),
       );
       sp.scale.set((cw / 64) * 6, 6, 1);
-      sp.position.set(
-        X(b.x + b.w / 2),
-        (st ? st.h : 0) + h + (pair && i.id === "dA" ? pair[1].h : 0) + 5,
-        Z(b.y + b.h / 2),
-      );
+      sp.position.set(X(b.x + b.w / 2), (st ? st.h : 0) + h + 5, Z(b.y + b.h / 2));
       sp.renderOrder = 9;
       sp.userData.id = i.id;
       s.add(sp);
     }
-  if (tab !== "room" && !all3 && fur === "full" && !isoItem() && cfg("loose") && S.items.some((i) => i.on)) {
+  if (
+    tab !== "room" &&
+    !all3 &&
+    fur === "full" &&
+    !aloneItem() &&
+    cfg("loose") &&
+    S.items.some((i) => i.on)
+  ) {
     const z = shoePatch(S.items),
       v = z.h > z.w;
     for (const [a, b, t] of [
@@ -4474,20 +4494,17 @@ function ren() {
   if (!w) return;
   size3(w, h);
   const z = insets(),
-    close = isoItem(),
-    c = close ? aimFocus(w, h, z) : g3.c,
+    c = g3.c,
     u = usable(w, h, z),
     f = framing(u.w / u.h),
     D = cam.d * f.D,
     v = pivot();
-  if (!close) {
-    c.position.set(
-      v.x + D * Math.sin(cam.a) * Math.cos(cam.b),
-      v.y + D * Math.sin(cam.b),
-      v.z + D * Math.cos(cam.a) * Math.cos(cam.b),
-    );
-    c.lookAt(v.x, v.y, v.z);
-  }
+  c.position.set(
+    v.x + D * Math.sin(cam.a) * Math.cos(cam.b),
+    v.y + D * Math.sin(cam.b),
+    v.z + D * Math.cos(cam.a) * Math.cos(cam.b),
+  );
+  c.lookAt(v.x, v.y, v.z);
   // walls between you and the room drop to a low edge, so you can always see in
   for (const m of g3.walls) {
     const inside = (c.position.x - m.x) * m.nx + (c.position.z - m.z) * m.nz > 0;
@@ -4495,7 +4512,7 @@ function ren() {
     m.low.visible = !inside;
   }
   showWallEdges();
-  if (!close) aim(c, w, h, z, 0, f.dy);
+  aim(c, w, h, z, 0, f.dy);
   g3.r.render(g3.s, c);
   drawLabs();
 }
@@ -4514,6 +4531,7 @@ function renSoon() {
     cv = $("three");
   let dn = null;
   cv.addEventListener("pointerdown", (e) => {
+    cancelAnimationFrame(turning);
     dn = pt.size ? null : [e.clientX, e.clientY];
     pt.set(e.pointerId, [e.clientX, e.clientY]);
     cv.setPointerCapture(e.pointerId);
@@ -4524,15 +4542,13 @@ function renSoon() {
     const n = [e.clientX, e.clientY];
     if (isFloor()) floorMove(p, n, [...pt].find((x) => x[0] !== e.pointerId)?.[1], e);
     else if (pt.size === 1) {
-      const m = iso || cam;
-      m.a -= (n[0] - p[0]) * 0.009;
-      m.b = cl(m.b + (n[1] - p[1]) * 0.007, 0.12, 1.5);
+      cam.a -= (n[0] - p[0]) * 0.009;
+      cam.b = cl(cam.b + (n[1] - p[1]) * 0.007, 0.12, 1.5);
     } else {
       const o = [...pt].find((x) => x[0] !== e.pointerId)[1],
         a = Math.hypot(p[0] - o[0], p[1] - o[1]),
         b = Math.hypot(n[0] - o[0], n[1] - o[1]);
-      const m = iso || cam;
-      m.d = cl((m.d * a) / (b || 1), iso ? 0.35 : zmin(), iso ? 2.6 : 1.8);
+      cam.d = cl((cam.d * a) / (b || 1), zmin(), 1.8);
     }
     pt.set(e.pointerId, n);
     renSoon();
@@ -4556,12 +4572,11 @@ function renSoon() {
     }
     y.setFromCamera(
       new THREE.Vector2(((e.clientX - q.left) / q.width) * 2 - 1, 1 - ((e.clientY - q.top) / q.height) * 2),
-      isoItem() ? g3.o : g3.c,
+      g3.c,
     );
     const hit = y.intersectObjects(g3.s.children, true).filter((h) => !h.object.isLineSegments),
       up = (o) => {
-        for (; o; o = o.parent)
-          if (o.userData.id) return o.userData.id === "dB" && stacked() ? "dA" : o.userData.id;
+        for (; o; o = o.parent) if (o.userData.id) return o.userData.id;
         return null;
       },
       lab = hit.find((h) => h.object.isSprite);
@@ -4579,7 +4594,6 @@ function renSoon() {
     (e) => {
       e.preventDefault();
       if (isFloor()) camF.d = cl(camF.d * (1 + e.deltaY * 0.001), 0.08, 1.5);
-      else if (iso) iso.d = cl(iso.d * (1 + e.deltaY * 0.001), 0.35, 2.6);
       else cam.d = cl(cam.d * (1 + e.deltaY * 0.001), zmin(), 1.8);
       ren();
     },
@@ -4932,7 +4946,7 @@ function renameTargets() {
   if (sel === "bb") return [S.board];
   if (sel?.startsWith("w:")) return S.inv.filter((i) => "w:" + i.id === sel);
   const i = S.items.find((k) => k.id === sel || "b:" + k.id === sel);
-  return !i ? [] : i.id === "dA" && sel === "dA" && stacked() ? stacked() : [i];
+  return i ? [i] : [];
 }
 let renaming = false;
 {
@@ -5246,32 +5260,47 @@ function drawSel() {
   if (!i) return;
   const kept = e.dataset.for === i.id && e.querySelector("details")?.open;
   e.dataset.for = i.id;
-  e.innerHTML = `${cardHead(unitName(i), i.lock ? LK : "")}<p class="soft">${esc(where(i))}</p>
- <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Turn</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x">Take out</button>${view === "3d" ? `<button data-a="f">${iso ? "Zoom out" : "Focus"}</button>` : ""}</div>
+  e.innerHTML = `${cardHead(i.name, i.lock ? LK : "")}${
+    stacked()?.includes(i)
+      ? `<div class="seg" role="group" aria-label="Which drawers">${[...stacked()]
+          .reverse()
+          .map(
+            (k, n) =>
+              `<button data-s="${k.id}" class="${k === i ? "on" : ""}" aria-pressed="${k === i}">${n ? "Bottom" : "Top"}</button>`,
+          )
+          .join("")}</div>`
+      : ""
+  }<p class="soft">${esc(where(i))}</p>
+ <div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Turn</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x">Take out</button>${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}</div>
  <details ${kept ? "open" : ""}><summary>More</summary><div class="nudge" ${i.lock ? "hidden" : ""}><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div><button data-a="s">Edit size</button><label class="use">How often it’s used<select id="pri">${[2, 1, 0].map((k) => `<option value="${k}" ${pri(i) === k ? "selected" : ""}>${PRI[k]}${k === 2 ? ": near the door, in view" : k === 0 ? ": can go further in" : ""}</option>`).join("")}</select></label></details>${i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : ""}${S.boxes
    .filter((x) => x.u === i.id)
    .map(
      (x) => `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
    )
    .join("")}`;
+  // stacked drawers move and lock as one, so those buttons act on the bottom unit and the top one follows
+  const m = stacked()?.includes(i) ? stacked()[0] : i;
   e.onclick = (v) => {
     const b = v.target.closest("button");
     if (!b) return;
-    if (b.dataset.n) {
+    if (b.dataset.s) {
+      sel = b.dataset.s;
+      all();
+    } else if (b.dataset.n) {
       const [x, y] = b.dataset.n.split(",").map(Number);
-      act(() => place(i, i.x + x, i.y + y));
+      act(() => place(m, m.x + x, m.y + y));
     } else if (b.dataset.b) boxEdit(S.boxes.find((x) => x.id === b.dataset.b));
     else if (b.dataset.a === "d") {
       sel = null;
       all();
     } else if (b.dataset.a === "l") {
       push();
-      i.lock = !i.lock;
+      m.lock = !m.lock;
       save();
       all();
-    } else if (b.dataset.a === "t") act(() => turn(i));
+    } else if (b.dataset.a === "t") act(() => turn(m));
     else if (b.dataset.a === "f") {
-      if (iso) iso = null;
+      if (alone) alone = null;
       else focusOn(i.id);
       all();
     } else if (b.dataset.a === "x")
@@ -6978,7 +7007,7 @@ $("sheetb").onclick = (e) => {
   if (!k) return;
   if (UI.show.fur === "none") setShow({ fur: "full" });
   setPage("room");
-  focusOn(k === "dB" && stacked() ? "dA" : k);
+  focusOn(k);
   show();
 };
 $("copy").onclick = async () => {
@@ -7479,6 +7508,7 @@ function all() {
     view === "plan" ? draw() : draw3();
   }
   if (!renaming) drawSel();
+  placeCard();
   drawTip();
   drawTray();
   drawTest();
@@ -7571,7 +7601,7 @@ const PANES = {
   add: "Add item",
   show: "What to show",
   see: "What to show",
-  room: "Room size",
+  room: "Measurements",
 };
 let page = "room",
   pane = "",
