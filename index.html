@@ -575,7 +575,7 @@ button.write {
   margin: 0;
   padding: 2px 4px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   text-align: center;
   text-wrap: balance;
   color: var(--soft);
@@ -669,6 +669,22 @@ button.write {
 }
 #left.bare #plan {
   pointer-events: none;
+}
+/* a phone after a tap on empty space: hidden, but still holding their place */
+#left.quiet > :is(#tabs, #lhead, #tools, #keep, #helpw, #dock, #tip) {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.18s,
+    visibility 0.18s;
+}
+#left.quiet > #toast {
+  top: auto;
+  bottom: calc(var(--b) + 6px);
+  width: max-content;
+  max-width: calc(100% - 40px);
+  text-align: center;
+  text-wrap: balance;
 }
 #barebar {
   position: absolute;
@@ -850,6 +866,33 @@ button.write {
   border-radius: 2px;
   margin-right: 4px;
 }
+/* phones: the views and Tips are in the menu, so there is one row of buttons */
+#dtips {
+  display: none;
+}
+@media (max-width: 819px), (max-height: 520px) {
+  #dtips {
+    display: block;
+  }
+  #help {
+    display: none;
+  }
+  #dmenu #viewbar {
+    display: block;
+    padding: 0 0 6px;
+    margin-bottom: 6px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  #dmenu .seg {
+    flex-direction: row;
+  }
+  #dmenu .seg button {
+    min-height: 44px;
+    padding: 0 12px;
+    text-align: center;
+  }
+}
 /* the layout buttons fold into a menu beside the name */
 @media (max-width: 1100px), (max-height: 520px) {
   #lmore {
@@ -932,25 +975,19 @@ button.write {
     grid-template-columns: 1fr auto;
     align-content: end;
     gap: 8px;
-    min-height: 116px;
-  }
-  .bar {
-    padding: 4px;
+    min-height: 54px;
   }
   .big {
-    grid-row: 2;
-    grid-column: 1 / -1;
     min-height: 54px;
   }
   #steps {
-    grid-row: 2;
-    grid-column: 1 / -1;
     gap: 8px;
   }
   #steps button {
     flex: 1;
-    padding: 0 8px;
-    font-size: 16px;
+    padding: 0 4px;
+    gap: 7px;
+    font-size: 15px;
   }
   #dmore {
     width: 54px;
@@ -985,12 +1022,11 @@ button.write {
     padding-right: var(--r);
   }
   #tip {
-    bottom: calc(var(--b) + 124px);
-    max-width: calc(100% - 136px);
+    bottom: calc(var(--b) + 62px);
     font-size: 15px;
   }
   #helpw {
-    bottom: calc(var(--b) + 124px);
+    bottom: calc(var(--b) + 10px);
   }
   #svform {
     width: calc(100vw - var(--l) - var(--r));
@@ -1000,10 +1036,6 @@ button.write {
   #svform input {
     width: auto;
     flex: 1;
-  }
-  .bar .seg button {
-    padding: 0 8px;
-    font-size: 15px;
   }
   #vchip {
     left: var(--l);
@@ -1070,10 +1102,6 @@ button.write {
   #helpw {
     left: calc(var(--l) + 110px);
   }
-  #help {
-    min-width: 44px;
-    min-height: 44px;
-  }
   #tipbox {
     width: 380px;
     bottom: 50px;
@@ -1130,22 +1158,10 @@ button.write {
     gap: 6px;
     width: 116px;
   }
-  .bar {
-    padding: 3px;
-  }
-  .bar .seg,
   #steps {
     flex-direction: column;
     padding: 2px;
     gap: 6px;
-  }
-  .bar .seg {
-    gap: 0;
-  }
-  .bar .seg button {
-    min-height: 36px;
-    padding: 0;
-    font-size: 15px;
   }
   .big {
     min-height: 46px;
@@ -1645,10 +1661,10 @@ dialog label {
 <div id="helpw"><div id="tipbox" class="float" hidden></div><button id="help" class="float" aria-expanded="false" aria-controls="tipbox"><b aria-hidden="true">?</b><span>Tips</span></button></div>
 <div id="vchip" class="float" hidden><span id="vname"></span><button id="vopt">Options</button><button id="vdone" class="main">Done</button></div>
 <div id="dock" data-mode="look">
-<div class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
+<div id="viewbar" class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
 <button class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
 <div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add furniture</button></div>
-<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add item</button><button data-open="show">Names and outlines</button><button data-open="pics">Pictures and views</button></div></div>
+<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add item</button><button data-open="show">Names and outlines</button><button data-open="pics">Pictures and views</button><button id="dtips">Tips</button></div></div>
 <div id="review" class="float" data-when="review"><button id="rvmsg"></button><div><button id="keepit" class="main">Keep it</button><button id="another">Try another</button><button id="putback">Put it back</button></div></div>
 </div>
 <p id="tip"></p>
@@ -2849,6 +2865,7 @@ function where(i) {
 
 const UI = Object.assign({ wf: false, fold: false }, LS.get("mudroom-ui"));
 UI.iv = Object.assign({ m: "room", big: true, inv: true, out: true, lab: "g" }, UI.iv);
+UI.hinted ??= {};
 UI.show = Object.assign({ fur: "full", lab: true, det: false }, UI.show);
 const saveUI = () => LS.set("mudroom-ui", UI);
 // Where each inventory entry stands today, and its box in the room.
@@ -3307,8 +3324,6 @@ function insets() {
     // in 3D the card for an item floats over the room, so picking and letting go never moves it
     fixed = view === "3d",
     card = at("right") || (!fixed && at("sel")) || null,
-    // where the hint line sits, whether or not it is showing
-    hint = fixed && !at("right") ? { top: at("dock").top - (small.matches ? 46 : 30) } : at("tip"),
     dock = at("dock"),
     top = at("lname");
   if (short.matches)
@@ -3325,7 +3340,8 @@ function insets() {
       l: 0,
       r: 0,
       t: (at("vchip") || top).bottom - s.top + 6,
-      b: s.bottom - Math.min(card?.top ?? 1e4, (hint || dock)?.top ?? 1e4) + 8,
+      // the card after Organize is taller than the usual buttons, but in 3D the room stays where it was
+      b: s.bottom - Math.min(card?.top ?? 1e4, fixed ? dock.bottom - 54 : dock.top) + 10,
     };
   const left = card && card.left < s.width / 3,
     keep = card && !left && view === "plan" && !compact.matches && at("keep"),
@@ -3339,7 +3355,7 @@ function insets() {
       (at("vchip") || (keep && !beside ? keep : top.top > at("tabs").top + 20 ? top : at("tabs"))).bottom -
       s.top +
       8,
-    b: s.bottom - (hint || dock).top + 10,
+    b: s.bottom - dock.top + 12,
   };
 }
 // draw into the uncovered part, and let the picture run on behind the controls
@@ -7887,21 +7903,34 @@ $("chips").onclick = $("saved").onclick = async (e) => {
 })();
 // Redraws everything after a change.
 
-// one quiet line that says what can be done here, until something is picked or opened
-function drawTip() {
-  $("tip").textContent =
-    sel || pane || bare || page !== "room" || $("dock").dataset.mode !== "look"
-      ? ""
-      : view === "plan"
-        ? UI.show.fur === "none"
-          ? "Furniture is hidden. Tap Show to bring it back."
-          : "Drag to move things. Tap anything to change it."
-        : view === "3d"
-          ? "Drag to turn the room. Tap anything to change it."
-          : isFloor()
-            ? "Everything you own, 2 feet apart. Zoom in for more names."
-            : "Tap something for details.";
+// One line that says what can be done here. It shows the first time each view is opened, and goes away for good
+// after a touch or a few seconds. Tips has the rest.
+const HINTS = {
+  plan: "Drag to move things. Tap anything to change it.",
+  "3d": "Drag to turn the room. Tap anything to change it.",
+  inv: "Everything you own, 2 feet apart. Zoom in for more names.",
+};
+let hintTimer = 0;
+function hintDone() {
+  clearTimeout(hintTimer);
+  hintTimer = 0;
+  if (!$("tip").textContent || UI.hinted[view]) return;
+  UI.hinted[view] = 1;
+  saveUI();
+  drawTip();
 }
+function drawTip() {
+  const show =
+    !(sel || pane || bare || page !== "room" || $("dock").dataset.mode !== "look" || UI.hinted[view]) &&
+    (view !== "inv" || isFloor());
+  $("tip").textContent = show ? HINTS[view] : "";
+  if (show) hintTimer ||= setTimeout(hintDone, 7000);
+  else {
+    clearTimeout(hintTimer);
+    hintTimer = 0;
+  }
+}
+$("stage").addEventListener("pointerdown", hintDone, true);
 function all() {
   sync();
   // picking something in the room closes the panel, so its card can show
@@ -8143,6 +8172,11 @@ for (const k of ["saveview", "bareview"]) $(k).onclick = saveView;
 // The question mark in the corner: tips for the view you are in, on hover or tap.
 
 function tipList() {
+  const list = viewTips();
+  if (small.matches) list.splice(1, 0, "Tap empty space to hide the buttons, and again to bring them back.");
+  return list;
+}
+function viewTips() {
   if (view === "inv")
     return [
       isFloor()
@@ -8237,6 +8271,19 @@ function popMenu(button, menu) {
 const moreMenu = popMenu($("dmore"), $("dmenu")),
   layoutMenu = popMenu($("lmore"), $("keep"));
 $("dmenu").addEventListener("click", () => moreMenu(false));
+// on a phone the views and Tips go in the menu, which leaves one row of buttons
+function placeViewButtons() {
+  const menu = small.matches;
+  if (menu) $("dmenu").prepend($("viewbar"));
+  else $("dock").prepend($("viewbar"));
+  $("viewbar").classList.toggle("float", !menu);
+}
+placeViewButtons();
+small.addEventListener("change", placeViewButtons);
+$("dtips").onclick = () => {
+  tipsPinned = true;
+  drawTips();
+};
 // The three pages (Room, Inventory, What Goes Where), and the panels that open over the room.
 
 const PANES = {
@@ -8254,6 +8301,7 @@ let page = "room",
   lastSel = null,
   opener = null;
 function setPane(k, from) {
+  if (k) setQuiet(false);
   if (k) {
     opener = from || opener;
     sel = lastSel = null;
@@ -8320,6 +8368,57 @@ document.addEventListener("keydown", (e) => {
     all();
   }
 });
+// On a phone, a tap on empty space hides the buttons, and another brings them back.
+
+// The buttons keep their place while hidden, so the room doesn't move or change size.
+let quiet = false;
+function setQuiet(on) {
+  if (on === quiet) return;
+  quiet = on;
+  $("left").classList.toggle("quiet", on);
+  if (!on || UI.hinted.quiet) return;
+  UI.hinted.quiet = 1;
+  saveUI();
+  note("Tap empty space again to bring the buttons back");
+}
+{
+  const stage = $("stage"),
+    busy = () =>
+      sel ||
+      pane ||
+      alone ||
+      review ||
+      running ||
+      bare ||
+      !$("tipbox").hidden ||
+      document.querySelector(".open");
+  let at = null;
+  // noted before anything else reacts, because the same tap may be closing a card or a menu
+  addEventListener(
+    "pointerdown",
+    (e) => {
+      at =
+        small.matches &&
+        e.isPrimary &&
+        stage.contains(e.target) &&
+        !e.target.closest(".it, .wf, .dim") &&
+        !busy()
+          ? { x: e.clientX, y: e.clientY, t: e.timeStamp }
+          : null;
+    },
+    true,
+  );
+  // by now a tap on something has picked it
+  addEventListener("pointerup", (e) => {
+    const p = at;
+    at = null;
+    if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6 || e.timeStamp - p.t > 500 || busy()) return;
+    setQuiet(!quiet);
+  });
+  // a keyboard needs the buttons
+  addEventListener("keydown", () => setQuiet(false), true);
+  small.addEventListener("change", () => setQuiet(false));
+}
 // Shows the current view, and marks which buttons are on.
 
 function show() {
