@@ -1801,7 +1801,7 @@ th {
 }
 </style>
 <style>
-/* A selected piece: its name along the top, its actions in a stack at the side, and arrows across from them.
+/* A selected piece: its name along the top, its actions behind a button at the bottom right, and arrows.
    The layer covers the whole view and lets taps through to the room everywhere but on its buttons */
 #sel.piece {
   inset: 0;
@@ -1869,6 +1869,14 @@ th {
   min-height: 44px;
   padding: 0 8px 0 4px;
 }
+/* the padlock of a locked piece goes beside the info icon */
+#sel.piece .hd .pad {
+  left: 46px;
+  margin: 0;
+}
+#sel.piece .hd:has(.pad) h3 {
+  margin: 0 76px;
+}
 #sel.piece .hd:has(.back) {
   width: 376px;
 }
@@ -1878,16 +1886,31 @@ th {
 #sel.piece .hd:has(.back) .pad {
   display: none;
 }
-/* one group at the left, as in Showcase. It gets shorter if the screen does */
+/* the actions open over this button, as in the room's own menu */
+#sel.piece .more {
+  position: absolute;
+  right: var(--r);
+  bottom: var(--b);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 2px 10px #0000001f;
+}
 #sel.piece .acts {
   position: absolute;
-  left: var(--l);
-  bottom: var(--b);
-  display: flex;
+  z-index: 1;
+  right: var(--r);
+  bottom: calc(var(--b) + 56px);
+  display: none;
   flex-direction: column;
   gap: 0;
-  width: 104px;
-  max-height: calc(100% - var(--t) - var(--b));
+  width: 108px;
+  max-height: calc(100% - var(--t) - var(--b) - 56px);
   box-sizing: border-box;
   margin: 0;
   padding: 2px;
@@ -1896,30 +1919,24 @@ th {
   background: var(--bg);
   box-shadow: 0 6px 24px #0000002e;
 }
-#sel.piece .acts button,
-.compass button {
-  padding: 0;
-  border-radius: 11px;
-  background: var(--bg);
-  box-shadow: 0 2px 10px #0000001f;
-  white-space: nowrap;
+#sel.piece:has(.more[aria-expanded="true"]) .acts {
+  display: flex;
 }
 #sel.piece .acts button {
   flex: 0 1 44px;
   min-height: 0;
+  padding: 0;
   border: 0;
-  box-shadow: none;
+  border-radius: 11px;
+  background: var(--bg);
+  white-space: nowrap;
 }
-/* over the room, so it's dimmed without being see-through */
-#sel.piece .acts button:disabled {
-  opacity: 1;
-  color: color-mix(in srgb, var(--ink) 38%, var(--bg));
-}
-/* the arrows stay in one place, so they're always where your thumb is */
+/* the arrows stay in one place, so they're always where your thumb is. The room shows through them */
 #sel.piece .compass {
   position: absolute;
-  right: var(--r);
-  bottom: var(--b);
+  /* the button for the actions fits in the empty corner under them */
+  right: calc(var(--r) + 10px);
+  bottom: calc(var(--b) + 8px);
   display: grid;
   grid-template: repeat(3, 48px) / repeat(3, 48px);
   gap: 2px;
@@ -1929,10 +1946,16 @@ th {
   width: 48px;
   height: 48px;
   min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
   border-radius: 14px;
-  font-size: 22px;
-  line-height: 1;
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
   pointer-events: auto;
+}
+.compass [data-a="t"] {
+  grid-area: 2 / 2;
 }
 .compass [data-n="0,-1"] {
   grid-area: 1 / 2;
@@ -1964,7 +1987,7 @@ th {
   font-size: 15px;
   line-height: 1.4;
 }
-#sel.piece:has([aria-expanded="true"]) .says {
+#sel.piece:has(.info[aria-expanded="true"]) .says {
   visibility: visible;
 }
 @media (hover: hover) {
@@ -2015,7 +2038,16 @@ th {
   margin-bottom: 8px;
   font-size: 20px;
 }
-/* phones: the name takes the place of the tabs, and Rules fills the screen under it */
+.edit label {
+  display: block;
+  margin: 12px 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+.edit .main {
+  min-width: 120px;
+}
+/* phones: the name takes the place of the tabs, and Rules or Edit fills the screen under it */
 @media (max-width: 819px), (max-height: 520px) {
   #sel.piece {
     z-index: 6;
@@ -2044,6 +2076,10 @@ th {
   .back,
   .info {
     left: var(--l);
+  }
+  #sel.piece .hd .pad {
+    left: calc(var(--l) + 44px);
+    top: calc(50% + env(safe-area-inset-top, 0px) / 2);
   }
   #sel.piece [data-ren] {
     min-height: 0;
@@ -2086,10 +2122,9 @@ th {
     min-width: 100px;
     justify-content: center;
   }
-  /* the arrows are in the space beside the actions */
   #sel.piece .compass {
-    right: calc((100% - var(--l) - 104px) / 2 - 74px);
-    bottom: calc(var(--b) + 17px);
+    right: calc(50% - 74px);
+    bottom: var(--b);
   }
 }
 </style>
@@ -2428,6 +2463,9 @@ dialog:not([open]) {
 }
 dialog::backdrop {
   background: #0008;
+}
+dialog h2:focus {
+  outline: none;
 }
 dialog label {
   display: block;
@@ -6241,7 +6279,7 @@ function slideTo(c, w, h, z) {
   const e = $("sel"),
     piece = pickedPiece();
   if (piece) {
-    if (rulesCover()) return slide.to;
+    if (pageCovers()) return slide.to;
     const at = heldAt(piece, c, w, h),
       to = pieceSpot(),
       key = [to.x, to.y].map(Math.round).join();
@@ -6415,24 +6453,31 @@ function renSoon() {
     { passive: false },
   );
 }
-// A selected piece gets the screen to itself: its actions at the left, arrows that stay in one place, and the room clear
-// of both.
+// A selected piece gets the screen to itself: its actions behind a button at the right, arrows that stay in one place, and
+// the room clear of both.
 
+const ARROW_ICON = (turn) =>
+  `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(${turn} 12 12)" d="M12 20V4M5.5 10.5L12 4l6.5 6.5"/></svg>`;
+// an arrow most of the way around a circle, the way the piece turns, with how far in the middle
+const TURN_ICON =
+  '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M40 25A16 16 0 1 1 36.3 13.7M36.3 5.6v8.1h-8.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="25" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">90°</text></svg>';
 const COMPASS = `<div class="compass" role="group" aria-label="Move it">${[
-  ["0,-1", "↑", "up"],
-  ["-1,0", "←", "left"],
-  ["1,0", "→", "right"],
-  ["0,1", "↓", "down"],
+  ["0,-1", 0, "up"],
+  ["-1,0", -90, "left"],
+  ["1,0", 90, "right"],
+  ["0,1", 180, "down"],
 ]
-  .map(([n, s, w]) => `<button data-n="${n}" aria-label="Move ${w} 1 inch">${s}</button>`)
-  .join("")}</div>`;
+  .map(([n, r, w]) => `<button data-n="${n}" aria-label="Move ${w} 1 inch">${ARROW_ICON(r)}</button>`)
+  .join("")}<button data-a="t" aria-label="Rotate 90 degrees">${TURN_ICON}</button></div>`;
+// how much of the bottom of an upright phone the arrows take. The same when a locked piece has none
+const COMPASS_SPACE = 154;
 // the piece whose name, actions and arrows are showing
 const pickedPiece = () =>
   sel && page === "room" && !pane && !bare && view !== "inv"
     ? S.items.find((i) => i.id === sel && i.on)
     : null;
-// on a phone the Rules page covers the room, so there's nothing to keep in sight
-const rulesCover = () => cardTab === "rules" && small.matches;
+// on a phone the Rules and Edit pages cover the room, so there's nothing to keep in sight
+const pageCovers = () => cardTab !== "act" && small.matches;
 // In 3D, where the middle of the selected piece stays while the room turns: the middle of what the buttons leave
 function pieceSpot() {
   const s = $("stage").getBoundingClientRect(),
@@ -6440,22 +6485,23 @@ function pieceSpot() {
     panel = !small.matches && at(".cbody"),
     upright = small.matches && !short.matches,
     over = upright ? $("undo") : (small.matches && $("sel").querySelector(".hd")) || $("top"),
-    end = (upright && at(".acts")?.top) || s.bottom - 6;
+    more = at(".more"),
+    end = upright && more ? more.bottom - COMPASS_SPACE : s.bottom - 6;
   return {
     x: (panel ? panel.left - s.left : s.width) / 2,
     y: (over.getBoundingClientRect().bottom + end) / 2 - s.top,
   };
 }
-// Where the whole plan goes on a phone while a piece is selected: under its name, and upright over the actions, so
+// Where the whole plan goes on a phone while a piece is selected: under its name, and upright over the arrows, so
 // nothing covers the room. It's made smaller only if it has to be. vw and vh are the size of the drawing in inches
 function planWithPiece(vw, vh) {
-  const acts = $("sel").querySelector(".acts")?.getBoundingClientRect();
-  if (!acts || cardFor !== sel || !pickedPiece() || !small.matches) return null;
+  const more = $("sel").querySelector(".more")?.getBoundingClientRect();
+  if (!more || cardFor !== sel || !pickedPiece() || !small.matches) return null;
   const s = $("stage").getBoundingClientRect(),
     upright = !short.matches,
     undo = $("undo").getBoundingClientRect().bottom - s.top + 4,
     top = $("sel").querySelector(".hd").getBoundingClientRect().bottom - s.top + 6,
-    end = upright ? acts.top - s.top - 4 : s.height - 8;
+    end = upright ? more.bottom - s.top - COMPASS_SPACE : s.height - 8;
   // the closet can stand beside the buttons at the top right, but upright the rest of the room is as wide as the screen
   for (let k = s.width / vw; ; k *= 0.98) {
     const t = Math.max(top, upright ? undo - (R().cd + 3) * k : 0),
@@ -6887,6 +6933,7 @@ let renaming = false;
     if (e.target.closest(".ren")) commit();
   });
   card.addEventListener("submit", (e) => {
+    if (e.target.closest(".edit")) return;
     e.preventDefault();
     commit();
     drawSel();
@@ -7230,31 +7277,44 @@ function drawWireSel(e, i) {
   };
 }
 let cardFor = null,
-  // what a selected piece shows: "act" for its arrows and actions, or "rules" for its Rules page
+  // what a selected piece shows: "act" for its arrows, or "rules" or "edit" for that page
   cardTab = "act",
-  // whether its details are open. See .says in piece.css, which also shows them while the mouse is on the icon
-  detailsOpen = false;
+  // which of its two pop-ups is open: "info" for its details, "more" for its actions, or none. See piece.css, which also
+  // shows the details while the mouse is on the icon
+  popped = "";
 const INFO =
   '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 11v6.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7" r="1.6" fill="#fff"/></svg>';
 const BACK =
   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-const openDetails = (on) => {
-  detailsOpen = on;
-  $("sel").querySelector(".info")?.setAttribute("aria-expanded", on);
+const MORE =
+  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>';
+const popOpen = (k) => {
+  popped = k;
+  for (const b of $("sel").querySelectorAll("[data-pop]"))
+    b.setAttribute("aria-expanded", b.dataset.pop === k);
 };
-// a tap anywhere else closes the details, except on the arrows, so you can watch them change as you move the piece
+// a tap anywhere else closes them, except that the details stay for the arrows, so you can watch them change as you move
+// the piece
 addEventListener(
   "pointerdown",
-  (e) => detailsOpen && !e.target.closest("#says, .info, .compass button") && openDetails(false),
+  (e) =>
+    popped &&
+    !e.target.closest(`#says, .acts, [data-pop]${popped === "info" ? ", .compass button" : ""}`) &&
+    popOpen(""),
   true,
 );
 function drawSel() {
   nudge = null;
-  const kept = sel === cardFor ? $("sel").querySelector(".cbody")?.scrollTop : 0;
+  const kept = sel === cardFor ? $("sel").querySelector(".cbody")?.scrollTop : 0,
+    // what's been typed on the Edit page but not saved
+    typed =
+      sel === cardFor
+        ? [...$("sel").querySelectorAll(".edit input")].filter((x) => x.value !== x.defaultValue)
+        : [];
   $("sel").classList.remove("piece");
   if (sel !== cardFor) {
     cardTab = "act";
-    detailsOpen = false;
+    popped = "";
   }
   // a card for something else starts at its top
   if (sel !== cardFor) $("sel").scrollTop = 0;
@@ -7286,49 +7346,71 @@ function drawSel() {
   if (!i) return;
   const pair = pairOf(i),
     other = pair?.find((k) => k !== i),
-    rules = cardTab === "rules",
+    paged = cardTab !== "act",
     kept3 = S.boxes.filter((x) => x.u === i.id);
-  // the name is along the top, the actions stack at the side, and the arrows go around the piece. See compass.js
+  // the name is along the top, the actions are behind a button at the right, and the arrows stay in one place. See compass.js
   e.classList.add("piece");
   e.innerHTML =
     cardHead(
       i.name,
       i.lock ? LK : "",
-      rules
+      paged
         ? `<button data-tab="act" class="back">${BACK}Back</button>`
-        : `<button data-info class="info" aria-label="Details" aria-expanded="${detailsOpen}" aria-controls="says">${INFO}</button>`,
+        : `<button data-pop="info" class="info" aria-label="Details" aria-expanded="${popped === "info"}" aria-controls="says">${INFO}</button>`,
     ) +
-    (rules
-      ? `<div class="cbody"><h2>Rules</h2>${rulesForm(i)}${
-          kept3.length
-            ? `<div class="use">On it${kept3
-                .map(
-                  (x) =>
-                    `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
-                )
-                .join("")}</div>`
-            : ""
-        }</div>`
-      : `<div class="acts" role="group" aria-label="Actions">${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}<button data-a="t" ${i.lock ? "disabled" : ""}>Rotate</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-tab="rules">Rules</button><button data-a="s">Edit</button></div>
+    (cardTab === "edit"
+      ? `<div class="cbody">${editPage(i)}</div>`
+      : paged
+        ? `<div class="cbody"><h2>Rules</h2>${rulesForm(i)}${
+            kept3.length
+              ? `<div class="use">On it${kept3
+                  .map(
+                    (x) =>
+                      `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
+                  )
+                  .join("")}</div>`
+              : ""
+          }</div>`
+        : `<button data-pop="more" class="more" aria-label="More" aria-expanded="${popped === "more"}">${MORE}</button><div class="acts" role="group" aria-label="Actions">${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}<button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-tab="rules">Rules</button><button data-tab="edit">Edit</button></div>
  <p class="says" id="says">${other ? esc(itemSays(i)).replace(esc(midName(other)) + ".", (n) => `<span class="nb"><button data-s="${other.id}" aria-label="Select ${esc(other.name)}">${n.slice(0, -1)}</button>.</span>`) : esc(itemSays(i))}${i.lock ? " Locked, so it can’t be moved." : ""}</p>${i.lock ? "" : COMPASS}`);
-  if (rules) e.querySelector(".cbody").scrollTop = kept || 0;
+  if (paged) e.querySelector(".cbody").scrollTop = kept || 0;
+  if (cardTab === "edit") {
+    // a closed pop-up keeps its fields, which have the same ids
+    if (!$("dlg").open) $("dform").innerHTML = "";
+    for (const x of typed) if ($(x.id)) $(x.id).value = x.value;
+    e.querySelector(".edit").onsubmit = (v) => {
+      v.preventDefault();
+      const f = unitForm(i),
+        wrong = f.save(fieldValues(f.fields));
+      if (wrong) $("derr").textContent = wrong;
+      else openTab("act");
+    };
+  }
   // stacked pieces move and lock as one, so those buttons act on the bottom unit and the top one follows
   const m = pair?.[0] || i;
   nudge = (x, y) => {
     const [a, b] = asSeen(x, y);
     place(m, m.x + a, m.y + b);
   };
+  const openTab = (k) => {
+    cardTab = k;
+    popped = "";
+    drawSel();
+    e.querySelector(k === "act" ? ".more" : ".back").focus({ preventScroll: true });
+    if (view === "plan") draw();
+    else ren();
+  };
   e.onclick = (v) => {
     const b = v.target.closest("button");
-    if (!b) return;
-    if (b.dataset.tab) {
-      cardTab = b.dataset.tab;
-      drawSel();
-      e.querySelector(cardTab === "rules" ? ".back" : '[data-tab="rules"]').focus({ preventScroll: true });
-      if (view === "plan") {
-        draw();
-      } else ren();
-    } else if ("info" in b.dataset) openDetails(!detailsOpen);
+    if (!b || (b.type === "submit" && b.closest(".edit"))) return;
+    if (b.closest(".acts")) popOpen("");
+    if (b.dataset.tab) openTab(b.dataset.tab);
+    else if (b.dataset.pop) popOpen(popped === b.dataset.pop ? "" : b.dataset.pop);
+    else if ("out" in b.dataset)
+      act(() => {
+        i.on = false;
+        sel = null;
+      });
     else if (b.dataset.s) {
       sel = b.dataset.s;
       all();
@@ -7346,22 +7428,23 @@ function drawSel() {
       save();
       all();
     } else if (b.dataset.a === "k") linkForm(i);
-    else if (b.dataset.a === "t") act(() => turn(m));
-    else if (b.dataset.a === "f") {
+    else if (b.dataset.a === "t") {
+      act(() => turn(m));
+      e.querySelector("[data-a=t]")?.focus({ preventScroll: true });
+    } else if (b.dataset.a === "f") {
       if (alone) alone = null;
       else focusOn(i.id);
       all();
-    } else unit(i);
+    }
   };
 }
-// The form for adding or resizing a unit.
+// The form for adding or resizing a unit. A selected piece shows it as a page, and elsewhere it's a pop-up.
 
-// A piece is deleted from the Inventory page. Anywhere else, it's only taken out of the room
-function unit(i, inventory) {
+// its fields, and what saves them. That returns what's wrong, if anything
+function unitForm(i) {
   const n = !i;
-  dlg(
-    n ? "Add a piece to try" : "Edit " + i.name,
-    [
+  return {
+    fields: [
       ["name", "Name", i?.name || "New shoe rack"],
       ["w", "Width", i?.w || 24],
       ["d", "Depth", i?.d || 12],
@@ -7373,7 +7456,7 @@ function unit(i, inventory) {
           ]
         : []),
     ],
-    (v) => {
+    save: (v) => {
       const w = parse(v.w),
         d = parse(v.d),
         h = parse(v.h);
@@ -7408,54 +7491,49 @@ function unit(i, inventory) {
       save();
       all();
     },
+  };
+}
+// A piece is deleted from the Inventory page. In the room it's only taken out of the room
+function unit(i, inventory) {
+  const f = unitForm(i);
+  dlg(
+    i ? "Edit " + i.name : "Add a piece to try",
+    f.fields,
+    f.save,
     inventory ? () => deleteFurniture(i) : null,
-    i?.on && !inventory
-      ? () =>
-          act(() => {
-            i.on = false;
-            if (sel === i.id) sel = null;
-          })
-      : null,
   );
 }
+const editPage = (i) =>
+  `<form class="edit"><h2>Edit</h2>${fieldsHtml(unitForm(i).fields)}<button class="main" type="submit">Save</button><div class="outs"><button type="button" data-out>Remove from the room</button><p class="soft">It stays in your inventory, and you can put it back from Add a piece.</p></div></form>`;
 // The pop-up form the other forms use.
 
-// del deletes the thing. out, if there is one, only takes it out of the room
-function dlg(title, fs, ok, del, out) {
-  const f = $("dform");
+// one label and field for each [key, label, value, choices]
+const fieldsHtml = (fs) =>
+  fs
+    .map(
+      ([k, l, v, o]) =>
+        `<label>${esc(l)}${
+          o
+            ? `<select id="d-${k}">${Object.entries(o)
+                .map(([a, b]) => `<option value="${esc(a)}" ${a === v ? "selected" : ""}>${esc(b)}</option>`)
+                .join("")}</select>`
+            : `<input id="d-${k}" value="${esc(v)}">`
+        }</label>`,
+    )
+    .join("") + '<p id="derr" role="alert" style="color:var(--red)"></p>';
+const fieldValues = (fs) => Object.fromEntries(fs.map(([k]) => [k, $("d-" + k).value]));
+// del deletes the thing
+function dlg(title, fs, ok, del) {
   popUp(
-    `<h2>${esc(title)}</h2>` +
-      fs
-        .map(
-          ([k, l, v, o]) =>
-            `<label>${esc(l)}${
-              o
-                ? `<select id="d-${k}">${Object.entries(o)
-                    .map(
-                      ([a, b]) => `<option value="${esc(a)}" ${a === v ? "selected" : ""}>${esc(b)}</option>`,
-                    )
-                    .join("")}</select>`
-                : `<input id="d-${k}" value="${esc(v)}">`
-            }</label>`,
-        )
-        .join("") +
-      `<p id="derr" role="alert" style="color:var(--red)"></p><div class="row"><button class="main" type="submit">Save</button><button type="button" id="dno">Cancel</button>${del ? '<button type="button" id="ddel">Delete</button>' : ""}</div>${
-        out
-          ? '<div class="outs"><button type="button" id="dout">Remove from the room</button><p class="soft">It stays in your inventory, and you can put it back from Add a piece.</p></div>'
-          : ""
-      }`,
+    // the title is focused, so a phone's keyboard stays away until you tap a field
+    `<h2 tabindex="-1" autofocus>${esc(title)}</h2>${fieldsHtml(fs)}<div class="row"><button class="main" type="submit">Save</button><button type="button" id="dno">Cancel</button>${del ? '<button type="button" id="ddel">Delete</button>' : ""}</div>`,
   );
-  f.onsubmit = (e) => {
+  $("dform").onsubmit = (e) => {
     e.preventDefault();
-    const er = ok(Object.fromEntries(fs.map(([k]) => [k, $("d-" + k).value])));
+    const er = ok(fieldValues(fs));
     if (er) $("derr").textContent = er;
     else $("dlg").close();
   };
-  if (out)
-    $("dout").onclick = () => {
-      out();
-      $("dlg").close();
-    };
   if (del)
     $("ddel").onclick = () => {
       del();
