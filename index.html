@@ -308,7 +308,7 @@ body {
   display: inline-grid;
   place-items: center;
 }
-/* Layouts, and under it the name of the one that's open, no wider than the button */
+/* Layouts, and under it the name of the one that's open */
 #lhead {
   position: absolute;
   z-index: 3;
@@ -320,12 +320,27 @@ body {
 .pickb {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  gap: 6px;
   min-height: 48px;
   font-size: 17px;
   font-weight: 700;
   pointer-events: auto;
+}
+/* the save icon can stick out past the space for the name */
+.lrow {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+}
+#qsave {
+  height: 48px;
+  pointer-events: auto;
+}
+#qsave[hidden] {
+  display: none;
+}
+#qsave:disabled {
+  opacity: 1;
 }
 .cap {
   margin: 4px 0 0;
@@ -350,7 +365,7 @@ body {
 #left:has(#vchip:not([hidden])) #lcap {
   display: none;
 }
-/* wide enough that a long name stays clear of the Save buttons below */
+/* wide enough for most names to fit on one line */
 @media (min-width: 1101px) and (min-height: 521px) {
   #lhead {
     width: 240px;
@@ -362,7 +377,7 @@ body {
     display: none;
   }
 }
-/* the check, undo and redo never move; Reset has its own place below them */
+/* these never move. Reset is always there too, dimmed when there is nothing to reset */
 #tools {
   position: absolute;
   z-index: 2;
@@ -388,40 +403,51 @@ body {
   color: color-mix(in srgb, var(--ink) 38%, var(--bg));
   cursor: default;
 }
+/* saving is at the top of the Layouts panel */
 #keep {
-  position: absolute;
-  z-index: 2;
-  left: var(--l);
-  top: calc(var(--t) + 92px);
+  margin: 4px 0 6px;
 }
-/* as wide as the Layouts button, so Revert goes on a second row instead of over the room */
 #svrow {
   flex-wrap: wrap;
-  max-width: 240px;
   gap: 6px;
 }
 #svrow button {
-  padding: 0 12px;
+  flex: 1 1 auto;
+  padding: 0 10px;
+  font-size: 15px;
+}
+#svrow .float,
+#svform.float {
+  box-shadow: none;
+}
+#svform[hidden],
+#svrow[hidden] {
+  display: none;
 }
 #svnow {
   min-width: 70px;
 }
 #svform {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 6px;
 }
+/* a row of its own, so the whole name shows */
 #svform input {
-  width: 180px;
+  flex: 1 1 100%;
+  min-width: 0;
 }
 #svform button {
+  flex: 1;
   min-height: 44px;
 }
+/* on the same line as the views and the menu, in the room and in Showcase */
 #helpw {
   position: absolute;
   z-index: 2;
   left: var(--l);
-  bottom: var(--b);
+  bottom: calc(var(--b) + (var(--more) - var(--help)) / 2);
 }
 #help {
   display: flex;
@@ -484,9 +510,9 @@ body {
 #dock {
   position: absolute;
   z-index: 2;
-  left: 50%;
+  left: var(--l);
+  right: var(--r);
   bottom: var(--b);
-  transform: translateX(-50%);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -551,12 +577,26 @@ body {
 #steps .main b {
   background: var(--bg);
 }
+/* always in the bottom right corner */
 #dmorew {
-  position: relative;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+/* one size for this button, and for the one a selected piece has in its place. See piece.css */
+:root {
+  --more: 60px;
+  --help: 48px;
+}
+@media (max-width: 819px), (max-height: 520px) {
+  :root {
+    --more: 54px;
+    --help: 44px;
+  }
 }
 #dmore {
-  width: 60px;
-  min-height: 60px;
+  width: var(--more);
+  min-height: var(--more);
   border-radius: 14px;
 }
 .pop {
@@ -584,6 +624,16 @@ body {
   right: 0;
   bottom: calc(100% + 8px);
   min-width: 210px;
+}
+#dmenu #org {
+  justify-content: center;
+  min-height: 50px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 17px;
 }
 #recbar {
   position: absolute;
@@ -653,7 +703,7 @@ button.write {
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: calc(var(--b) + 64px);
+  bottom: calc(var(--b) + 66px);
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 20px);
@@ -699,7 +749,6 @@ button.write {
 }
 #left.paged #dock,
 #left.paged #tools,
-#left.paged #keep,
 #left.paged #helpw,
 #left.paged #lhead,
 #left.paged #vchip {
@@ -741,7 +790,7 @@ button.write {
   pointer-events: none;
 }
 /* a phone after a tap on empty space: hidden, but still holding their place */
-#left.quiet > :is(#top, #lhead, #tools, #keep, #helpw, #dock, #tip) {
+#left.quiet > :is(#top, #lhead, #tools, #helpw, #dock, #tip) {
   visibility: hidden;
   opacity: 0;
   transition:
@@ -756,8 +805,8 @@ button.write {
   text-align: center;
   text-wrap: balance;
 }
-/* Showcase: the three actions along the top, and the views at the bottom, where they are while editing. Edit is in the
-   corner the menu was in, so the way back is where you came from */
+/* Showcase is the same on every screen: the actions stacked at the top left, the X at the top right, Tips at the bottom
+   left, and the views at the bottom in the middle */
 #caseview,
 #bareoff,
 #barebar {
@@ -770,38 +819,30 @@ button.write {
 #left:not(.bare) > :is(#caseview, #bareoff, #barebar) {
   display: none;
 }
-#caseview,
-#barebar {
-  left: 50%;
-  transform: translateX(-50%);
-}
+/* where the views are in the room */
 #caseview {
-  bottom: var(--b);
+  left: 50%;
+  bottom: calc(var(--b) + (var(--more) - 52px) / 2);
+  transform: translateX(-50%);
 }
 #bareoff {
   right: var(--r);
-  bottom: var(--b);
+  top: var(--t);
+  width: 52px;
   height: 52px;
-}
-/* centered on the same line as the views and Edit */
-#left.bare #helpw {
-  bottom: calc(var(--b) + (52px - var(--help, 48px)) / 2);
-}
-@media (max-width: 819px), (max-height: 520px) {
-  #left.bare {
-    --help: 44px;
-  }
+  padding: 0;
 }
 #barebar {
+  left: var(--l);
   top: var(--t);
   display: flex;
-  gap: 2px;
+  flex-direction: column;
   padding: 2px;
   border-radius: 14px;
 }
 #barebar button {
   border: 0;
-  min-height: 48px;
+  min-height: 46px;
   white-space: nowrap;
 }
 #left.bare > :is(#caseview, #bareoff, #barebar, #helpw) {
@@ -839,8 +880,32 @@ button.write {
   width: 330px;
   max-height: calc(100% - var(--t) - var(--b) - 56px);
 }
-#right[data-on="room"] {
+/* these panels are about what you see in the room, so they share the screen with only that, up to the tabs */
+#right:is([data-on="room"], [data-on="show"], [data-on="see"], [data-on="add"], [data-on="chk"]) {
+  top: var(--t);
   width: 376px;
+  max-height: calc(100% - var(--t) - var(--b));
+}
+#left:has(
+    #right:is([data-on="room"], [data-on="show"], [data-on="see"], [data-on="add"], [data-on="chk"]):not(
+        [hidden]
+      )
+  )
+  :is(#lhead, #tools, #helpw, #vchip) {
+  display: none;
+}
+/* Organize changes the whole layout, so it covers the one that's there. The buttons keep their places behind it */
+#right[data-on="arr"] {
+  left: 0;
+  right: 0;
+  top: var(--t);
+  bottom: var(--b);
+  width: min(820px, 100% - var(--l) - var(--r));
+  max-height: none;
+  margin: 0 auto;
+}
+#left:has(#right[data-on="arr"]:not([hidden])) :is(#lhead, #tools, #helpw, #vchip) {
+  visibility: hidden;
 }
 #sel {
   padding: 0 18px 16px;
@@ -1019,43 +1084,6 @@ button.write {
   #helpw {
     z-index: 4;
   }
-  #dmenu #org {
-    justify-content: center;
-    min-height: 50px;
-    margin-top: 6px;
-    padding: 0 14px;
-    border-radius: 10px;
-    background: var(--ink);
-    color: var(--bg);
-    font-size: 17px;
-  }
-  #dmorew {
-    margin-left: auto;
-  }
-}
-/* saving moves into the Layouts panel */
-@media (max-width: 1100px), (max-height: 520px) {
-  #keep {
-    position: static;
-    margin: 4px 0 6px;
-  }
-  #svrow {
-    max-width: none;
-    gap: 6px;
-  }
-  #svrow button {
-    flex: 1 1 auto;
-    padding: 0 10px;
-    font-size: 15px;
-  }
-  #svrow .float,
-  #svform.float {
-    box-shadow: none;
-  }
-  #svform[hidden],
-  #svrow[hidden] {
-    display: none;
-  }
 }
 /* tablets and narrow windows: no room for this beside the layout name */
 @media (max-width: 1020px) and (min-height: 521px), (max-width: 819px) and (orientation: portrait) {
@@ -1099,7 +1127,10 @@ button.write {
     padding: 0 11px;
     font-size: 15.5px;
   }
-  /* the first steps need the whole row */
+  /* the first steps need the whole row, up to the menu */
+  #dock[data-mode="start"] {
+    padding-right: calc(var(--more) + 8px);
+  }
   #dock[data-mode="start"] #viewbar {
     bottom: 64px;
   }
@@ -1116,28 +1147,17 @@ button.write {
     gap: 6px;
     font-size: 15px;
   }
-  #dmore {
-    width: 54px;
-    min-height: 54px;
-  }
   /* above the row of buttons */
   #tip {
     bottom: calc(var(--b) + 62px);
     font-size: 15px;
   }
-  #helpw {
-    bottom: calc(var(--b) + 5px);
-  }
   /* the first steps fill the row, and a card or panel covers it */
   #left[data-dock="start"] #helpw {
     bottom: calc(var(--b) + 64px);
   }
-  #left[data-dock="away"]:not(.layers) #helpw {
+  #left[data-dock="away"] #helpw {
     display: none;
-  }
-  #svform input {
-    width: auto;
-    flex: 1;
   }
   #vchip {
     left: var(--l);
@@ -1164,7 +1184,14 @@ button.write {
     padding-bottom: max(18px, env(safe-area-inset-bottom));
   }
   #right[data-on="room"] {
-    max-height: 62%;
+    max-height: 52%;
+  }
+  #right[data-on="arr"] {
+    top: var(--top);
+    width: auto;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
   }
   #sel {
     left: var(--l);
@@ -1176,26 +1203,14 @@ button.write {
     padding-bottom: 14px;
   }
 }
-/* over the Layers panel there is only a little height, so the tips use the full width */
-@media (max-width: 819px) and (min-height: 521px) {
-  #left.layers #tipbox {
-    width: calc(100vw - var(--l) - var(--r));
-    max-width: none;
-    padding: 10px 12px;
-    font-size: 15px;
-    line-height: 1.3;
-  }
-  #left.layers #tipbox h2 {
-    display: none;
-  }
-  #left.layers #tipbox ul {
-    margin: 0;
-  }
-  #left.layers #tipbox li + li {
-    margin-top: 3px;
+/* the smallest phones: the views fit between Tips and the menu */
+@media (max-width: 374px) and (min-height: 521px) {
+  #dock[data-mode="look"] #viewbar .seg button {
+    padding: 0 5px;
+    font-size: 14px;
   }
 }
-/* phone, sideways: the toolbar stands on the right so the room gets the full height */
+/* phone, sideways, or a short window: the same row at the bottom as upright, with everything a little smaller */
 @media (max-height: 520px) and (orientation: landscape) {
   #left {
     --l: max(10px, env(safe-area-inset-left));
@@ -1205,61 +1220,20 @@ button.write {
     --top: calc(var(--tabh) + max(4px, env(safe-area-inset-top)));
     --t: calc(var(--top) + 6px);
   }
-  /* Showcase is stacked like the room's own buttons: the views over Edit, and the actions on the other side */
   #left.bare {
     --t: max(10px, env(safe-area-inset-top));
   }
-  #caseview,
-  #barebar {
-    top: auto;
-    transform: none;
-  }
-  #caseview {
-    left: auto;
-    right: var(--r);
-    bottom: calc(var(--b) + 60px);
-    width: 116px;
-  }
-  #caseview .seg {
-    flex-direction: column;
-  }
-  #caseview .seg button {
-    flex: none;
-    min-height: 40px;
-  }
-  #bareoff {
-    height: 54px;
-  }
-  #helpw,
-  #left.bare #helpw,
   #left[data-dock="start"] #helpw {
-    bottom: var(--b);
+    bottom: calc(var(--b) + 5px);
   }
-  #barebar {
-    left: var(--l);
-    bottom: calc(var(--b) + 52px);
-    flex-direction: column;
-    width: 100px;
-  }
-  #barebar button {
-    min-height: 44px;
-  }
-  /* in the space the views leave while recording */
-  #recbar {
-    left: auto;
-    right: var(--r);
-    transform: none;
-    flex-wrap: wrap;
-    justify-content: center;
-    width: 116px;
-    padding: 10px 6px 6px;
-    font-size: 14px;
-    text-align: center;
-    white-space: normal;
-  }
-  /* one row, with Reset at its left end so the others stay put when it comes and goes */
+  /* one row, with Reset below its right end, where it's clear of the room */
   #tools {
     flex-direction: row-reverse;
+  }
+  #reset {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
   }
   /* a selected piece needs the space more than the Layouts button does */
   #left:not(.open):has(#sel:not([hidden])) #lhead {
@@ -1270,10 +1244,18 @@ button.write {
     display: none;
   }
   #tipbox {
-    width: calc(100vw - var(--l) - var(--r) - 184px);
-    padding: 12px 16px;
+    width: calc(100vw - var(--l) - var(--r));
+    max-width: 720px;
+    max-height: calc(100vh - var(--top) - var(--b) - 58px) !important;
+    padding: 8px 16px;
     font-size: 15px;
     line-height: 1.3;
+  }
+  #tipbox h2 {
+    display: none;
+  }
+  #tipbox ul {
+    margin: 0;
   }
   #tip {
     display: none;
@@ -1290,42 +1272,38 @@ button.write {
     content: "OK";
   }
   #dock {
-    left: auto;
+    left: var(--l);
     right: var(--r);
     transform: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    width: 116px;
+    align-items: flex-end;
+    gap: 8px;
+    min-height: 54px;
   }
-  /* stacked over the menu, because the room needs the height */
-  #viewbar,
+  #viewbar {
+    position: absolute;
+    left: 50%;
+    bottom: 1px;
+    transform: translateX(-50%);
+  }
+  /* an empty room has two more buttons here and nothing to lay out, so it's all one row beside Tips */
+  #dock[data-mode="start"] {
+    padding: 0 0 0 52px;
+    align-items: center;
+  }
   #dock[data-mode="start"] #viewbar {
     position: static;
     transform: none;
-  }
-  #viewbar .seg {
-    flex-direction: column;
-  }
-  #viewbar .seg button {
-    flex: none;
-    min-height: 40px;
-  }
-  /* an empty room has two more buttons here and nothing to lay out */
-  #dock[data-mode="start"] #viewbar button {
-    min-height: 34px;
   }
   #dock[data-mode="start"] #v-all {
     display: none;
   }
   #steps {
-    flex-direction: column;
-    padding: 2px;
+    flex: none;
     gap: 6px;
   }
   .big {
     min-height: 46px;
-    padding: 0 4px;
+    padding: 0 14px;
     gap: 6px;
     font-size: 15px;
   }
@@ -1333,18 +1311,13 @@ button.write {
     display: none;
   }
   #steps button {
+    flex: none;
+    padding: 0 12px;
     font-size: 14px;
   }
-  #dmore {
-    width: 54px;
-    min-height: 54px;
-  }
-  /* a stack like the others, beside the views so it doesn't cover them */
   #dmenu {
-    right: 124px;
-    bottom: 0;
     min-width: 180px;
-    padding: 5px;
+    padding: 4px;
   }
   #dmenu button {
     min-height: 40px;
@@ -1353,12 +1326,16 @@ button.write {
     min-height: 44px;
     margin-top: 4px;
   }
+  /* under Layouts, where the layout's name is in the other views. There's only space for its buttons */
   #vchip {
-    left: calc(var(--l) + 164px);
+    left: var(--l);
     right: auto;
-    top: auto;
-    bottom: var(--b);
+    top: calc(var(--t) + 54px);
     transform: none;
+    padding: 4px;
+  }
+  #vname {
+    display: none;
   }
   #right,
   #right[data-on],
@@ -1377,31 +1354,42 @@ button.write {
     left: var(--l);
     width: 310px;
   }
-}
-/* with Safari's bars showing there is even less height */
-@media (max-height: 320px) and (orientation: landscape) {
-  #dock {
-    gap: 4px;
+  #right:is([data-on="room"], [data-on="show"], [data-on="see"], [data-on="add"], [data-on="chk"]) {
+    top: var(--t);
+    max-height: calc(100% - var(--t) - var(--b));
   }
-  #viewbar .seg button {
-    min-height: 35px;
+  #right[data-on="arr"] {
+    left: var(--l);
+    top: var(--t);
+    bottom: var(--b);
+    width: auto;
+    max-width: 820px;
+    max-height: none;
+    margin: 0 auto;
+    border-radius: 14px;
+    border-width: 1px;
   }
 }
-/* the menu is tall enough here to reach Undo, so it opens to the left of that */
-@media (max-height: 340px) and (orientation: landscape) {
+/* too short for the menu to fit between its button and Undo, so it opens over the button, in the same corner */
+@media (max-height: 385px) and (orientation: landscape) {
   #dmenu {
-    right: 226px;
-  }
-}
-/* an empty room's two extra buttons only fit with the menu beside them */
-@media (max-height: 360px) and (orientation: landscape) {
-  #dock[data-mode="start"] #dmorew {
-    position: absolute;
-    right: calc(100% + 8px);
+    z-index: 1;
     bottom: 0;
   }
-  #dock[data-mode="start"] #dmenu {
-    right: calc(100% + 8px);
+  #dmenu button {
+    min-height: 36px;
+  }
+  #dmenu #org {
+    min-height: 40px;
+  }
+}
+@media (max-height: 300px) and (orientation: landscape) {
+  #dmenu button {
+    min-height: 33px;
+  }
+  #dmenu #org {
+    min-height: 36px;
+    margin-top: 2px;
   }
 }
 /* see shell/page-zoom.js */
@@ -1648,13 +1636,70 @@ html.zoomed * {
   justify-content: flex-end;
   gap: 3px;
 }
-ol.ask {
-  padding-left: 22px;
-  margin: 10px 0 26px;
+/* Measurements: Room or Pieces, the unit, then one size to a line */
+.mtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 10px;
 }
-ol.ask li {
-  margin: 9px 0;
-  max-width: 66ch;
+.mtop .seg {
+  flex: 1;
+}
+.mtop .seg button {
+  padding: 0 8px;
+}
+.mtop label,
+.units {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.units {
+  margin-bottom: 12px;
+}
+.mtop select,
+.units select {
+  width: auto;
+}
+.size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+}
+.size b {
+  flex: 1;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.size em {
+  display: block;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--soft);
+}
+.size span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.size input {
+  width: 58px;
+  text-align: center;
+}
+.size span:only-of-type input {
+  width: 92px;
+}
+.size i {
+  font-style: normal;
+  font-size: 15px;
+  color: var(--soft);
 }
 table {
   width: 100%;
@@ -1672,13 +1717,53 @@ th {
   font-weight: 600;
   color: var(--soft);
 }
-#sizes button {
-  border: 0;
-  padding: 0;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  background: none;
+/* a piece's length, width and height side by side */
+.lwh {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.lwh.two {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 12px;
+}
+.lwh label {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* stays in view under the panel's title */
+.lwh.head {
+  position: sticky;
+  top: 62px;
+  z-index: 1;
+  padding: 6px 0;
+  background: var(--bg);
+  font-size: 15px;
+  color: var(--soft);
+}
+.pc {
+  padding: 8px 0 12px;
+  border-top: 1px solid var(--line);
+}
+.pc b {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.pc small {
+  font-weight: 500;
+  color: var(--soft);
+}
+.err {
+  margin: 6px 0 0;
+  color: var(--red);
+}
+.err:empty {
+  display: none;
 }
 .hd {
   display: flex;
@@ -1820,24 +1905,18 @@ th {
   pointer-events: auto;
 }
 /* nothing else on the screen but Undo, Redo and the check. What's hidden keeps its place, so the room doesn't move */
-#left:not(.open):has(#sel.piece:not([hidden])) :is(#lhead, #keep, #helpw, #reset) {
+#left:not(.open):has(#sel.piece:not([hidden])) :is(#lhead, #helpw, #reset) {
   display: block;
   visibility: hidden;
 }
 #left:not(.open):has(#sel.piece:not([hidden])) #lcap {
   display: block;
 }
+/* its name takes the place of the tabs */
 #sel.piece .hd {
   position: absolute;
-  top: var(--t);
-  left: var(--l);
-  width: 336px;
-  margin: 0;
-  padding: 2px;
   box-sizing: border-box;
-  border: 1px solid var(--edge);
-  border-radius: 11px;
-  box-shadow: 0 2px 10px #0000001f;
+  margin: 0;
 }
 #sel.piece .hd h3 {
   margin: 0 48px;
@@ -1845,46 +1924,80 @@ th {
 }
 #sel.piece .hd > button {
   position: absolute;
-  top: 2px;
   border: 0;
   background: none;
 }
-#sel.piece .hd > .ic {
-  right: 2px;
-}
 .info {
-  left: 2px;
   display: grid;
   place-items: center;
   width: 44px;
-  min-height: 44px;
   padding: 0;
   color: var(--blue);
 }
 .back {
-  left: 2px;
   display: flex;
   align-items: center;
   gap: 2px;
-  min-height: 44px;
   padding: 0 8px 0 4px;
+}
+#sel.piece {
+  z-index: 6;
+}
+#sel.piece .hd {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--top);
+  padding: env(safe-area-inset-top, 0px) var(--r) 0 var(--l);
+  border: 0;
+  border-radius: 0;
+  background: var(--strip);
+  box-shadow: none;
+  /* see #top in tabs.css */
+  opacity: 0.999;
+}
+#sel.piece .hd > button {
+  top: env(safe-area-inset-top, 0px);
+  height: calc(var(--top) - env(safe-area-inset-top, 0px));
+  min-height: 0;
+}
+#sel.piece .hd > .ic {
+  right: var(--r);
+}
+.back,
+.info {
+  left: var(--l);
 }
 /* the padlock of a locked piece goes beside the info icon */
 #sel.piece .hd .pad {
-  left: 46px;
   margin: 0;
+  left: calc(var(--l) + 44px);
+  top: calc(50% + env(safe-area-inset-top, 0px) / 2);
+}
+#sel.piece [data-ren] {
+  min-height: 0;
+  height: calc(var(--top) - env(safe-area-inset-top, 0px));
 }
 #sel.piece .hd:has(.pad) h3 {
   margin: 0 76px;
-}
-#sel.piece .hd:has(.back) {
-  width: 376px;
 }
 #sel.piece .hd:has(.back) h3 {
   margin: 0 86px;
 }
 #sel.piece .hd:has(.back) .pad {
   display: none;
+}
+/* under the name, where Layouts is when nothing is selected */
+#sel.piece .focus {
+  position: absolute;
+  left: var(--l);
+  top: var(--t);
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 2px 10px #0000001f;
 }
 /* the actions open over this button, as in the room's own menu */
 #sel.piece .more {
@@ -1893,8 +2006,8 @@ th {
   bottom: var(--b);
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: var(--more);
+  height: var(--more);
   padding: 0;
   border: 1px solid var(--edge);
   border-radius: 14px;
@@ -1905,12 +2018,12 @@ th {
   position: absolute;
   z-index: 1;
   right: var(--r);
-  bottom: calc(var(--b) + 56px);
+  bottom: calc(var(--b) + var(--more) + 8px);
   display: none;
   flex-direction: column;
   gap: 0;
   width: 108px;
-  max-height: calc(100% - var(--t) - var(--b) - 56px);
+  max-height: calc(100% - var(--t) - var(--b) - var(--more) - 8px);
   box-sizing: border-box;
   margin: 0;
   padding: 2px;
@@ -1931,49 +2044,68 @@ th {
   background: var(--bg);
   white-space: nowrap;
 }
-/* the arrows stay in one place, so they're always where your thumb is. The room shows through them */
+/* over the button when there's no height above it, as the room's menu does */
+@media (max-height: 385px) and (orientation: landscape) {
+  #sel.piece .acts {
+    bottom: var(--b);
+  }
+}
+/* the arrows are at the bottom in the middle, where the views are when nothing is selected. The room shows through */
 #sel.piece .compass {
   position: absolute;
-  /* the button for the actions fits in the empty corner under them */
-  right: calc(var(--r) + 10px);
-  bottom: calc(var(--b) + 8px);
-  display: grid;
-  grid-template: repeat(3, 48px) / repeat(3, 48px);
-  gap: 2px;
-  pointer-events: none;
-}
-#sel.piece .compass button {
-  width: 48px;
-  height: 48px;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  padding: 0;
+  left: 50%;
+  translate: -50%;
+  bottom: var(--b);
+  display: flex;
+  box-sizing: border-box;
+  height: var(--more);
   border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
   border-radius: 14px;
   background: color-mix(in srgb, var(--bg) 45%, transparent);
-  pointer-events: auto;
 }
-.compass [data-a="t"] {
-  grid-area: 2 / 2;
+#sel.piece .compass button {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: none;
 }
-.compass [data-n="0,-1"] {
-  grid-area: 1 / 2;
+#sel.piece .compass [data-a="t"] {
+  width: 56px;
+  border-left: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 0 13px 13px 0;
 }
-.compass [data-n="-1,0"] {
-  grid-area: 2 / 1;
+/* narrower on an upright phone, so they stay in the middle and clear of the button beside them */
+@media (max-width: 430px) {
+  #sel.piece .compass button {
+    width: 46px;
+  }
+  #sel.piece .compass [data-a="t"] {
+    width: 50px;
+  }
 }
-.compass [data-n="1,0"] {
-  grid-area: 2 / 3;
+@media (max-width: 374px) {
+  #sel.piece .compass button {
+    width: 40px;
+  }
 }
-.compass [data-n="0,1"] {
-  grid-area: 3 / 2;
+@media (max-width: 345px) {
+  #sel.piece .compass button {
+    width: 35px;
+  }
+  #sel.piece .compass [data-a="t"] {
+    width: 46px;
+  }
 }
 /* what the info icon beside the name opens, in the same blue as the piece's outline */
 #sel.piece .says {
   position: absolute;
   left: var(--l);
-  top: calc(var(--t) + 56px);
+  top: calc(var(--top) + 6px);
   visibility: hidden;
   width: max-content;
   max-width: min(336px, 100% - var(--l) - var(--r));
@@ -1995,15 +2127,17 @@ th {
   #sel.piece .says {
     transition: visibility 0s 0.35s;
   }
-  #sel.piece:has(.info:hover) .says,
+  #sel.piece:not(.back-here):has(.info:hover) .says,
   #sel.piece .says:hover {
     visibility: visible;
     transition-delay: 0s;
   }
 }
-/* a period stays with the name before it */
-.says .nb {
-  white-space: nowrap;
+.says p {
+  margin: 0;
+}
+.says p + p {
+  margin-top: 4px;
 }
 #sel.piece .says button {
   display: inline;
@@ -2020,10 +2154,10 @@ th {
 }
 #sel.piece .cbody {
   position: absolute;
-  top: calc(var(--t) + 168px);
+  top: var(--t);
   right: var(--r);
-  width: 380px;
-  max-height: calc(100% - var(--t) - var(--b) - 168px);
+  width: 376px;
+  max-height: calc(100% - var(--t) - var(--b));
   box-sizing: border-box;
   padding: 14px 18px 18px;
   overflow-y: auto;
@@ -2038,93 +2172,69 @@ th {
   margin-bottom: 8px;
   font-size: 20px;
 }
-.edit label {
-  display: block;
-  margin: 12px 0;
-  font-weight: 600;
-  font-size: 15px;
+/* the room moves over beside Rules or Edit, as it does for Measurements */
+#left:has(#sel.piece:not([hidden]) .cbody) #tools {
+  visibility: hidden;
 }
-.edit .main {
-  min-width: 120px;
+/* the page's name, with Undo and Redo, which stay in view when it scrolls */
+.ptop {
+  position: sticky;
+  top: -14px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -8px 0 6px;
+  padding: 4px 0;
+  background: var(--bg);
 }
-/* phones: the name takes the place of the tabs, and Rules or Edit fills the screen under it */
-@media (max-width: 819px), (max-height: 520px) {
-  #sel.piece {
-    z-index: 6;
-  }
-  #sel.piece .hd {
-    top: 0;
-    left: 0;
-    width: 100% !important;
-    height: var(--top);
-    padding: env(safe-area-inset-top, 0px) var(--r) 0 var(--l);
-    border: 0;
-    border-radius: 0;
-    background: var(--strip);
-    box-shadow: none;
-    /* see #top in tabs.css */
-    opacity: 0.999;
-  }
-  #sel.piece .hd > button {
-    top: env(safe-area-inset-top, 0px);
-    height: calc(var(--top) - env(safe-area-inset-top, 0px));
-    min-height: 0;
-  }
-  #sel.piece .hd > .ic {
-    right: var(--r);
-  }
-  .back,
-  .info {
-    left: var(--l);
-  }
-  #sel.piece .hd .pad {
-    left: calc(var(--l) + 44px);
-    top: calc(50% + env(safe-area-inset-top, 0px) / 2);
-  }
-  #sel.piece [data-ren] {
-    min-height: 0;
-    height: calc(var(--top) - env(safe-area-inset-top, 0px));
-  }
-  #sel.piece .says {
-    left: 50%;
-    top: calc(var(--top) + 6px);
-    translate: -50%;
-    text-align: center;
-    text-wrap: balance;
-  }
+.ptop h2 {
+  margin: 0;
+}
+.undos {
+  display: flex;
+  gap: 6px;
+}
+.undos button:disabled {
+  color: color-mix(in srgb, var(--ink) 38%, var(--bg));
+  cursor: default;
+}
+#pundo {
+  margin: 0 8px 0 auto;
+}
+#phead #pundo button {
+  border: 1px solid var(--edge);
+}
+.edit .outs {
+  margin-top: 18px;
+}
+/* upright, it slides up over the bottom */
+@media (max-width: 819px) and (min-height: 521px), (max-width: 819px) and (orientation: portrait) {
   #sel.piece .cbody {
-    top: var(--top);
+    top: auto;
     left: 0;
     right: 0;
     bottom: 0;
     width: auto;
-    max-height: none;
-    padding: 16px var(--r) max(24px, env(safe-area-inset-bottom)) var(--l);
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .cbody > * {
-    max-width: 560px;
-    margin-inline: auto !important;
+    max-height: 52%;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
   }
 }
-/* upright, the check, Undo and Redo share one row, which leaves the plan the height it needs */
-@media (max-width: 819px) and (min-height: 521px), (max-width: 819px) and (orientation: portrait) {
-  #left:not(.open):has(#sel.piece:not([hidden])) #tools {
-    flex-direction: row-reverse;
-    gap: 6px;
+@media (max-height: 520px) and (orientation: landscape) {
+  #sel.piece .cbody {
+    width: 330px;
   }
+}
+/* upright, Reset is hidden, so nothing new shows up over the plan as a piece moves */
+@media (max-width: 819px) and (min-height: 521px), (max-width: 819px) and (orientation: portrait) {
   #left:not(.open):has(#sel.piece:not([hidden])) #reset {
     display: none;
   }
-  #left:has(#sel.piece:not([hidden])) #chk {
-    min-width: 100px;
-    justify-content: center;
-  }
-  #sel.piece .compass {
-    right: calc(50% - 74px);
-    bottom: var(--b);
+  #sel.piece .says {
+    left: 50%;
+    translate: -50%;
   }
 }
 </style>
@@ -2293,6 +2403,21 @@ th {
 }
 .outs p {
   margin: 8px 0 0;
+}
+/* Layers */
+[data-pane="show"] h3 {
+  margin: 4px 0 10px;
+}
+[data-pane="show"] .seg {
+  margin-bottom: 8px;
+}
+[data-pane="show"] .set:has(+ #wfk) {
+  border-bottom: 0;
+}
+/* Organize is wide, and its text goes all the way across */
+[data-pane="arr"] p {
+  max-width: none;
+  text-wrap: pretty;
 }
 </style>
 <style>
@@ -2464,6 +2589,16 @@ dialog:not([open]) {
 dialog::backdrop {
   background: #0008;
 }
+/* the X stays at the top right while a long pop-up scrolls */
+#dform .dx {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  float: right;
+  width: 44px;
+  margin: -8px -8px 0 8px;
+  border: 0;
+}
 dialog h2:focus {
   outline: none;
 }
@@ -2543,26 +2678,25 @@ dialog label {
 <header id="top"><nav id="tabs" aria-label="Pages"><button data-page="room">Room</button><button data-page="inv">Inventory</button><button data-page="place">What Goes Where</button></nav><button id="gear" data-page="set" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 7.1 19.7l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.1 14H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.3 7.1l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.1V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.9 10H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
 <div id="stage"><svg id="plan" role="group" aria-label="Top-down plan of the room"></svg><canvas id="three" hidden aria-label="3D view of the room"></canvas><canvas id="labs" hidden aria-hidden="true"></canvas></div>
 <p id="toast" role="status"></p>
-<div id="lhead"><button id="lname" class="float pickb" aria-describedby="lcap" data-open="lay" aria-expanded="false">Layouts<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><p id="lcap" class="cap"><i></i><b id="modet"></b></p></div>
-<div id="tools"><button id="chk" class="float" data-open="chk" aria-expanded="false"></button><div class="pair"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button></div><button id="reset" class="float" hidden>Reset</button></div>
-<div id="keep"><div id="svrow" class="pair"><button id="svnow" class="float">Save</button><button id="svnew" class="float">Save as new</button><button id="tostart" class="float">Revert to original</button></div><form id="svform" class="float" hidden><input id="svname" aria-label="Layout name" placeholder="Name this layout" maxlength="60" enterkeyhint="done"><button class="main">Save</button><button type="button" id="svno">Cancel</button></form></div>
+<div id="lhead"><div class="lrow"><button id="lname" class="float pickb" aria-describedby="lcap" data-open="lay" aria-expanded="false">Layouts<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><button id="qsave" class="float ic main" aria-label="Save changes" title="Save changes" hidden></button></div><p id="lcap" class="cap"><i></i><b id="modet"></b></p></div>
+<div id="tools"><button id="chk" class="float" data-open="chk" aria-expanded="false"></button><div class="pair"><button id="undo" class="float ic" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button id="redo" class="float ic" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button></div><button id="reset" class="float" disabled>Reset</button></div>
 <div id="helpw"><div id="tipbox" class="float" hidden></div><button id="help" class="float" aria-expanded="false" aria-controls="tipbox"><b aria-hidden="true">?</b><span>Tips</span></button></div>
 <div id="vchip" class="float" hidden><span id="vname"></span><button id="vopt">Options</button><button id="vdone" class="main">Done</button></div>
 <div id="dock" data-mode="look">
 <div id="viewbar" class="float bar" data-when="look start" role="group" aria-label="Views"><div class="seg"><button id="v-plan">Top down</button><button id="v-3d">3D</button><button id="v-all">Laid out</button></div></div>
-<button id="org" class="float big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button>
 <div id="steps" data-when="start"><button class="float big main" data-open="room"><b>1</b>Measurements</button><button class="float big" data-open="add"><b>2</b>Add a piece</button></div>
-<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add a piece</button><button data-open="show">Layers</button><button id="gocase">Showcase</button></div></div>
+<div id="dmorew" data-when="look start"><button id="dmore" class="float ic" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button><div id="dmenu" class="float pop"><button data-open="room">Measurements</button><button data-open="add">Add a piece</button><button data-open="show">Layers</button><button id="gocase">Showcase</button><button id="org" class="big main" data-when="look" data-open="arr" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L16 8M14 4v3M12.5 5.5h3M20 9v3M18.5 10.5h3M18 3v2M17 4h2"/></svg>Organize</button></div></div>
 </div>
 <p id="tip"></p>
 <div id="caseview" class="float bar" role="group" aria-label="View"><div class="seg"><button data-case="plan">Top down</button><button data-case="3d">3D</button></div></div>
-<button id="bareoff" class="float">Edit</button>
+<button id="bareoff" class="float ic" aria-label="Close Showcase"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div id="barebar" class="float" role="group" aria-label="Showcase"><button id="barespin">Spin</button><button id="barerec">Video</button><button id="baresnap">Picture</button></div>
 <div id="recbar" class="float" hidden><i aria-hidden="true"></i><span id="recmsg"></span><button id="recstop">Cancel</button></div>
 <div id="sel" class="float" hidden></div>
 <div id="right" class="float" tabindex="-1" role="region" aria-labelledby="ptitle" hidden>
-<div id="phead"><h2 id="ptitle"></h2><button id="pclose" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="phead"><h2 id="ptitle"></h2><div id="pundo" hidden></div><button id="pclose" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <section data-pane="lay">
+ <div id="keep"><div id="svrow" class="pair"><button id="svnow" class="float">Save</button><button id="svnew" class="float">Save as new</button><button id="tostart" class="float">Revert to original</button></div><form id="svform" class="float" hidden><input id="svname" aria-label="Layout name" placeholder="Name this layout" maxlength="60" enterkeyhint="done"><button class="main">Save</button><button type="button" id="svno">Cancel</button></form></div>
  <div class="menu" id="presets"></div><div id="chipw"><h3>Saved layouts</h3><div class="menu" id="chips"></div></div>
  <div class="slot"><div id="res" role="status"></div></div>
  <p id="msg" role="status" class="soft"></p>
@@ -2593,9 +2727,8 @@ dialog label {
  <h3>Pieces</h3><div class="seg" id="ofur" role="group" aria-label="Pieces"><button data-v="full">Solid</button><button data-v="wire">Outlines</button><button data-v="none">Hidden</button></div>
  <label class="set"><input type="checkbox" id="olab"><span>Names</span></label>
  <label class="set"><input type="checkbox" id="oout"><span>Outlets</span></label>
- <label class="set" id="odetw"><input type="checkbox" id="odet"><span>Drafting details</span></label>
+ <label class="set" id="odetw"><input type="checkbox" id="odet"><span>Drafting details<small>Sizes, a 1-foot grid and what’s overhead</small></span></label>
  <label class="set"><input type="checkbox" id="wfc"><span>Belongings<small id="wfn"></small></span></label>
- <button type="button" id="wfgo">Revert to original and show them</button>
  <p id="wfk" hidden></p>
 </section>
 <section data-pane="see">
@@ -2604,20 +2737,11 @@ dialog label {
  <div id="astrip"><label><input type="checkbox" id="abig">Pieces</label><label><input type="checkbox" id="ainv">Belongings</label><select id="aout" aria-label="How pieces are drawn"><option value="1">Pieces: outlines</option><option value="">Pieces: solid</option></select><select id="alab" aria-label="Labels"><option value="g">Labels: kind of item</option><option value="n">Labels: item name</option><option value="">Labels: off</option></select></div>
 </section>
 <section data-pane="room">
- <p class="soft">Change any number and the plan redraws. Type inches (42), feet and inches (3' 6") or centimeters (90 cm).</p>
- <div id="roomf"></div>
- <details><summary>Outlets</summary><p class="soft">Tap an outlet in the room to move or remove it.</p><div class="row"><button type="button" id="addout">Add an outlet</button></div></details>
- <details><summary>Still to confirm</summary>
- <ol class="ask">
- <li><b>Window 2 position.</b> I drew it 4" from the closet wall, at the same height as window 1. You said it can be blocked, so this only affects the drawing.</li>
- <li><b>Window 1 height.</b> Its bottom edge works out to 52¼" (94" ceiling, less the 8½" drop, less the 33¼" window).</li>
- <li><b>Outlet positions.</b> I drew one under the light switch and one centered under each window. Measure the one on the door wall first, since the fridges depend on it, then tap each outlet to correct it.</li>
- <li><b>Room door hinge.</b> I drew it 6" from the closet wall. Open fully, the door stands in front of the closet doors. I allowed 3" of frame past the opening, so low units can start 41" from the closet wall, under the switch.</li>
- <li><b>Far wall ledge height.</b> It sticks out 3" at the floor. I drew it 6" tall.</li>
- </ol></details>
- <details><summary>Sizes of pieces, in inches</summary>
- <p class="soft">Tap a name to correct its size.</p>
- <table id="sizes"></table></details>
+ <div class="mtop"><div class="seg" role="group" aria-label="What to measure"><button data-sub="room">Room</button><button data-sub="pieces">Pieces</button></div><label>Units<select id="unit"></select></label></div>
+ <div id="msroom"><div id="roomf"></div>
+ <details><summary>Outlets</summary><p class="soft">Tap an outlet in the room to move or remove it.</p><div class="row"><button type="button" id="addout">Add an outlet</button></div></details></div>
+ <div id="mspieces" hidden><p class="soft">Length runs along the front, and width is front to back.</p>
+ <div id="sizes"></div></div>
 </section>
 </div>
 <section class="page" id="g-inv" aria-labelledby="cnt" hidden><div class="wrap">
@@ -2779,6 +2903,7 @@ const parse = (s) => {
     .replace(/¾/g, ".75");
   let m;
   if ((m = s.match(/^([\d.]+)\s*cm$/i))) return m[1] / 2.54;
+  if ((m = s.match(/^([\d.]+)\s*m$/i))) return (m[1] * 100) / 2.54;
   if ((m = s.match(/^([\d.]+)\s*(?:'|ft)\s*([\d.]*)\s*(?:"|in)?$/i))) return m[1] * 12 + (+m[2] || 0);
   if ((m = s.match(/^([\d.]+)\s*(?:"|in)?$/i))) return +m[1];
   return NaN;
@@ -2823,9 +2948,9 @@ const WINDOWS = [
 // wall-mounted: p = distance along the wall, top = gap below the ceiling
 const BOARD = { wall: "W", p: 51.5, w: 36, h: 24, top: 23.5, lock: true };
 const RF = [
-  ["L", "Room length, from the door wall to the far wall"],
-  ["W", "Room width, from the closet wall to the slanted wall"],
-  ["H", "Ceiling height"],
+  ["L", "Length"],
+  ["W", "Width"],
+  ["H", "Height"],
   ["sd", "Slant starts this far from the slanted wall"],
   ["sh", "Slant drop at the slanted wall"],
   ["lip", "Far wall ledge sticks out"],
@@ -2835,7 +2960,7 @@ const RF = [
   ["ci", "Closet inside width"],
   ["cd", "Closet inside depth"],
   ["rod", "Closet rod height"],
-  ["entry", "Room door + switch"],
+  ["entry", "Closet wall to past the switch"],
   ["dw", "Room door width"],
   ["dh", "Room door hinge from the closet wall", 1],
   ["trim", "Door frame past the opening", 1],
@@ -3955,37 +4080,34 @@ function cover(i, on) {
 const andList = (l) =>
   l.length < 3 ? l.join(" and ") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
 
-// What the card says: anything about this piece you can't see from above, then how clear its front is.
-function itemSays(i) {
+// What the info icon shows, as [label, words, the piece the words end with]
+function itemFacts(i) {
   const s = base(i),
-    say = [],
+    top = !s && pairOf(i)?.[1],
     mates = linksOf(i),
-    linked = mates.length ? `Linked to: ${mates.map((o) => o.name).join(", ")}.` : "";
-  if (inCloset(i)) return ("In the closet. " + linked).trim();
-  if (s) say.push(`On top of the ${midName(s)}.`);
-  else if (pairOf(i)) say.push(`Under the ${midName(pairOf(i)[1])}.`);
-  const gap = backGap(i);
-  if (leansOn(i)) say.push(`Against the front of the ${midName(leansOn(i))}.`);
-  else if (gap > 0.6 && !s) say.push(`${inch(gap)} out from the wall behind it.`);
-  const [c, tol] = clr(i),
     { f, all, who, shift } = cover(
       i,
       S.items.filter((k) => k.on),
-    );
-  if (tol >= 1) say.push("Anything can stand in front of it.");
-  else if (oob(front(i, c)))
-    say.push(`It’s too close to the wall in front of it. It needs ${inch(c)} of open floor.`);
-  else {
-    if (f > CLEAR)
-      say.push(
-        `${andList(who)} ${who.length > 1 ? "block" : "blocks"} ${Math.round(f * 100)}% of its front. ` +
-          (tol <= CLEAR ? "You want it all clear." : `You allow up to ${Math.round(tol * 100)}%.`),
-      );
-    if (shift.length && all > CLEAR) say.push(`${andList(shift)} would need to move before you use it.`);
-    if (all <= CLEAR) say.push("Nothing blocks its front.");
-  }
-  if (linked) say.push(linked);
-  return say.join(" ");
+    ),
+    by = all > CLEAR ? [...(f > CLEAR ? who : []), ...shift] : [];
+  return [
+    [
+      "Placement",
+      inCloset(i) ? "In the closet" : s ? "Stacked on" : top ? "On the ground, under" : "On the ground",
+      s || top || null,
+    ],
+    [
+      "Is front blocked?",
+      inCloset(i)
+        ? "No"
+        : oob(front(i, clr(i)[0]))
+          ? "Yes, by a wall"
+          : by.length
+            ? `Yes, by ${andList(by)}`
+            : "No",
+    ],
+    ["Linked to", mates.length ? mates.map((o) => o.name).join(", ") : "Nothing"],
+  ];
 }
 // how much can be blocked, for a piece's front or a window. Whatever it's set to is always one of the choices
 const blockPicks = (now) =>
@@ -4304,19 +4426,22 @@ function doorSym(hx, hy, ax, ay, bx, by, sweep) {
 // a dimension: thin line, extension lines, slanted ticks, and the figure above the line
 // field = the room measurement it shows, so tapping the figure can open it
 function dimension(T, a, b, at, from, up, size, text, field) {
-  const tick = (u) => (up ? `M${at - 1.5} ${u + 1.5}l3 -3` : `M${u - 1.5} ${at + 1.5}l3 -3`),
+  const c = tab === "room" && measured === field ? "var(--blue)" : "var(--ink)",
+    wide = Math.max(14, text.length * size * 0.3),
+    blue = `style="fill:${c}"`,
+    tick = (u) => (up ? `M${at - 1.5} ${u + 1.5}l3 -3` : `M${u - 1.5} ${at + 1.5}l3 -3`),
     line = up
       ? `M${at} ${a}V${b}M${from} ${a}H${at + 1.5}M${from} ${b}H${at + 1.5}`
       : `M${a} ${at}H${b}M${a} ${from}V${at + 1.5}M${b} ${from}V${at + 1.5}`,
     m = (a + b) / 2;
   return (
-    `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width=".3"/><path d="${tick(a)}${tick(b)}" stroke="var(--ink)" stroke-width=".9"/>` +
+    `<path d="${line}" fill="none" stroke="${c}" stroke-width=".3"/><path d="${tick(a)}${tick(b)}" stroke="${c}" stroke-width=".9"/>` +
     `<g class="dim" data-f="${field}" tabindex="0" role="button" aria-label="Change ${esc(RF.find((r) => r[0] === field)[1].toLowerCase())}, ${esc(text)}">` +
     (up
-      ? `<rect x="${at - size * 0.75 - 6}" y="${m - 14}" width="12" height="28" fill="transparent"/>` +
-        T(at - size * 0.75, m, text, "middle", -90, size)
-      : `<rect x="${m - 14}" y="${at - size * 0.75 - 6}" width="28" height="12" fill="transparent"/>` +
-        T(m, at - size * 0.75, text, "middle", 0, size)) +
+      ? `<rect x="${at - size * 0.75 - 6}" y="${m - wide}" width="12" height="${2 * wide}" fill="transparent"/>` +
+        T(at - size * 0.75, m, text, "middle", -90, size, blue)
+      : `<rect x="${m - wide}" y="${at - size * 0.75 - 6}" width="${2 * wide}" height="12" fill="transparent"/>` +
+        T(m, at - size * 0.75, text, "middle", 0, size, blue)) +
     "</g>"
   );
 }
@@ -4385,12 +4510,17 @@ function draw() {
     lx = l + lw,
     x0 = -16,
     y0 = -cd - WALL - 3,
-    vw = lx + 34,
-    vh = W + 17 - y0,
-    z = planWithPiece(vw, vh) || insets();
+    z = insets();
+  let vw = lx + 34,
+    vh = W + 17 - y0;
   for (const e in z) $("left").style.setProperty("--in-" + e, z[e] + "px");
   const k = Math.min((svg.clientWidth || 360) / vw, svg.clientHeight ? svg.clientHeight / vh : 99),
     fs = cl(12.5 / k, 3.6, 6);
+  // length, width and height stay readable on a phone while the room is measured, so they get more space outside the walls
+  const big = tab === "room" ? cl(12 / k, fs, 10) : fs,
+    out = (big - fs) * 1.1;
+  vw += out;
+  vh += out;
   svg.setAttribute("preserveAspectRatio", "xMidYMid");
   svg.setAttribute("viewBox", `${x0} ${y0} ${vw} ${vh}`);
   const T = (x, y, t, a = "middle", r = 0, z = fs, c = "") =>
@@ -4480,7 +4610,7 @@ function draw() {
         ? T(
             v ? t : m,
             v ? m : t,
-            caps(b.name || "Board") + (full ? " " + inch(b.w) : ""),
+            caps(b.name || "Board") + (full ? " " + pieceSize(b.w) : ""),
             "middle",
             v ? -90 : 0,
             Math.min(fs, 4.6, (b.w + 8) / ((b.name || "Board").length * 0.56)),
@@ -4493,37 +4623,29 @@ function draw() {
   }
   // dimensions
   h +=
-    dimension(T, 0, lx, W + 13.5, W + WALL + 1, false, fs, ftd(lx), "L") +
-    dimension(T, 0, W, lx + 14.5, lx + WALL + 1, true, fs, ftd(W), "W");
+    dimension(T, 0, lx, W + 13.5 + out, W + WALL + 1, false, big, (room ? "LENGTH " : "") + drawn(lx), "L") +
+    dimension(T, 0, W, lx + 14.5 + out, lx + WALL + 1, true, big, (room ? "WIDTH " : "") + drawn(W), "W");
   if (room) {
     h +=
-      dimension(T, 0, q.closet, half + 9, half + 2, false, fs * 0.9, ftd(q.closet), "closet") +
-      dimension(T, 0, q.entry, -10, -WALL - 1, true, fs * 0.8, ftd(q.entry), "entry") +
-      dimension(T, q.w1, q.w1 + q.w1w, W - 4, W - 1, false, fs * 0.8, ftd(q.w1w), "w1w") +
-      note(q.ci + WALL + 3, -cd / 2 - 4, "ROD " + inch(q.rod) + " HIGH") +
-      note(q.ci + WALL + 3, -cd / 2 + 3, "CEILING " + ftd(q.H) + " HIGH") +
+      dimension(T, 0, q.closet, half + 9, half + 2, false, fs * 0.9, drawn(q.closet), "closet") +
+      dimension(T, 0, q.entry, -10, -WALL - 1, true, fs * 0.8, drawn(q.entry), "entry") +
+      dimension(T, q.w1, q.w1 + q.w1w, W - 4, W - 1, false, fs * 0.8, drawn(q.w1w), "w1w") +
+      note(q.ci + WALL + 3, -cd / 2, "ROD " + drawn(q.rod) + " HIGH") +
       note(3, W - q.sd - 3.5, "CEILING SLOPES DOWN") +
       note(l - 3, q.w2 + q.w2w / 2, "WINDOW 2", "middle", -90) +
       note(q.w1 + q.w1w + 4, W - 5, "WINDOW 1") +
-      note(l - 3, W * 0.68, inch(lw) + " LEDGE", "middle", -90) +
+      note(l - 3, W * 0.68, pieceSize(lw) + " LEDGE", "middle", -90) +
       note(5, q.entry - 3, "SWITCH");
-    for (const [x, y, t] of [
-      [q.closet + (l - q.closet) / 2, 8, "A"],
-      [l - 14, W * 0.6, "B"],
-      [l * 0.72, W - 9, "C"],
-      [8, W * 0.66, "D"],
-    ])
-      h +=
-        `<circle cx="${x}" cy="${y}" r="4.6" fill="var(--bg)" stroke="var(--ink)" stroke-width=".5"/>` +
-        T(x, y + 0.2, t);
+    // height can't be drawn from above, so it's written in the middle of the floor
     const cx = l / 2 + 8,
       cy = W * 0.5,
-      tz = fs * 1.35;
+      tall = "HEIGHT " + drawn(q.H),
+      tw = tall.length * big * 0.3;
     h +=
-      T(cx, cy, "MUD ROOM", "middle", 0, tz) +
-      `<path d="M${cx - tz * 2.6} ${cy + tz * 0.62}h${tz * 5.2}" stroke="var(--ink)" stroke-width=".5"/>` +
-      T(cx, cy + tz * 1.4, ftd(lx) + " x " + ftd(W), "middle", 0, fs * 0.9) +
-      T(cx, cy + tz * 2.5, Math.round((l * W) / 144) + " SQ FT OPEN FLOOR", "middle", 0, fs * 0.8);
+      `<g class="dim" data-f="H" tabindex="0" role="button" aria-label="Change height, ${esc(tall)}"><rect x="${cx - tw}" y="${cy - 6}" width="${2 * tw}" height="12" fill="transparent"/>` +
+      T(cx, cy, tall, "middle", 0, big, `style="fill:var(--${measured === "H" ? "blue" : "ink"})"`) +
+      "</g>" +
+      T(cx, cy + big * 1.25, "FLOOR TO CEILING", "middle", 0, fs * 0.75, 'style="fill:var(--soft)"');
   } else if (fur !== "none")
     for (const i of [...S.items]
       .filter((i) => i.on && !isTop(i))
@@ -4532,7 +4654,7 @@ function draw() {
         f = front(i, 0),
         pair = pairOf(i),
         // stacked pieces are one box from above, so picking either marks it
-        me = sel === i.id || (pair && pair[1].id === sel),
+        me = sel === i.id || (pane && measured === "p:" + i.id) || (pair && pair[1].id === sel),
         c = bad.has(i.id) ? "var(--red)" : me ? "var(--blue)" : "var(--ink)",
         top = S.items.find((o) => o.on && o !== pair?.[1] && base(o) === i),
         nam = caps(pair ? pairName(i.lab, pair[1].lab, "+") : i.lab);
@@ -4686,23 +4808,29 @@ function draw() {
 // Fits the room to the part of the view that buttons and cards don't cover.
 
 const small = matchMedia("(max-width:819px),(max-height:520px)"),
-  // the layout buttons fold into a menu
-  compact = matchMedia("(max-width:1100px),(max-height:520px)"),
   narrow = matchMedia("(max-width:1020px)"),
   short = matchMedia("(max-height:520px) and (orientation:landscape)");
 // the controls float over the view; this is how much of each edge they take
 // room kept for the title under the Layouts button, so nothing moves when it wraps onto a second line
 const TITLE = 38;
+// where the Layouts button and the words under it end, which is often well short of the space they have
+function nameEnds() {
+  const r = document.createRange();
+  r.selectNodeContents($("lcap"));
+  // and the save icon has its space whether or not it's showing
+  return Math.max(r.getBoundingClientRect().right, $("lname").getBoundingClientRect().right + 56);
+}
 function insets() {
   const s = $("stage").getBoundingClientRect();
   // another page is showing, so the controls are hidden
   if (page !== "room" || clean) return { l: 24, r: 24, t: 24, b: 24 };
   // in Showcase the room keeps its place whether or not the controls are showing
   if (bare) {
-    if (!short.matches) return { l: 12, r: 12, t: 82, b: 82 };
-    // the same on both sides, so the room is in the middle of a video too
-    const side = s.right - $("caseview").getBoundingClientRect().left + 10;
-    return { l: side, r: side, t: 12, b: 12 };
+    // over the views at the bottom. Upright it's as wide as the screen, so it starts beside the lower part of the actions
+    if (small.matches && !short.matches) return { l: 12, r: 12, t: 110, b: 82 };
+    // between the actions and as much on the other side, so the room is in the middle of a video too
+    const side = $("barebar").getBoundingClientRect().right - s.left + 10;
+    return { l: side, r: side, t: 14, b: s.bottom - $("caseview").getBoundingClientRect().top + 10 };
   }
   const at = (id) => {
       const r = $(id).getBoundingClientRect();
@@ -4710,28 +4838,34 @@ function insets() {
     },
     // in 3D the card floats over the room, which keeps its size and slides only if it must. See keep-in-sight.js
     fixed = view === "3d",
-    card = at("right") || (!fixed && !pickedPiece() && at("sel")) || null,
+    // Organize covers the room, which stays as it is behind it
+    card = (pane !== "arr" && at("right")) || (!fixed && !pickedPiece() && at("sel")) || null,
     dock = at("dock"),
     top = at("lname");
+  // these panels have only the tabs above them and nothing below, so the room gets the rest of the space
+  const panel = ["room", "show", "see", "add", "chk"].includes(pane) ? card : pagePanel();
+  if (panel) {
+    const t = at("top").bottom - s.top + 8;
+    return small.matches && !short.matches
+      ? { l: 0, r: 0, t, b: s.bottom - panel.top + 10 }
+      : { l: 16, r: s.right - panel.left + 16, t, b: 16 };
+  }
   if (short.matches) {
-    // as much on the left as the buttons on the right take, which keeps the room in the middle, under the tabs
-    const side = s.right - dock.left + 10,
+    // as much on each side as the Layouts button takes, which keeps the room in the middle, between the tabs and the views
+    const side = 126,
       t = at("top").bottom - s.top + 4,
       tips = at("help"),
       // a card hides the Layouts button, so the plan moves over to the left
       beside = card && view === "plan" && !top ? (tips ? tips.left - s.left : 10) : null;
+    const b = s.bottom - dock.top + 6;
     return card && card.left < s.width / 3
-      ? { l: card.right - s.left + 10, r: side, t, b: 12 }
+      ? { l: card.right - s.left + 10, r: 12, t, b: 12 }
       : {
-          l: beside ?? (top && innerWidth < 640 ? top.right - s.left + 8 : side),
+          // a panel at the right pushes the room left, so it starts after the layout's name
+          l: beside ?? (card && top ? Math.max(side, nameEnds() - s.left + 10) : side),
           r: Math.max(card ? s.right - card.left + 10 : 0, side),
           t,
-          // on the narrowest screens the plan needs the full width, so it stays above Tips
-          b: at("vchip")
-            ? s.bottom - at("vchip").top + 6
-            : beside !== null && tips && innerWidth < 640
-              ? s.bottom - tips.top + 4
-              : 12,
+          b: beside === null ? b : 12,
         };
   }
   if (small.matches)
@@ -4746,19 +4880,20 @@ function insets() {
         (card ? 10 : 34),
     };
   const left = card && card.left < s.width / 3,
-    keep = card && !left && view === "plan" && !compact.matches && at("keep"),
-    // beside an open card the plan moves over, so it has to clear the Save buttons too
-    beside = keep && card.left - keep.right > 520;
+    name = card && !left && view === "plan" && !narrow.matches && at("lhead"),
+    // beside an open card the plan moves over, so it has to clear the layout name too
+    beside = name && card.left - name.right > 520;
   return {
-    l: left ? card.right - s.left + 16 : beside ? keep.right - s.left + 8 : 24,
+    l: left ? card.right - s.left + 16 : beside ? name.right - s.left + 8 : 24,
     r: card && !left ? s.right - card.left + 16 : 24,
     // in a narrower window the room goes below the layout name, and otherwise beside it
     t:
-      (at("vchip") || (keep && !beside ? keep : narrow.matches ? top : at("top"))).bottom -
+      (at("vchip") || (name && !beside ? name : narrow.matches ? top : at("top"))).bottom -
       s.top +
       8 +
-      (!at("vchip") && !keep && narrow.matches ? TITLE : 0),
-    b: s.bottom - dock.top + 12,
+      (!at("vchip") && narrow.matches ? TITLE : 0),
+    // over the bottom row, with a line kept for the hint
+    b: s.bottom - dock.top + 46,
   };
 }
 // draw into the uncovered part, and let the picture run on behind the controls
@@ -4776,6 +4911,24 @@ function aim(c, w, h, z, dx = 0, dy = 0) {
 const usable = (w, h, z = insets()) => ({ w: Math.max(80, w - z.l - z.r), h: Math.max(80, h - z.t - z.b) });
 // the point the room turns around: the middle of the floor plan, closet included, at waist height
 const pivot = () => ({ x: R().lip / 2, y: 30, z: -R().cd / 2 });
+// Focus turns the room around the piece instead, so the piece stays put and keeps its size. The view glides between the two
+const around = { t: 0 };
+function turnsAround() {
+  const i = focused(),
+    to = i ? middleOf(i) : pivot(),
+    now = performance.now(),
+    still = !("x" in around) || matchMedia("(prefers-reduced-motion: reduce)").matches,
+    k = still ? 1 : 1 - Math.exp(-Math.min(50, now - around.t) / 80);
+  around.t = now;
+  let moving = false;
+  for (const a of ["x", "y", "z"]) {
+    around[a] = still ? to[a] : around[a] + (to[a] - around[a]) * k;
+    if (Math.abs(to[a] - around[a]) < 0.1) around[a] = to[a];
+    else moving = true;
+  }
+  if (moving) renSoon();
+  return around;
+}
 // what the camera sees from angle a, tilt b and distance D, in slopes from the middle of the picture
 function seenFrom(a, b, D) {
   const q = R(),
@@ -5807,25 +5960,37 @@ function buildRoom({ T, s, dark, mat, faint }, X, Z) {
 }
 // Showing one item: it stays solid and highlighted, and everything else fades to faint blocks.
 //
-// The room keeps its size. It turns so the item faces you, slides only as far as the card makes it, and stays turned
-// when you finish.
+// The room turns so the item faces you. A piece of furniture also comes closer, and the room then turns around it. Show all
+// puts the view back the way it was.
 
-let alone = null;
+let alone = null,
+  // the view before Focus
+  wide = null;
+const focused = () => (alone && alone === sel && pickedPiece()) || null;
 function focusOn(id) {
   const i = S.items.find((k) => k.id === id && k.on);
   if (!i) return;
-  const b = box(i);
+  const b = box(i),
+    { w, h } = usable($("stage").clientWidth, $("stage").clientHeight),
+    // close enough that the piece takes up about a third of the view
+    d = (3 * Math.max(i.h, (Math.max(b.w, b.h) * h) / w)) / (0.65 * framing(w / h).D);
+  wide ??= { ...cam, d: Math.max(1, cam.d) };
   alone = sel = id;
   view = "3d";
-  lookAt(b.x + b.w / 2, b.y + b.h / 2, NRM[i.r]);
+  lookAt(b.x + b.w / 2, b.y + b.h / 2, NRM[i.r], cl(d, zmin(), 1));
+}
+function unfocus() {
+  alone = null;
+  if (wide && view === "3d") turnTo(wide.a, wide.b, wide.d);
+  wide = null;
 }
 // turns the room so a spot that faces direction n can be seen from the front, a little to one side
-function lookAt(x, y, n) {
+function lookAt(x, y, n, d) {
   const front = Math.atan2(n[0], n[1]),
     // of the two sides, the one nearer the middle of the room
     side = (s) => Math.sin(front + s) * (L() / 2 - x) + Math.cos(front + s) * (R().W / 2 - y),
     q = 0.62;
-  turnTo(front + (side(q) > side(-q) ? q : -q));
+  turnTo(front + (side(q) > side(-q) ? q : -q), CAM.b, d);
 }
 // turns the room the short way round, and zooms back out if you were too close to see all of it
 let turning = 0;
@@ -5849,9 +6014,10 @@ function turnTo(a, b = CAM.b, d = Math.max(1, cam.d)) {
 function syncFocus() {
   if (sel?.startsWith("f:") && view !== "3d") sel = null;
   if (!alone) return;
-  if (view !== "3d" || !sel || pane) alone = null;
+  if (view !== "3d" || !sel || pane) unfocus();
   else if (sel.startsWith("f:")) return;
   else if (sel !== alone) alone = S.items.some((i) => i.id === sel && i.on) ? sel : null;
+  if (!alone) unfocus();
 }
 // Where one belonging lives: its unit and shelf, or its spot in the closet, on the door or on the board.
 
@@ -6200,9 +6366,9 @@ function drawRoom3() {
 }
 // In 3D, slides the picture so the selected thing is easy to see.
 //
-// A piece of furniture is held in the middle: the room turns, tilts and zooms around it, and its arrows move the room
-// under it. Anything else slides only as far as it takes to be clear of its card. The room goes back to its usual
-// place when the card closes.
+// Selecting a piece of furniture leaves the room where it is, and it turns the way it always does. Focus moves the piece
+// to the middle and holds it there. Anything else slides only as far as it takes to be clear of its card. The room goes
+// back to its usual place when the card closes.
 
 // how far the picture is from its usual place, where it's going, and what it was worked out for
 const slide = { x: 0, y: 0, to: { x: 0, y: 0 }, id: null, card: "", t: 0 };
@@ -6265,28 +6431,26 @@ function along(lo, hi, from, end, d, fresh) {
   if (fresh || hi - lo > end - from) return (from + end - lo - hi) / 2;
   return lo + d < from ? from - lo : end - hi;
 }
-// where the middle of the selected piece is on the screen, when the room is in its usual place
-function heldAt(i, c, w, h) {
-  const b = box(i),
-    p = new THREE.Vector3(
-      b.x + b.w / 2 - L() / 2,
-      (base(i)?.h || 0) + i.h / 2,
-      b.y + b.h / 2 - R().W / 2,
-    ).project(c);
-  return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h };
+// where the middle of a piece is in the 3D scene
+function middleOf(i) {
+  const b = box(i);
+  return { x: b.x + b.w / 2 - L() / 2, y: (base(i)?.h || 0) + i.h / 2, z: b.y + b.h / 2 - R().W / 2 };
 }
 function slideTo(c, w, h, z) {
   const e = $("sel"),
     piece = pickedPiece();
   if (piece) {
-    if (pageCovers()) return slide.to;
-    const at = heldAt(piece, c, w, h),
-      to = pieceSpot(),
-      key = [to.x, to.y].map(Math.round).join();
-    slide.held = slide.id === sel && slide.card === key;
+    const near = focused(),
+      key = near ? "near" : "",
+      was = slide.id === sel && slide.card === key;
     slide.id = sel;
     slide.card = key;
-    return { x: to.x - at.x, y: to.y - at.y };
+    slide.held = was && near;
+    if (!near) return { x: 0, y: 0 };
+    const p = middleOf(near),
+      at = new THREE.Vector3(p.x, p.y, p.z).project(c),
+      to = pieceSpot();
+    return { x: to.x - ((at.x + 1) / 2) * w, y: to.y - ((1 - at.y) / 2) * h };
   }
   slide.held = false;
   const b = sel && !bare && !pane && page === "room" && !e.hidden && selBox3(),
@@ -6342,7 +6506,7 @@ function ren() {
     u = usable(w, h, z),
     f = framing(u.w / u.h),
     D = cam.d * f.D,
-    v = pivot();
+    v = turnsAround();
   c.position.set(
     v.x + D * Math.sin(cam.a) * Math.cos(cam.b),
     v.y + D * Math.sin(cam.b),
@@ -6437,7 +6601,9 @@ function renSoon() {
       view === "inv" &&
       (UI.iv.out || isFloor()) &&
       hit.map((h) => up(h.object)).find((v) => v?.startsWith("w:"));
-    sel = iv || (lab ? up(lab.object) : hit.length ? up(hit[0].object) : null);
+    const now = iv || (lab ? up(lab.object) : hit.length ? up(hit[0].object) : null);
+    // while a piece has Focus the others are faint, so a tap on one of them is a tap away from the piece
+    sel = focused() && now !== sel ? null : now;
     if (sel) $("right").scrollTop = 0;
     all();
   });
@@ -6462,52 +6628,38 @@ const ARROW_ICON = (turn) =>
 const TURN_ICON =
   '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M40 25A16 16 0 1 1 36.3 13.7M36.3 5.6v8.1h-8.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="25" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">90°</text></svg>';
 const COMPASS = `<div class="compass" role="group" aria-label="Move it">${[
-  ["0,-1", 0, "up"],
   ["-1,0", -90, "left"],
-  ["1,0", 90, "right"],
+  ["0,-1", 0, "up"],
   ["0,1", 180, "down"],
+  ["1,0", 90, "right"],
 ]
   .map(([n, r, w]) => `<button data-n="${n}" aria-label="Move ${w} 1 inch">${ARROW_ICON(r)}</button>`)
   .join("")}<button data-a="t" aria-label="Rotate 90 degrees">${TURN_ICON}</button></div>`;
-// how much of the bottom of an upright phone the arrows take. The same when a locked piece has none
-const COMPASS_SPACE = 154;
 // the piece whose name, actions and arrows are showing
 const pickedPiece = () =>
   sel && page === "room" && !pane && !bare && view !== "inv"
     ? S.items.find((i) => i.id === sel && i.on)
     : null;
-// on a phone the Rules and Edit pages cover the room, so there's nothing to keep in sight
-const pageCovers = () => cardTab !== "act" && small.matches;
-// In 3D, where the middle of the selected piece stays while the room turns: the middle of what the buttons leave
+// the panel for its Rules or Edit, when that's open
+const pagePanel = () => {
+  const r = pickedPiece() && cardTab !== "act" && $("sel").querySelector(".cbody")?.getBoundingClientRect();
+  return r?.width ? r : null;
+};
+// In 3D, where Focus puts the piece: the middle of what the buttons leave
 function pieceSpot() {
   const s = $("stage").getBoundingClientRect(),
     at = (k) => $("sel").querySelector(k)?.getBoundingClientRect(),
-    panel = !small.matches && at(".cbody"),
-    upright = small.matches && !short.matches,
-    over = upright ? $("undo") : (small.matches && $("sel").querySelector(".hd")) || $("top"),
-    more = at(".more"),
-    end = upright && more ? more.bottom - COMPASS_SPACE : s.bottom - 6;
+    panel = pagePanel(),
+    sheet = panel && small.matches && !short.matches,
+    over =
+      small.matches && !short.matches && !panel
+        ? $("undo")
+        : (small.matches && $("sel").querySelector(".hd")) || $("top"),
+    end = ((sheet ? panel.top : at(".more")?.top) || s.bottom) - 6;
   return {
-    x: (panel ? panel.left - s.left : s.width) / 2,
+    x: (panel && !sheet ? panel.left - s.left : s.width) / 2,
     y: (over.getBoundingClientRect().bottom + end) / 2 - s.top,
   };
-}
-// Where the whole plan goes on a phone while a piece is selected: under its name, and upright over the arrows, so
-// nothing covers the room. It's made smaller only if it has to be. vw and vh are the size of the drawing in inches
-function planWithPiece(vw, vh) {
-  const more = $("sel").querySelector(".more")?.getBoundingClientRect();
-  if (!more || cardFor !== sel || !pickedPiece() || !small.matches) return null;
-  const s = $("stage").getBoundingClientRect(),
-    upright = !short.matches,
-    undo = $("undo").getBoundingClientRect().bottom - s.top + 4,
-    top = $("sel").querySelector(".hd").getBoundingClientRect().bottom - s.top + 6,
-    end = upright ? more.bottom - s.top - COMPASS_SPACE : s.height - 8;
-  // the closet can stand beside the buttons at the top right, but upright the rest of the room is as wide as the screen
-  for (let k = s.width / vw; ; k *= 0.98) {
-    const t = Math.max(top, upright ? undo - (R().cd + 3) * k : 0),
-      spare = end - t - vh * k;
-    if (spare >= 0 || k < 0.5) return { l: 0, r: 0, t: t + spare / 2, b: s.height - end + spare / 2 };
-  }
 }
 // Snapshots for undo, and the current layout's name.
 
@@ -6522,6 +6674,7 @@ const unsnap = (j) => {
   S.today = !!o.d;
   S.nm = o.n;
   if (o.st) S.start = o.st;
+  if (o.rm) S.room = o.rm;
 };
 const snapS = () =>
   JSON.stringify({
@@ -6588,11 +6741,15 @@ const named = (n) => {
       : S.pre
         ? layoutText(PRE[S.pre].n)
         : "Your layout",
-  // undo also remembers what Reset would go back to, so undoing Organize or a loaded layout undoes that too
-  snapU = () => JSON.stringify({ ...JSON.parse(snapS()), st: S.start, ws: S.wins || {} }),
+  // undo also remembers what Reset would go back to, so undoing Organize or a loaded layout undoes that too.
+  // And the room's own measurements, which Reset leaves alone
+  snapU = () => JSON.stringify({ ...JSON.parse(snapS()), st: S.start, ws: S.wins || {}, rm: S.room }),
   push = () => {
     past.push(snapU());
-    if (past.length > 60) past.shift();
+    if (past.length > 60) {
+      past.shift();
+      panelFrom.past = Math.max(0, panelFrom.past - 1);
+    }
     fut = [];
   };
 // Moves and turns a unit, with snapping to walls and neighbors.
@@ -6818,8 +6975,17 @@ const act = (f) => {
   save();
   all();
 };
+// how many steps are left once the newest ones that changed nothing are skipped, such as opening the layout that's
+// already open, so Undo never does nothing
+const undoSteps = () => {
+  const now = snapU();
+  let n = past.length;
+  while (n && past[n - 1] === now) n--;
+  return n;
+};
 $("undo").onclick = () => {
-  if (past.length && !running) {
+  if (undoSteps() && !running) {
+    past.length = undoSteps();
     msg("");
     fut.push(snapU());
     unsnap(past.pop());
@@ -6828,6 +6994,41 @@ $("undo").onclick = () => {
     all();
   }
 };
+// Undo and Redo again, for the top of a panel that changes a piece. These go back only as far as when the panel opened, and
+// the usual ones still cover everything
+const panelFrom = { past: 0, fut: 0 };
+function startPanelUndo() {
+  panelFrom.past = past.length;
+  panelFrom.fut = fut.length;
+}
+const undoPair = () =>
+  `<span class="undos">${[
+    ["undo", "Undo a change made here"],
+    ["redo", "Redo a change made here"],
+  ]
+    .map(
+      ([k, l]) =>
+        `<button type="button" class="ic" data-undo="${k}" aria-label="${l}">${$(k).innerHTML}</button>`,
+    )
+    .join("")}</span>`;
+function syncUndo() {
+  const steps = undoSteps();
+  $("undo").disabled = !steps;
+  $("redo").disabled = !fut.length;
+  // a new change clears what could be redone, from before the panel too
+  panelFrom.fut = Math.min(panelFrom.fut, fut.length);
+  for (const b of document.querySelectorAll("[data-undo]"))
+    b.disabled = b.dataset.undo === "undo" ? steps <= panelFrom.past : fut.length <= panelFrom.fut;
+}
+document.addEventListener("click", (e) => {
+  const k = e.target.closest?.("[data-undo]")?.dataset.undo;
+  if (!k) return;
+  // on an iPhone a size field can still be in use, and it would put its number back as it's redrawn
+  document.activeElement?.closest("[data-size]")?.blur();
+  $(k).click();
+  const again = [...document.querySelectorAll(`[data-undo="${k}"]`)].find((b) => b.offsetParent);
+  again?.focus({ preventScroll: true });
+});
 // run something that moves units, then put locked ones back where they were
 function keepLocks(f) {
   const k = S.items.filter((i) => i.on && i.lock).map(clone),
@@ -6933,7 +7134,6 @@ let renaming = false;
     if (e.target.closest(".ren")) commit();
   });
   card.addEventListener("submit", (e) => {
-    if (e.target.closest(".edit")) return;
     e.preventDefault();
     commit();
     drawSel();
@@ -7303,14 +7503,15 @@ addEventListener(
     popOpen(""),
   true,
 );
+addEventListener(
+  "pointermove",
+  (e) => !e.target.closest?.(".info") && $("sel").classList.remove("back-here"),
+);
 function drawSel() {
+  // someone is typing a size on the Edit page, and the piece changes as they do
+  if (keepFields && sel === cardFor && $("sel").querySelector(".edit")) return;
   nudge = null;
-  const kept = sel === cardFor ? $("sel").querySelector(".cbody")?.scrollTop : 0,
-    // what's been typed on the Edit page but not saved
-    typed =
-      sel === cardFor
-        ? [...$("sel").querySelectorAll(".edit input")].filter((x) => x.value !== x.defaultValue)
-        : [];
+  const kept = sel === cardFor ? $("sel").querySelector(".cbody")?.scrollTop : 0;
   $("sel").classList.remove("piece");
   if (sel !== cardFor) {
     cardTab = "act";
@@ -7361,7 +7562,7 @@ function drawSel() {
     (cardTab === "edit"
       ? `<div class="cbody">${editPage(i)}</div>`
       : paged
-        ? `<div class="cbody"><h2>Rules</h2>${rulesForm(i)}${
+        ? `<div class="cbody"><div class="ptop"><h2>Rules</h2>${undoPair()}</div>${rulesForm(i)}${
             kept3.length
               ? `<div class="use">On it${kept3
                   .map(
@@ -7371,21 +7572,14 @@ function drawSel() {
                   .join("")}</div>`
               : ""
           }</div>`
-        : `<button data-pop="more" class="more" aria-label="More" aria-expanded="${popped === "more"}">${MORE}</button><div class="acts" role="group" aria-label="Actions">${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}<button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-tab="rules">Rules</button><button data-tab="edit">Edit</button></div>
- <p class="says" id="says">${other ? esc(itemSays(i)).replace(esc(midName(other)) + ".", (n) => `<span class="nb"><button data-s="${other.id}" aria-label="Select ${esc(other.name)}">${n.slice(0, -1)}</button>.</span>`) : esc(itemSays(i))}${i.lock ? " Locked, so it can’t be moved." : ""}</p>${i.lock ? "" : COMPASS}`);
+        : `${view === "3d" ? `<button data-a="f" class="focus">${alone ? "Show all" : "Focus"}</button>` : ""}<button data-pop="more" class="more" aria-label="More" aria-expanded="${popped === "more"}">${MORE}</button><div class="acts" role="group" aria-label="Actions"><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-tab="rules">Rules</button><button data-tab="edit">Edit</button></div>
+ <div class="says" id="says">${itemFacts(i)
+   .map(
+     ([l, v, o]) =>
+       `<p>${l}${l.endsWith("?") ? "" : ":"} <b>${esc(v)}${o ? ` <button data-s="${o.id}" aria-label="Select ${esc(o.name)}">${esc(o.name)}</button>` : ""}</b></p>`,
+   )
+   .join("")}</div>${i.lock ? "" : COMPASS}`);
   if (paged) e.querySelector(".cbody").scrollTop = kept || 0;
-  if (cardTab === "edit") {
-    // a closed pop-up keeps its fields, which have the same ids
-    if (!$("dlg").open) $("dform").innerHTML = "";
-    for (const x of typed) if ($(x.id)) $(x.id).value = x.value;
-    e.querySelector(".edit").onsubmit = (v) => {
-      v.preventDefault();
-      const f = unitForm(i),
-        wrong = f.save(fieldValues(f.fields));
-      if (wrong) $("derr").textContent = wrong;
-      else openTab("act");
-    };
-  }
   // stacked pieces move and lock as one, so those buttons act on the bottom unit and the top one follows
   const m = pair?.[0] || i;
   nudge = (x, y) => {
@@ -7393,16 +7587,20 @@ function drawSel() {
     place(m, m.x + a, m.y + b);
   };
   const openTab = (k) => {
+    // the mouse was on Back, where the info icon is now, so the details wait until it moves off
+    e.classList.toggle("back-here", k === "act");
+    if (k !== "act") startPanelUndo();
     cardTab = k;
     popped = "";
     drawSel();
+    syncUndo();
     e.querySelector(k === "act" ? ".more" : ".back").focus({ preventScroll: true });
     if (view === "plan") draw();
     else ren();
   };
   e.onclick = (v) => {
     const b = v.target.closest("button");
-    if (!b || (b.type === "submit" && b.closest(".edit"))) return;
+    if (!b) return;
     if (b.closest(".acts")) popOpen("");
     if (b.dataset.tab) openTab(b.dataset.tab);
     else if (b.dataset.pop) popOpen(popped === b.dataset.pop ? "" : b.dataset.pop);
@@ -7432,23 +7630,27 @@ function drawSel() {
       act(() => turn(m));
       e.querySelector("[data-a=t]")?.focus({ preventScroll: true });
     } else if (b.dataset.a === "f") {
-      if (alone) alone = null;
+      if (alone) unfocus();
       else focusOn(i.id);
       all();
     }
   };
 }
-// The form for adding or resizing a unit. A selected piece shows it as a page, and elsewhere it's a pop-up.
+// The form for adding or resizing a unit. It's a pop-up.
 
+// in inches, or in cm or m if that's what Measurements is set to
+const shown = (n) => (metric() ? pieceSize(n) : n);
 // its fields, and what saves them. That returns what's wrong, if anything
 function unitForm(i) {
-  const n = !i;
+  const n = !i,
+    // a size nobody touched keeps its exact value, since what's shown is rounded
+    size = (v, was) => (i && v === String(shown(was)) ? was : parse(v));
   return {
     fields: [
       ["name", "Name", i?.name || "New shoe rack"],
-      ["w", "Width", i?.w || 24],
-      ["d", "Depth", i?.d || 12],
-      ["h", "Height", i?.h || 48],
+      ["w", "Length", shown(i?.w || 24)],
+      ["d", "Width", shown(i?.d || 12)],
+      ["h", "Height", shown(i?.h || 48)],
       ...(i && isShelf(i)
         ? [
             ["n", "Number of shelves", spec(i).n],
@@ -7457,9 +7659,9 @@ function unitForm(i) {
         : []),
     ],
     save: (v) => {
-      const w = parse(v.w),
-        d = parse(v.d),
-        h = parse(v.h);
+      const w = size(v.w, i?.w),
+        d = size(v.d, i?.d),
+        h = size(v.h, i?.h);
       if (!(w > 0 && d > 0 && h > 0 && w <= L() && d <= R().W))
         return "Enter sizes that fit the room, such as 24 or 2' 0\".";
       push();
@@ -7503,8 +7705,129 @@ function unit(i, inventory) {
     inventory ? () => deleteFurniture(i) : null,
   );
 }
+// The page for a selected piece changes it as you type, beside the room: see live-size.js. Its name is at the top, where
+// the pencil changes it
 const editPage = (i) =>
-  `<form class="edit"><h2>Edit</h2>${fieldsHtml(unitForm(i).fields)}<button class="main" type="submit">Save</button><div class="outs"><button type="button" data-out>Remove from the room</button><p class="soft">It stays in your inventory, and you can put it back from Add a piece.</p></div></form>`;
+  `<div class="edit"><div class="ptop"><h2>Edit</h2>${undoPair()}</div><label class="units">Units<select id="editunit">${unitOptions(UI.pieceUnit)}</select></label><div class="lwh">${sizeInputs(i, true)}</div>${
+    isShelf(i)
+      ? `<div class="lwh two"><label>Number of shelves<input data-size="n" data-of="${esc(i.id)}" value="${spec(i).n}" inputmode="numeric" autocomplete="off"></label><label>Space between<input data-size="gap" data-of="${esc(i.id)}" value="${esc(inPieceUnit(spec(i).gap))}" inputmode="decimal" autocomplete="off"></label></div>`
+      : ""
+  }<p class="err" role="alert"></p><div class="outs"><button type="button" data-out>Remove from the room</button><p class="soft">It stays in your inventory, and you can put it back from Add a piece.</p></div></div>`;
+// Length, width and height fields that change a piece as you type, in Measurements and on a selected piece's Edit page.
+
+const SIDES = [
+  ["w", "Length"],
+  ["d", "Width"],
+  ["h", "Height"],
+];
+// a piece's size in the unit chosen for pieces. The choice is shown above the fields, so only feet need marks
+const inPieceUnit = (n) => (UI.pieceUnit === "ftin" ? ft(n) : inUnit(n));
+const sizeInputs = (i, labels) =>
+  SIDES.map(([k, l]) => {
+    const e = `<input data-size="${k}" data-of="${esc(i.id)}" value="${esc(inPieceUnit(i[k]))}" inputmode="${UI.pieceUnit === "ftin" ? "text" : "decimal"}" autocomplete="off" aria-label="${esc(i.name + ", " + l.toLowerCase())}">`;
+    return labels ? `<label>${l}${e}</label>` : e;
+  }).join("");
+// the piece whose fields are in use: where it was when that began, and whether Undo has it yet
+let resizing = null,
+  // the fields stay as they are while everything else is redrawn, so typing isn't interrupted
+  keepFields = false;
+function redrawAround() {
+  keepFields = true;
+  all();
+  keepFields = false;
+}
+function startSizing(i) {
+  if (resizing?.id === i.id) return;
+  const b = box(i);
+  resizing = { id: i.id, x: i.x, y: i.y, w: b.w, h: b.h, pushed: false };
+}
+// changes some of a piece's sizes, or its shelves. The back stays where it was, and so does a side against the far wall.
+// Everything typed in one go is one step for Undo
+function setSizes(i, now) {
+  const was = resizing;
+  if (Object.entries(now).every(([k, v]) => i[k] === v)) return;
+  if (!was.pushed) push();
+  was.pushed = true;
+  Object.assign(i, now, { est: 0 });
+  S.pre = null;
+  if (i.on) {
+    const b = box(i),
+      n = NRM[i.r],
+      far = (a, size, end) => Math.abs(a + size - end) < 0.5;
+    place(
+      i,
+      n[0] < 0 || (!n[0] && far(was.x, was.w, L())) ? was.x + was.w - b.w : was.x,
+      n[1] < 0 || (!n[1] && far(was.y, was.h, R().W)) ? was.y + was.h - b.h : was.y,
+    );
+  }
+  save();
+  redrawAround();
+}
+function sizeProblem(i, s) {
+  if (!(s.w > 0 && s.d > 0 && s.h > 0)) return "Enter a number, such as 24.";
+  const { w, h } = box({ ...i, ...s });
+  if (w > L() || h > R().W || s.h > R().H) return "That’s bigger than the room.";
+  if (isShelf(i)) {
+    const { n, gap } = { ...spec(i), ...(s.n ? { n: s.n, gap: s.gap } : {}) };
+    if (!(n > 0 && n < 12 && gap > 0) || (n - 1) * (gap + 1) > s.h)
+      return "Those shelves are taller than the piece. Lower the number of shelves or the space between them.";
+  }
+  return "";
+}
+{
+  const field = (e) => e.target.closest?.("[data-size]"),
+    pieceOf = (f) => S.items.find((i) => i.id === f.dataset.of),
+    shownOf = (i, k) => (k === "n" ? String(spec(i).n) : inPieceUnit(k === "gap" ? spec(i).gap : i[k]));
+  const typed = (f, done) => {
+    const i = pieceOf(f),
+      k = f.dataset.size,
+      t = f.value.trim(),
+      v = k === "n" ? Math.round(+t) : /^[\d.]*$/.test(t) ? +t * (metric() ? PER[UI.unit] : 1) : parse(t),
+      say = f.closest(".pc, .edit").querySelector(".err");
+    // what's shown is rounded, so a size nobody changed keeps its exact value
+    if (t === shownOf(i, k)) {
+      if (say) say.textContent = "";
+      return;
+    }
+    // the 3 of 36 isn't a size yet, so small numbers wait until you leave the field
+    if (!done && (k === "n" || k === "gap" || !(v >= 10))) return;
+    startSizing(i);
+    const now = k === "n" || k === "gap" ? { n: spec(i).n, gap: spec(i).gap, [k]: v } : { [k]: v },
+      wrong = v > 0 ? sizeProblem(i, { w: i.w, d: i.d, h: i.h, ...now }) : "Enter a number, such as 24.";
+    if (!wrong) setSizes(i, now);
+    if (say && (done || !wrong)) say.textContent = wrong;
+    if (done) f.value = shownOf(i, k);
+  };
+  document.addEventListener("focusin", (e) => {
+    const f = field(e);
+    if (!f) return;
+    startSizing(pieceOf(f));
+    // its outline is blue on the plan, as a selected piece's is
+    measured = "p:" + f.dataset.of;
+    if (view === "plan") draw();
+  });
+  document.addEventListener("focusout", (e) => {
+    const f = field(e);
+    if (!f || (e.relatedTarget && field({ target: e.relatedTarget })?.dataset.of === f.dataset.of)) return;
+    resizing = null;
+    measured = "";
+    if (view === "plan") draw();
+  });
+  document.addEventListener("input", (e) => field(e) && typed(field(e)));
+  document.addEventListener("change", (e) => {
+    if (field(e)) typed(field(e), true);
+    else if (e.target.id === "editunit") {
+      setUnit("pieceUnit", e.target.value);
+      $("editunit")?.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && field(e)) {
+      e.preventDefault();
+      field(e).blur();
+    }
+  });
+}
 // The pop-up form the other forms use.
 
 // one label and field for each [key, label, value, choices]
@@ -7543,7 +7866,8 @@ function dlg(title, fs, ok, del) {
 // opens the pop-up with these contents. The button with the id dno closes it
 function popUp(html) {
   const d = $("dlg");
-  $("dform").innerHTML = html;
+  $("dform").innerHTML = CARD_X.replace('data-a="d" class="ic"', 'type="button" class="ic dx"') + html;
+  $("dform").querySelector(".dx").onclick = () => d.close();
   $("dform").onsubmit = (e) => e.preventDefault();
   $("dform").onchange = null;
   $("dno").onclick = () => d.close();
@@ -7913,7 +8237,8 @@ async function solve(list, fresh, ms, opt = {}) {
     isNew = (i) => fresh.has(i.id);
   let sd = opt.seed || 7;
   const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const self = (i) => {
+  // rules it breaks. Once that alone costs as much as most, the rest can't matter, so it stops counting
+  const self = (i, most = Infinity) => {
     const b = box(i),
       s = base(i),
       q = R();
@@ -7921,6 +8246,7 @@ async function solve(list, fresh, ms, opt = {}) {
     if (oob(b) && !inCloset(i)) v += 2;
     if (S.board.lock && hitsBoard(i)) v += 1;
     for (const o of w) if (o.on && o !== i && ov(b, box(o)) && s !== o && base(o) !== i) v += 2;
+    if (1000 * v >= most) return v;
     if (inCloset(i)) return v + (cfg("coat") && rodLeft(w) < 17 ? 1 : 0);
     if (i.kind === "chair" && !backed(i)) v += 1;
     const c = clr(i);
@@ -8070,9 +8396,10 @@ async function solve(list, fresh, ms, opt = {}) {
     i.on = true;
     for (const c of cs) {
       [i.x, i.y, i.r] = c;
-      let v = soft(i);
-      if (best && v >= best.v) continue;
-      v += 1000 * self(i);
+      // a broken rule outweighs everything else and is quicker to find, so that comes first
+      const h = 1000 * self(i, best?.v);
+      if (best && h >= best.v) continue;
+      let v = soft(i) + h;
       if (best && v >= best.v) continue;
       v += 1000 * cross(i) + rnd() * 2;
       if (!best || v < best.v) best = { v, c };
@@ -8229,7 +8556,7 @@ const TYPES = {
     s: "Chairs",
     d: [18, 4, 38],
     f: ["qty"],
-    t: "Stored folded, flat against a wall. Depth is for one chair.",
+    t: "Stored folded, flat against a wall. Width is for one chair.",
   },
   chair: {
     n: "Chair or stool",
@@ -8276,8 +8603,8 @@ function drawAdd(ty = "shelf") {
         "",
       )}${off.length ? `<optgroup label="Not in the room now">${off.map((i) => op(i.id, i.name)).join("")}</optgroup>` : ""}</select></label>` +
     (old ? "" : fd("name", "Name", t.n)) +
-    fd("w", "Width", d[0]) +
-    fd("d", "Depth", d[1]) +
+    fd("w", "Length", d[0]) +
+    fd("d", "Width", d[1]) +
     fd("h", "Height", d[2]) +
     (old ? [] : t.f).map((k) => fd(k, ...XF[k])).join("");
   $("addn").textContent = (old ? "" : "Sizes are typical ones, so enter yours. ") + (t?.t || "");
@@ -8531,7 +8858,7 @@ $("add").onsubmit = async (e) => {
     h = parse(val("h")),
     t = TYPES[ty],
     old = S.items.find((i) => i.id === ty);
-  if (!(w > 0 && d > 0 && h > 0)) return tell(false, "Enter width, depth and height");
+  if (!(w > 0 && d > 0 && h > 0)) return tell(false, "Enter length, width and height");
   if (w > L() || d > R().W || h > R().H) return tell(false, "That’s bigger than the room");
   const q = val("qty") === undefined ? 1 : Math.round(+val("qty"));
   if (!(q >= 1 && q <= 8)) return tell(false, "Enter a quantity from 1 to 8");
@@ -8654,68 +8981,151 @@ $("add").onsubmit = async (e) => {
   const keep = TYPES[ty] ? ty : "shelf";
   drawAdd(keep);
 };
-// Room measurements.
+// Measurements: the room's sizes, and the sizes of the pieces.
+
+const UNITS = { ftin: "ft and in", in: "in", cm: "cm", m: "m" },
+  PER = { in: 1, cm: 1 / 2.54, m: 100 / 2.54 };
+UI.unit = UNITS[UI.unit] ? UI.unit : "ftin";
+// pieces have a choice of their own, since furniture is usually measured in inches. cm and m go for both
+UI.pieceUnit = UNITS[UI.pieceUnit] ? UI.pieceUnit : UI.unit === "ftin" ? "in" : UI.unit;
+function setUnit(which, u) {
+  const isMetric = (k) => k === "cm" || k === "m";
+  // a field still in use finishes in the old unit first, or its number would be read in the new one
+  document.activeElement?.closest("input")?.blur();
+  UI[which] = u;
+  if (isMetric(u)) UI.unit = UI.pieceUnit = u;
+  else if (which === "unit" && isMetric(UI.pieceUnit)) UI.pieceUnit = "in";
+  else if (which === "pieceUnit" && isMetric(UI.unit)) UI.unit = "ftin";
+  saveUI();
+  drawRoomForm();
+  all();
+}
+const unitOptions = (now) =>
+  Object.entries(UNITS)
+    .map(([k, n]) => `<option value="${k}" ${k === now ? "selected" : ""}>${n}</option>`)
+    .join("");
+const metric = () => UI.unit === "cm" || UI.unit === "m",
+  // the number alone, in the chosen unit
+  inUnit = (n) => (metric() ? String(+(n / PER[UI.unit]).toFixed(UI.unit === "cm" ? 1 : 2)) : frac(n)),
+  // on the plan, where feet and inches are written as on a drawing
+  drawn = (n) => (UI.unit === "ftin" ? ftd(n) : UI.unit === "in" ? inch(n) : inUnit(n) + " " + UI.unit),
+  // pieces are in inches unless the unit is metric
+  pieceSize = (n) => (metric() ? inUnit(n) + " " + UI.unit : inch(n));
 
 const RGROUPS = {
-  "Length, width and height": ["L", "W", "H"],
-  "Door and light switch": ["entry", "dw", "dh", "trim", "swh"],
+  "": ["L", "W", "H"],
   Closet: ["closet", "cdw", "ci", "cd", "rod"],
+  Door: ["dw", "dh", "trim"],
+  "Light switch": ["entry", "swh"],
   Windows: ["w1", "w1w", "w2", "w2w", "winH", "sill"],
-  "Slanted ceiling and ledge": ["sd", "sh", "lip", "lipH"],
+  "Ceiling and ledge": ["sd", "sh", "lip", "lipH"],
 };
+// which half is open, and the measurement being changed, which is blue on the plan
+let measuring = "room",
+  measured = "";
+function setMeasuring(k) {
+  if (k === "pieces" && measuring !== k) startPanelUndo();
+  measuring = k;
+  for (const b of $("right").querySelectorAll("[data-sub]")) {
+    b.classList.toggle("on", b.dataset.sub === k);
+    b.setAttribute("aria-pressed", b.dataset.sub === k);
+  }
+  $("msroom").hidden = k !== "room";
+  $("mspieces").hidden = k !== "pieces";
+  $("unit").innerHTML = unitOptions(k === "room" ? UI.unit : UI.pieceUnit);
+  if (!$("pundo").innerHTML) $("pundo").innerHTML = undoPair();
+  // pieces are in the way while the room is measured
+  if (pane === "room") tab = k === "room" ? "room" : "layout";
+}
+for (const b of $("right").querySelectorAll("[data-sub]"))
+  b.onclick = () => {
+    setMeasuring(b.dataset.sub);
+    $("right").scrollTop = 0;
+    all();
+  };
+$("unit").onchange = () => setUnit(measuring === "room" ? "unit" : "pieceUnit", $("unit").value);
 function openField(k) {
+  setMeasuring("room");
   const e = $("r-" + k),
     d = e.closest("details");
   if (d) d.open = true;
+  all();
   e.focus();
   e.select();
 }
+// feet and inches are two fields, and the other units are one
+function sizeFields(k, name) {
+  const n = Math.round(R()[k] * 4) / 4,
+    f = Math.floor(n / 12),
+    one = (id, v, unit, label) =>
+      `<span><input id="${id}" value="${esc(v)}" inputmode="decimal" autocomplete="off" aria-label="${esc(name + ", " + label)}"><i>${unit}</i></span>`;
+  return UI.unit === "ftin"
+    ? one("r-" + k, f, "ft", "feet") + one("r-" + k + "-in", frac(n - f * 12) || 0, "in", "inches")
+    : one("r-" + k, inUnit(R()[k]), UI.unit, UNITS[UI.unit]);
+}
+function readSize(k) {
+  const a = $("r-" + k).value.trim(),
+    b = $("r-" + k + "-in")?.value.trim(),
+    plain = /^[\d.]*$/.test(a);
+  // something like 10' 6" or 320 cm works in any field, whatever the unit
+  if (UI.unit === "ftin") return plain ? (a || b ? (+a || 0) * 12 + (b ? parse(b) : 0) : NaN) : parse(a);
+  return a && plain ? +a * PER[UI.unit] : parse(a);
+}
 function drawRoomForm() {
   const was = [...$("roomf").querySelectorAll("details")].map((d) => d.open),
-    f = ([k, l, e]) =>
-      `<label>${esc(l)}${e && !S.seen[k] ? "<em>Estimated</em>" : ""}<input id="r-${k}" value="${esc(ft(R()[k]))}"></label>`,
-    set = (ks) => `<div class="fields">${ks.map((k) => f(RF.find((r) => r[0] === k))).join("")}</div>`;
-  $("roomf").innerHTML = Object.entries(RGROUPS)
-    .map(([n, ks], i) =>
-      i
-        ? `<details ${was[i - 1] ? "open" : ""}><summary>${n}</summary>${set(ks)}</details>`
-        : `<h3>${n}</h3>${set(ks)}`,
-    )
-    .join("");
-  for (const [k] of RF)
-    $("r-" + k).onchange = (e) => {
-      const v = parse(e.target.value);
-      if (!(v >= 0) || (["L", "W", "H", "ci", "closet", "dw", "cd"].includes(k) && v < 10) || v > 400) {
-        e.target.value = ft(R()[k]);
-        return;
-      }
-      R()[k] = v;
-      S.seen[k] = 1;
-      if (S.pre) apply(S, S.pre);
-      else S.items.forEach((i) => i.on && place(i, i.x, i.y));
-      save();
-      const id = e.target.id;
-      setTimeout(() => {
-        const f = document.activeElement?.id;
-        drawRoomForm();
-        $(f || id)?.focus();
-      }, 0);
-      all();
+    row = (k) => {
+      const [, name, est] = RF.find((r) => r[0] === k);
+      return `<div class="size" data-k="${k}"><b>${esc(name)}${est && !S.seen[k] ? "<em>Estimated</em>" : ""}</b>${sizeFields(k, name)}</div>`;
     };
+  $("roomf").innerHTML = Object.entries(RGROUPS)
+    .map(([n, ks], i) => {
+      const rows = `<div class="sizes">${ks.map(row).join("")}</div>`;
+      return i ? `<details ${was[i - 1] ? "open" : ""}><summary>${n}</summary>${rows}</details>` : rows;
+    })
+    .join("");
 }
+$("roomf").onchange = (e) => {
+  const k = e.target.closest("[data-k]").dataset.k,
+    v = readSize(k);
+  // back to the fields once the focus has moved on to the next one
+  const again = () =>
+    setTimeout(() => {
+      const f = document.activeElement?.id;
+      drawRoomForm();
+      const now = f ? $(f) : null;
+      now?.focus();
+      now?.select?.();
+    }, 0);
+  if (!(v >= 0) || (["L", "W", "H", "ci", "closet", "dw", "cd"].includes(k) && v < 10) || v > 400)
+    return again();
+  push();
+  R()[k] = v;
+  S.seen[k] = 1;
+  if (S.pre) apply(S, S.pre);
+  else S.items.forEach((i) => i.on && place(i, i.x, i.y));
+  save();
+  again();
+  all();
+};
+$("roomf").addEventListener("focusin", (e) => {
+  measured = e.target.closest("[data-k]")?.dataset.k || "";
+  if (view === "plan") draw();
+});
+$("roomf").addEventListener("focusout", (e) => {
+  if (e.relatedTarget?.closest?.("#roomf") || !measured) return;
+  measured = "";
+  if (view === "plan") draw();
+});
 function drawSizes() {
+  if (keepFields) return;
   $("sizes").innerHTML =
-    "<tr><th>Item<th>Wide<th>Deep<th>Tall</tr>" +
+    `<div class="lwh head" aria-hidden="true">${SIDES.map(([, l]) => `<span>${l}</span>`).join("")}</div>` +
     myFurniture()
       .map(
         (i) =>
-          `<tr><td><button data-i="${esc(i.id)}">${esc(i.name)}</button>${i.est ? ' <small class="soft">estimated</small>' : ""}<td>${frac(i.w)}<td>${frac(i.d)}<td>${frac(i.h)}</tr>`,
+          `<div class="pc"><b>${esc(i.name)}${i.est ? " <small>Estimated</small>" : ""}</b><div class="lwh">${sizeInputs(i)}</div><p class="err" role="alert"></p></div>`,
       )
       .join("");
-  $("sizes").onclick = (e) => {
-    const b = e.target.closest("button");
-    if (b) unit(S.items.find((i) => i.id === b.dataset.i));
-  };
 }
 // The ready-made layout buttons.
 
@@ -8855,10 +9265,9 @@ function drawWf() {
   // I only know where each thing sat at the start, so they can't be placed in any other layout
   $("wfc").checked = UI.wf && S.today;
   $("wfc").disabled = !S.today;
-  $("wfgo").hidden = !!S.today;
   $("wfn").textContent = S.today
     ? "Everything where it was when the pieces went in."
-    : "Only in the starting layout, because that’s where each one’s position is known.";
+    : "Only in the Original layout, where each one’s position is known. Choose it in Layouts.";
   const w = wires();
   $("wfk").hidden = !w.length;
   if (w.length) {
@@ -8882,11 +9291,6 @@ $("wfc").onchange = (e) => {
   UI.wf = e.target.checked;
   saveUI();
   all();
-};
-$("wfgo").onclick = () => {
-  UI.wf = true;
-  saveUI();
-  revertToStart();
 };
 function drawName() {
   // something Organize just made has no name of its own until it's saved. Nor is a layout that was since deleted
@@ -9557,7 +9961,7 @@ async function saveLayout(name) {
       msg("Saved in this browser only. It couldn’t reach your account.");
     }
 }
-// Saving from the main screen: the buttons under the layout name.
+// Saving: the buttons at the top of the Layouts panel.
 
 // the saved layout being worked on, if it is one of yours
 const builtIn = (n) => Object.values(PRE).some((p) => p.n.toLowerCase() === n.toLowerCase());
@@ -9578,11 +9982,39 @@ function drawSaveButton() {
     homes = mine && S.inv.some((i) => mine.homes?.[i.id] !== undefined && mine.homes[i.id] !== i.h);
   $("tostart").disabled = S.pre === "now" || (S.nm?.n === PRE.now.n && S.nm.s === core());
   $("svnow").disabled = !(changed || homes);
+  drawQuickSave();
   $("svnow").setAttribute("aria-label", mine ? "Save changes to " + mine.name : "Save this layout");
 }
+// the icon beside Layouts, there only while something isn't saved. A check takes its place for a moment afterward
+const DISK =
+    '<path d="M5 4h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+  SAVED_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+let quick = false,
+  justSaved = 0;
+function drawQuickSave() {
+  const unsaved = !$("svnow").disabled,
+    b = $("qsave");
+  b.hidden = !unsaved && !justSaved;
+  b.disabled = !unsaved;
+  b.innerHTML = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsaved ? DISK : SAVED_CHECK}</svg>`;
+}
+$("qsave").onclick = async () => {
+  const c = currentSave();
+  if (c) {
+    await saveAs(c.name);
+    // the account couldn't be reached, which the panel explains
+    if ($("msg").textContent) setPane("lay", $("lname"));
+    return;
+  }
+  // a built-in layout can't be changed, so this one needs a name
+  setPane("lay", $("lname"));
+  quick = true;
+  askName(true, beganAs());
+};
 function askName(open, name) {
   $("svrow").hidden = open;
   $("svform").hidden = !open;
+  if (!open) quick = false;
   $("keep").classList.toggle("naming", open);
   if (!open) return;
   const e = $("svname");
@@ -9591,9 +10023,17 @@ function askName(open, name) {
 }
 let savedNote = 0;
 async function saveAs(name) {
+  const back = quick;
   askName(false);
+  clearTimeout(justSaved);
+  justSaved = setTimeout(() => {
+    justSaved = 0;
+    drawQuickSave();
+  }, 1800);
   await saveLayout(name);
   all();
+  // it was opened only to ask for the name
+  if (back && !$("msg").textContent) setPane("");
   // the note goes in the button itself, so nothing moves
   $("svnow").textContent = "Saved";
   clearTimeout(savedNote);
@@ -10401,9 +10841,9 @@ function all() {
       draw();
     } else ren();
   }
-  $("undo").disabled = !past.length;
-  $("redo").disabled = !fut.length;
-  $("reset").hidden = !canReset();
+  $("pundo").hidden = pane !== "room" || measuring !== "pieces";
+  syncUndo();
+  $("reset").disabled = !canReset();
   drawSaveButton();
   if (bare) drawShowcase();
   drawTips();
@@ -10755,33 +11195,17 @@ document.addEventListener("visibilitychange", () => {
 
 function tipList() {
   const list = viewTips();
-  if (small.matches && !bare && !pane)
+  if (small.matches && !bare)
     list.splice(1, 0, "Tap empty space to hide the buttons, and again to bring them back.");
   return list;
 }
 function viewTips() {
-  if (pane === "show")
-    return [
-      "Layers change what you see, not the layout. Organize still counts what’s hidden.",
-      "Outlines let you see through the pieces.",
-      "Outlets are the yellow plugs.",
-      ...(view === "plan"
-        ? ["Drafting details: item widths, a 1-foot grid, light switch, closet rod and ceiling slope."]
-        : []),
-      "Showcase uses these layers too.",
-    ];
-  if (pane === "see")
-    return [
-      "This shows everything you own, whatever layout you’re working on.",
-      "Turn pieces or belongings off to see just the other.",
-      "Labels can name each kind of thing, or every item.",
-    ];
   if (bare && view === "plan")
     return [
       "Switch to 3D to spin the room or record a video.",
       "Picture saves what you see. None of the buttons are in it.",
       "Tap the room to hide the buttons, and again to bring them back.",
-      "To leave out names or outlets, tap Edit, then the three dots, then Layers.",
+      "To leave out names or outlets, tap the X, then the three dots, then Layers.",
     ];
   if (bare)
     return [
@@ -10790,7 +11214,7 @@ function viewTips() {
       "Video records one full turn, 12 seconds long.",
       "Picture saves what you see. None of the buttons are in it.",
       "Tap the room to hide the buttons, and again to bring them back.",
-      "To leave out names or outlets, tap Edit, then the three dots, then Layers.",
+      "To leave out names or outlets, tap the X, then the three dots, then Layers.",
     ];
   if (view === "inv")
     return [
@@ -10807,12 +11231,13 @@ function viewTips() {
       ...(UI.show.out
         ? ["Yellow plugs are outlets, shown even behind other things. Tap one to move it."]
         : []),
-      "To move a piece, tap it and use the arrows under Edit, or switch to Top down and drag.",
+      "To move a piece, tap it and use the arrows, or switch to Top down and drag.",
     ];
   return [
     "Drag a piece to move it. Tap it to rename, rotate or lock it.",
+    "Layers, in the three dots, change what you see. Organize still counts what’s hidden.",
     "Tap a window to say how much of it can be blocked.",
-    "Tap a blue measurement to change the size of the room.",
+    "Tap an underlined measurement to change the size of the room.",
     ...(UI.show.out ? ["Yellow plugs are outlets. Drag one along the walls, or tap it for its height."] : []),
     "Linked pieces are ones Organize tries to keep together. Tap a piece, then Rules, to link it.",
     "A heavier edge is an item’s front. Ovals are 4 loose shoes.",
@@ -10827,14 +11252,7 @@ function viewTips() {
   ];
 }
 let tipsPinned = false;
-// Layers slides up over the corner on a phone, so there Tips sits just above it
 function placeTips() {
-  const layers = pane === "show" || pane === "see";
-  $("left").classList.toggle("layers", layers);
-  $("helpw").style.bottom =
-    layers && small.matches && !short.matches
-      ? $("left").getBoundingClientRect().bottom - $("right").getBoundingClientRect().top + 10 + "px"
-      : "";
   // as tall as the space above the button, measured, because a phone browser's own bars come and go
   $("tipbox").style.maxHeight =
     $("help").getBoundingClientRect().top - $("left").getBoundingClientRect().top - 18 + "px";
@@ -10883,8 +11301,7 @@ function drawTips(open = tipsPinned) {
 }
 // The buttons at the bottom of the room, which change with what you are doing.
 //
-// look: the views, Organize and a menu, or on a phone just the menu with the others in it. start: the room is empty, so the first
-// two steps.
+// look: the views, and a menu with everything else, Organize included. start: the room is empty, so the first two steps.
 // While something is picked or a panel is open, that is all there is to deal with, so the buttons step aside.
 // They keep their space while hidden, so the room doesn't move.
 
@@ -10914,21 +11331,6 @@ function popMenu(button, menu) {
 }
 const moreMenu = popMenu($("dmore"), $("dmenu"));
 $("dmenu").addEventListener("click", () => moreMenu(false));
-// on a phone Organize goes in the menu, which leaves the views in the middle, with Tips and the menu either side
-function placeOrganize() {
-  if (small.matches) $("dmenu").append($("org"));
-  else $("viewbar").after($("org"));
-  $("org").classList.toggle("float", !small.matches);
-}
-placeOrganize();
-small.addEventListener("change", placeOrganize);
-// where there's no room beside the layout name, saving moves into the Layouts panel
-function placeSaveButtons() {
-  if (compact.matches) document.querySelector('[data-pane="lay"]').prepend($("keep"));
-  else $("tools").after($("keep"));
-}
-placeSaveButtons();
-compact.addEventListener("change", placeSaveButtons);
 // The pages (Room, Inventory, What Goes Where and Settings), and the panels that open over the room.
 
 const PANES = {
@@ -10943,6 +11345,7 @@ const PANES = {
 let page = "room",
   pane = "",
   lastSel = null,
+  from3d = false,
   opener = null;
 function setPane(k, from) {
   if (k) setQuiet(false);
@@ -10951,8 +11354,17 @@ function setPane(k, from) {
     sel = lastSel = null;
   }
   pane = k;
-  tab = k === "room" ? "room" : "layout";
-  if (k === "room" && view === "inv") view = "plan";
+  tab = "layout";
+  // the sizes are labeled on the plan, so Measurements shows that, and closing it goes back to 3D
+  if (k === "room") {
+    if (view === "3d") from3d = true;
+    view = "plan";
+    drawRoomForm();
+    setMeasuring("room");
+  } else if (from3d) {
+    from3d = false;
+    view = "3d";
+  }
   $("right").hidden = !k;
   $("right").dataset.on = k;
   $("left").classList.toggle("open", !!k);
@@ -11126,6 +11538,8 @@ function setQuiet(on) {
   addEventListener("pointerup", (e) => {
     const p = at;
     at = null;
+    // picking something brings the buttons back, so they're there once it's closed
+    if (sel) setQuiet(false);
     if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6 || e.timeStamp - p.t > 500 || busy()) return;
     setQuiet(!quiet);
   });
@@ -11244,9 +11658,7 @@ $("astrip").onchange = () => {
 document.addEventListener(
   "click",
   (e) => {
-    if (
-      !e.target.closest("#presets button,#chips button,#reset,#tostart,#wfgo,#relay,#fix,#addgo,#tray button")
-    )
+    if (!e.target.closest("#presets button,#chips button,#reset,#tostart,#relay,#fix,#addgo,#tray button"))
       return;
     if (UI.show.fur === "none") setShow({ fur: "full" });
     if (view === "inv") go("3d");
@@ -11265,7 +11677,7 @@ const ro = new ResizeObserver(() => {
   view === "plan" ? draw() : ren();
 });
 ro.observe($("stage"));
-for (const m of [small, short, compact]) m.addEventListener("change", all);
+for (const m of [small, short]) m.addEventListener("change", all);
 const mo = new MutationObserver(() => draw3());
 mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 }
