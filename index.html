@@ -1370,12 +1370,8 @@ button.write {
     border-width: 1px;
   }
 }
-/* too short for the menu to fit between its button and Undo, so it opens over the button, in the same corner */
+/* shorter rows in the "..." menu, so it stays below the check */
 @media (max-height: 385px) and (orientation: landscape) {
-  #dmenu {
-    z-index: 1;
-    bottom: 0;
-  }
   #dmenu button {
     min-height: 36px;
   }
@@ -1383,7 +1379,7 @@ button.write {
     min-height: 40px;
   }
 }
-@media (max-height: 300px) and (orientation: landscape) {
+@media (max-height: 310px) and (orientation: landscape) {
   #dmenu button {
     min-height: 33px;
   }
@@ -1405,6 +1401,19 @@ html.zoomed * {
   input,
   select {
     font-size: 16px !important;
+  }
+}
+/* sideways there isn't space for the "..." menu above its button and below the check, so it opens over its button */
+@media (max-height: 430px) and (orientation: landscape) {
+  #dmenu {
+    z-index: 1;
+    bottom: 0;
+  }
+}
+/* where the "..." menu opens over Reset, only the menu shows */
+@media (max-height: 620px) {
+  #left:has(#dmenu.open) #reset {
+    visibility: hidden;
   }
 }
 </style>
@@ -2598,6 +2607,11 @@ dialog::backdrop {
   width: 44px;
   margin: -8px -8px 0 8px;
   border: 0;
+}
+/* beside the X, so a long title wraps before it */
+#dform .dx + h2 {
+  display: flow-root;
+  min-height: 38px;
 }
 dialog h2:focus {
   outline: none;
