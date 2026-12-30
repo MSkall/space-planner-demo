@@ -673,7 +673,7 @@ button.write {
   cursor: pointer;
 }
 #plan .dim text {
-  fill: var(--blue);
+  fill: var(--ink);
   text-decoration: underline;
 }
 /* Inventory and What goes where fill the screen in place of the room */
@@ -1801,7 +1801,7 @@ th {
 }
 </style>
 <style>
-/* A selected piece: its name along the top, its actions in a stack at the side, and arrows around it.
+/* A selected piece: its name along the top, its actions in a stack at the side, and arrows across from them.
    The layer covers the whole view and lets taps through to the room everywhere but on its buttons */
 #sel.piece {
   inset: 0;
@@ -1852,6 +1852,15 @@ th {
 #sel.piece .hd > .ic {
   right: 2px;
 }
+.info {
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--blue);
+}
 .back {
   left: 2px;
   display: flex;
@@ -1868,14 +1877,6 @@ th {
 }
 #sel.piece .hd:has(.back) .pad {
   display: none;
-}
-.which {
-  position: absolute;
-  top: calc(var(--t) + 58px);
-  left: var(--l);
-  width: 190px;
-  box-sizing: border-box;
-  box-shadow: 0 2px 10px #0000001f;
 }
 /* one group at the left, as in Showcase. It gets shorter if the screen does */
 #sel.piece .acts {
@@ -1914,47 +1915,85 @@ th {
   opacity: 1;
   color: color-mix(in srgb, var(--ink) 38%, var(--bg));
 }
+/* the arrows stay in one place, so they're always where your thumb is */
 #sel.piece .compass {
   position: absolute;
-  inset: 0;
+  right: var(--r);
+  bottom: var(--b);
+  display: grid;
+  grid-template: repeat(3, 48px) / repeat(3, 48px);
+  gap: 2px;
   pointer-events: none;
 }
-.compass[hidden] {
-  display: none;
-}
-.compass button {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 46px;
-  height: 46px;
+#sel.piece .compass button {
+  width: 48px;
+  height: 48px;
   min-height: 0;
-  border: 2px solid var(--blue);
-  border-radius: 50%;
-  /* what's next to the piece shows through */
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-  color: var(--blue);
-  font-size: 20px;
+  border-radius: 14px;
+  font-size: 22px;
   line-height: 1;
   pointer-events: auto;
 }
-.compass.glide button {
-  transition: transform 0.2s;
+.compass [data-n="0,-1"] {
+  grid-area: 1 / 2;
 }
+.compass [data-n="-1,0"] {
+  grid-area: 2 / 1;
+}
+.compass [data-n="1,0"] {
+  grid-area: 2 / 3;
+}
+.compass [data-n="0,1"] {
+  grid-area: 3 / 2;
+}
+/* what the info icon beside the name opens, in the same blue as the piece's outline */
 #sel.piece .says {
   position: absolute;
-  left: calc(var(--l) + 114px);
-  bottom: var(--b);
-  width: 330px;
-  max-height: 40%;
+  left: var(--l);
+  top: calc(var(--t) + 56px);
+  visibility: hidden;
+  width: max-content;
+  max-width: min(336px, 100% - var(--l) - var(--r));
   box-sizing: border-box;
   margin: 0;
-  padding: 7px 10px;
-  overflow: auto;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  padding: 10px 14px;
+  border: 2px solid var(--blue);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--blue) 9%, var(--bg));
+  box-shadow: 0 6px 24px #0000002e;
   font-size: 15px;
-  line-height: 1.3;
+  line-height: 1.4;
+}
+#sel.piece:has([aria-expanded="true"]) .says {
+  visibility: visible;
+}
+@media (hover: hover) {
+  /* it waits a moment before it closes, so the mouse can get from the icon to a link in the details */
+  #sel.piece .says {
+    transition: visibility 0s 0.35s;
+  }
+  #sel.piece:has(.info:hover) .says,
+  #sel.piece .says:hover {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+/* a period stays with the name before it */
+.says .nb {
+  white-space: nowrap;
+}
+#sel.piece .says button {
+  display: inline;
+  min-height: 0;
+  /* a bigger place to tap than the words */
+  margin: -12px -8px;
+  padding: 12px 8px;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
 }
 #sel.piece .cbody {
   position: absolute;
@@ -1986,7 +2025,7 @@ th {
     left: 0;
     width: 100% !important;
     height: var(--top);
-    padding: calc(var(--top) - var(--tabh)) var(--r) 0 var(--l);
+    padding: env(safe-area-inset-top, 0px) var(--r) 0 var(--l);
     border: 0;
     border-radius: 0;
     background: var(--strip);
@@ -1995,28 +2034,27 @@ th {
     opacity: 0.999;
   }
   #sel.piece .hd > button {
-    top: calc(var(--top) - var(--tabh));
-    height: var(--tabh);
+    top: env(safe-area-inset-top, 0px);
+    height: calc(var(--top) - env(safe-area-inset-top, 0px));
     min-height: 0;
   }
   #sel.piece .hd > .ic {
     right: var(--r);
   }
-  .back {
+  .back,
+  .info {
     left: var(--l);
   }
   #sel.piece [data-ren] {
     min-height: 0;
-    height: var(--tabh);
-  }
-  .which {
-    top: var(--t);
-    width: 170px;
+    height: calc(var(--top) - env(safe-area-inset-top, 0px));
   }
   #sel.piece .says {
-    width: calc(100% - var(--l) - var(--r) - 114px);
-    padding: 4px 6px;
-    font-size: 14px;
+    left: 50%;
+    top: calc(var(--top) + 6px);
+    translate: -50%;
+    text-align: center;
+    text-wrap: balance;
   }
   #sel.piece .cbody {
     top: var(--top);
@@ -2048,28 +2086,10 @@ th {
     min-width: 100px;
     justify-content: center;
   }
-  .which {
-    top: auto;
-    left: calc(var(--l) + 114px);
-    bottom: calc(var(--b) + 70px);
-  }
-}
-/* sideways the details go in the opposite corner */
-@media (max-height: 520px) and (orientation: landscape) {
-  .which {
-    top: calc(var(--t) + 54px);
-    left: auto;
-    right: var(--r);
-  }
-  #sel.piece .says {
-    left: auto;
-    right: var(--r);
-    width: 186px;
-    max-height: calc(100% - var(--t) - var(--b) - 58px);
-    font-size: 14px;
-  }
-  #sel.piece:has(.which) .says {
-    max-height: calc(100% - var(--t) - var(--b) - 114px);
+  /* the arrows are in the space beside the actions */
+  #sel.piece .compass {
+    right: calc((100% - var(--l) - 104px) / 2 - 74px);
+    bottom: calc(var(--b) + 17px);
   }
 }
 </style>
@@ -3905,6 +3925,7 @@ function itemSays(i) {
     linked = mates.length ? `Linked to: ${mates.map((o) => o.name).join(", ")}.` : "";
   if (inCloset(i)) return ("In the closet. " + linked).trim();
   if (s) say.push(`On top of the ${midName(s)}.`);
+  else if (pairOf(i)) say.push(`Under the ${midName(pairOf(i)[1])}.`);
   const gap = backGap(i);
   if (leansOn(i)) say.push(`Against the front of the ${midName(leansOn(i))}.`);
   else if (gap > 0.6 && !s) say.push(`${inch(gap)} out from the wall behind it.`);
@@ -4328,7 +4349,7 @@ function draw() {
     y0 = -cd - WALL - 3,
     vw = lx + 34,
     vh = W + 17 - y0,
-    z = planOverActions(vw, vh, W + WALL - y0) || insets();
+    z = planWithPiece(vw, vh) || insets();
   for (const e in z) $("left").style.setProperty("--in-" + e, z[e] + "px");
   const k = Math.min((svg.clientWidth || 360) / vw, svg.clientHeight ? svg.clientHeight / vh : 99),
     fs = cl(12.5 / k, 3.6, 6);
@@ -4622,7 +4643,6 @@ function draw() {
   }
   const foc = document.activeElement?.dataset?.i;
   svg.innerHTML = h + outs;
-  putArrows();
   if (foc) svg.querySelector(`[data-i="${foc}"]`)?.focus({ preventScroll: true });
 }
 // Fits the room to the part of the view that buttons and cards don't cover.
@@ -6140,9 +6160,11 @@ function drawRoom3() {
   if (!all3) drawPlace(k3, X, Z);
   ren();
 }
-// In 3D, slides the picture so the selected piece stays clear of its card, and follows it as the arrows move it.
+// In 3D, slides the picture so the selected thing is easy to see.
 //
-// The room only slides. It doesn't turn or change size, and it goes back to its usual place when the card closes.
+// A piece of furniture is held in the middle: the room turns, tilts and zooms around it, and its arrows move the room
+// under it. Anything else slides only as far as it takes to be clear of its card. The room goes back to its usual
+// place when the card closes.
 
 // how far the picture is from its usual place, where it's going, and what it was worked out for
 const slide = { x: 0, y: 0, to: { x: 0, y: 0 }, id: null, card: "", t: 0 };
@@ -6205,53 +6227,66 @@ function along(lo, hi, from, end, d, fresh) {
   if (fresh || hi - lo > end - from) return (from + end - lo - hi) / 2;
   return lo + d < from ? from - lo : end - hi;
 }
+// where the middle of the selected piece is on the screen, when the room is in its usual place
+function heldAt(i, c, w, h) {
+  const b = box(i),
+    p = new THREE.Vector3(
+      b.x + b.w / 2 - L() / 2,
+      (base(i)?.h || 0) + i.h / 2,
+      b.y + b.h / 2 - R().W / 2,
+    ).project(c);
+  return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h };
+}
 function slideTo(c, w, h, z) {
   const e = $("sel"),
-    b = sel && !bare && !pane && page === "room" && !e.hidden && selBox3(),
-    piece = b && pickedPiece(),
-    card = b && !piece && e.getBoundingClientRect();
-  if (!piece && !card?.width) {
+    piece = pickedPiece();
+  if (piece) {
+    if (rulesCover()) return slide.to;
+    const at = heldAt(piece, c, w, h),
+      to = pieceSpot(),
+      key = [to.x, to.y].map(Math.round).join();
+    slide.held = slide.id === sel && slide.card === key;
+    slide.id = sel;
+    slide.card = key;
+    return { x: to.x - at.x, y: to.y - at.y };
+  }
+  slide.held = false;
+  const b = sel && !bare && !pane && page === "room" && !e.hidden && selBox3(),
+    card = b && e.getBoundingClientRect();
+  if (!card?.width) {
     slide.id = null;
     return { x: 0, y: 0 };
   }
-  let at = onScreen(b, c, w, h),
-    free,
-    key;
-  if (piece) {
-    // the arrows sit closer than the edge of a card would
-    at = { l: at.l + 8, r: at.r - 8, t: at.t + 18, b: at.b - 8 };
-    slide.at = at;
-    if (rulesCover()) return slide.to;
-    at = withArrows(at);
-    free = freeOfPiece(at.b - at.t);
-    key = [free.r, free.t, free.b].map(Math.round).join();
-  } else {
-    free = freeOfCard(card, at, w, h);
-    key = [card.left, card.top, card.width].map(Math.round).join();
-  }
-  // a newly picked piece, or a card that changed size, goes to the middle. After that it only moves if it must
-  const fresh = slide.id !== sel || slide.card !== key,
+  const at = onScreen(b, c, w, h),
+    free = freeOfCard(card, at, w, h),
+    key = [card.left, card.top, card.width].map(Math.round).join(),
+    // a newly picked thing, or a card that changed size, goes to the middle. After that it only moves if it must
+    fresh = slide.id !== sel || slide.card !== key,
     // on a sideways phone the whole room moves to the middle of what the card leaves
-    home = short.matches && !piece ? (free.l + free.r - z.l - w + z.r) / 2 : 0,
+    home = short.matches ? (free.l + free.r - z.l - w + z.r) / 2 : 0,
     was = slide.id === sel ? slide.to : { x: home, y: 0 };
   slide.id = sel;
   slide.card = key;
-  const y = along(at.t, at.b, free.t, free.b, was.y, fresh);
-  return { x: along(at.l, at.r, free.l, free.r, was.x, fresh), y };
+  return {
+    x: along(at.l, at.r, free.l, free.r, was.x, fresh),
+    y: along(at.t, at.b, free.t, free.b, was.y, fresh),
+  };
 }
 // Call it once the camera is aimed at the room's usual place. It gives the edges to aim with instead
 function slid(c, w, h, z) {
+  const was = slide.to;
   slide.to = slideTo(c, w, h, z);
   const now = performance.now(),
     still = bare || matchMedia("(prefers-reduced-motion: reduce)").matches,
     k = still ? 1 : 1 - Math.exp(-Math.min(50, now - slide.t) / 80);
   slide.t = now;
   for (const a of ["x", "y"]) {
+    // a held piece doesn't lag behind as the room turns. Only what's left of the way to the middle is eased
+    if (slide.held) slide[a] += slide.to[a] - was[a];
     slide[a] += (slide.to[a] - slide[a]) * k;
     if (Math.abs(slide.to[a] - slide[a]) < 0.5) slide[a] = slide.to[a];
   }
   if (slide.x !== slide.to.x || slide.y !== slide.to.y) renSoon();
-  putArrows();
   return { l: z.l + slide.x, r: z.r - slide.x, t: z.t + slide.y, b: z.b - slide.y };
 }
 // Renders 3D and handles turning, zooming and tapping.
@@ -6380,12 +6415,9 @@ function renSoon() {
     { passive: false },
   );
 }
-// A selected piece gets the screen to itself: arrows around it, and the picture slid so it's clear of the buttons.
-//
-// The room keeps its size, except that an upright phone may need the plan a little smaller. While you tap an arrow the arrows stay under your finger, and catch up with the piece
-// when you pause. While you hold one they travel with the piece.
+// A selected piece gets the screen to itself: its actions at the left, arrows that stay in one place, and the room clear
+// of both.
 
-const ARROW = 46;
 const COMPASS = `<div class="compass" role="group" aria-label="Move it">${[
   ["0,-1", "↑", "up"],
   ["-1,0", "←", "left"],
@@ -6401,181 +6433,36 @@ const pickedPiece = () =>
     : null;
 // on a phone the Rules page covers the room, so there's nothing to keep in sight
 const rulesCover = () => cardTab === "rules" && small.matches;
-// the middle of each arrow around a piece. A small piece still has them far enough apart not to touch
-function spotsAround(r) {
-  const x = (r.l + r.r) / 2,
-    y = (r.t + r.b) / 2,
-    across = Math.max((r.r - r.l) / 2 + 6 + ARROW / 2, ARROW + 2),
-    up = Math.max((r.b - r.t) / 2 + 6 + ARROW / 2, ARROW + 2);
-  return { "0,-1": [x, y - up], "0,1": [x, y + up], "-1,0": [x - across, y], "1,0": [x + across, y] };
-}
-// the space a piece takes with its arrows
-const withArrows = (r) => {
-  const s = spotsAround(r),
-    h = ARROW / 2 + 2;
-  return { l: s["-1,0"][0] - h, r: s["1,0"][0] + h, t: s["0,-1"][1] - h, b: s["0,1"][1] + h };
-};
-
-// In 3D, the part of the view for the piece and its arrows. It stays the same as the piece moves. tall = how much height
-// they need: on an upright phone they go above the actions if they fit there, and otherwise to the right of them
-function freeOfPiece(tall = 1e4) {
+// In 3D, where the middle of the selected piece stays while the room turns: the middle of what the buttons leave
+function pieceSpot() {
   const s = $("stage").getBoundingClientRect(),
-    e = $("sel"),
-    at = (k) => e.querySelector(k)?.getBoundingClientRect(),
-    acts = at(".acts"),
-    left = acts ? acts.right - s.left + 4 : 4,
-    undo = $("undo").getBoundingClientRect(),
-    pair = at(".which"),
-    top = (small.matches ? at(".hd") : $("top").getBoundingClientRect()).bottom - s.top + 4;
-  // the row of buttons at the top right of a sideways phone changes width, so that side is given a fixed space
-  if (short.matches) return { l: left, r: s.width - 230, t: top, b: s.height - 6 };
-  if (small.matches) {
-    const t = undo.bottom - s.top + 4,
-      over = acts ? acts.top - s.top - 4 : 0,
-      fits = tall <= over - t;
-    return { l: fits ? 4 : left, r: s.width - 4, t, b: fits ? over : s.height - 90 };
-  }
+    at = (k) => $("sel").querySelector(k)?.getBoundingClientRect(),
+    panel = !small.matches && at(".cbody"),
+    upright = small.matches && !short.matches,
+    over = upright ? $("undo") : (small.matches && $("sel").querySelector(".hd")) || $("top"),
+    end = (upright && at(".acts")?.top) || s.bottom - 6;
   return {
-    l: left,
-    r: (at(".cbody") || undo).left - s.left - 4,
-    t: pair ? pair.bottom - s.top + 4 : top,
-    b: s.height - 100,
+    x: (panel ? panel.left - s.left : s.width) / 2,
+    y: (over.getBoundingClientRect().bottom + end) / 2 - s.top,
   };
 }
-// Upright, the whole plan goes between the name and the actions, so no button covers the room. It's made smaller only
-// if it has to be. vw and vh are the size of the drawing, and out is how far down it the outer walls end, in inches
-function planOverActions(vw, vh, out) {
+// Where the whole plan goes on a phone while a piece is selected: under its name, and upright over the actions, so
+// nothing covers the room. It's made smaller only if it has to be. vw and vh are the size of the drawing in inches
+function planWithPiece(vw, vh) {
   const acts = $("sel").querySelector(".acts")?.getBoundingClientRect();
-  if (!acts || cardFor !== sel || !pickedPiece() || !small.matches || short.matches) return null;
+  if (!acts || cardFor !== sel || !pickedPiece() || !small.matches) return null;
   const s = $("stage").getBoundingClientRect(),
+    upright = !short.matches,
     undo = $("undo").getBoundingClientRect().bottom - s.top + 4,
-    top = $("sel").querySelector(".hd").getBoundingClientRect().bottom - s.top + 5,
-    end = acts.top - s.top - 4;
-  // the closet can stand beside the buttons at the top right, but the rest of the room is as wide as the screen
+    top = $("sel").querySelector(".hd").getBoundingClientRect().bottom - s.top + 6,
+    end = upright ? acts.top - s.top - 4 : s.height - 8;
+  // the closet can stand beside the buttons at the top right, but upright the rest of the room is as wide as the screen
   for (let k = s.width / vw; ; k *= 0.98) {
-    const t = Math.max(top, undo - (R().cd + 3) * k),
-      spare = end - t - out * k;
-    if (spare >= 0 || k < 0.5) return { l: 0, r: 0, t: t + spare / 2, b: s.height - t - spare / 2 - vh * k };
+    const t = Math.max(top, upright ? undo - (R().cd + 3) * k : 0),
+      spare = end - t - vh * k;
+    if (spare >= 0 || k < 0.5) return { l: 0, r: 0, t: t + spare / 2, b: s.height - end + spare / 2 };
   }
 }
-// where the piece is on the plan, on the screen, when the plan is in its usual place
-const planSlide = { x: 0, y: 0, id: null };
-function onPlan(i) {
-  const m = $("plan").getScreenCTM(),
-    s = $("stage").getBoundingClientRect(),
-    b = box(i),
-    p = new DOMPoint(b.x, b.y).matrixTransform(m),
-    q = new DOMPoint(b.x + b.w, b.y + b.h).matrixTransform(m),
-    dx = s.left + planSlide.x,
-    dy = s.top + planSlide.y;
-  return { l: p.x - dx, r: q.x - dx, t: p.y - dy, b: q.y - dy };
-}
-// Slides the plan the shortest way that keeps the piece and its arrows clear of every button. Not while dragging, or
-// the plan would slip away
-function slidePlan() {
-  const i = pickedPiece();
-  let to = { x: 0, y: 0 };
-  if (i && !rulesCover()) {
-    const s = $("stage").getBoundingClientRect(),
-      r = onPlan(i),
-      h = ARROW / 2,
-      parts = [
-        r,
-        ...Object.values(spotsAround(r)).map(([x, y]) => ({ l: x - h, r: x + h, t: y - h, b: y + h })),
-      ],
-      top = (small.matches ? $("sel").querySelector(".hd") : $("top")).getBoundingClientRect().bottom - s.top,
-      busy = [
-        ...$("sel").querySelectorAll(".hd, .acts, .says, .which, .cbody"),
-        $("undo"),
-        $("redo"),
-        $("chk"),
-      ].map((e) => {
-        const q = e.getBoundingClientRect(),
-          // room for the longest text it's likely to have, so the plan stays put when that changes
-          t = e.matches(".says") ? Math.min(q.top, q.bottom - 62) : q.top;
-        return { l: q.left - s.left - 3, r: q.right - s.left + 3, t: t - s.top - 3, b: q.bottom - s.top + 3 };
-      }),
-      // how much of the piece and its arrows is covered or off the screen
-      hidden = (x, y) => {
-        let n = 0;
-        for (const p of parts) {
-          n += Math.max(0, 2 - p.l - x) + Math.max(0, p.r + x - s.width + 2);
-          n += Math.max(0, top + 2 - p.t - y) + Math.max(0, p.b + y - s.height + 2);
-          for (const q of busy)
-            n += Math.max(
-              0,
-              Math.min(
-                Math.min(p.r + x, q.r) - Math.max(p.l + x, q.l),
-                Math.min(p.b + y, q.b) - Math.max(p.t + y, q.t),
-              ),
-            );
-        }
-        return n;
-      },
-      was = planSlide.id === sel ? planSlide : to;
-    if (hidden(was.x, was.y) < 1) to = was;
-    else {
-      let best = Infinity;
-      for (let x = -160; x <= 160; x += 4)
-        for (let y = -160; y <= 160; y += 4) {
-          const far = Math.abs(x) + Math.abs(y);
-          if (far >= best) continue;
-          const n = far + 100 * hidden(x, y);
-          if (n < best) {
-            best = n;
-            to = { x, y };
-          }
-        }
-    }
-  } else if (i) to = planSlide;
-  Object.assign(planSlide, { x: to.x, y: to.y, id: i ? sel : null });
-  $("plan").style.transform = to.x || to.y ? `translate(${to.x}px, ${to.y}px)` : "";
-  putArrows();
-}
-
-const taps = { at: -1e4, timer: 0 };
-function arrowTapped() {
-  taps.at = performance.now();
-  clearTimeout(taps.timer);
-  taps.timer = setTimeout(() => {
-    taps.at = -1e4;
-    const c = $("sel").querySelector(".compass");
-    c?.classList.add("glide");
-    putArrows();
-    setTimeout(() => c?.classList.remove("glide"), 250);
-  }, 900);
-}
-// where the arrows were last put, so a card that's drawn again has them in the same place
-let arrowSpots = null;
-function putArrows() {
-  const c = $("sel").querySelector(".compass"),
-    i = pickedPiece();
-  if (!c) return;
-  // another piece was just picked, and its own card is still to come
-  c.hidden = !i || cardFor !== sel;
-  if (c.hidden) return;
-  if (performance.now() - taps.at > 900 || arrowSpots?.id !== sel) {
-    const plan = view === "plan",
-      r = plan ? onPlan(i) : slide.at,
-      by = plan ? planSlide : slide;
-    if (!r) return;
-    const s = $("stage").getBoundingClientRect(),
-      at = withArrows(r),
-      f = plan ? { l: 2, r: s.width - 2, t: 2, b: s.height - 2 } : freeOfPiece(at.b - at.t),
-      h = ARROW / 2;
-    arrowSpots = { id: sel };
-    // always in the free part of the view, even if the piece is too big for it
-    for (const [k, [x, y]] of Object.entries(
-      spotsAround({ l: r.l + by.x, r: r.r + by.x, t: r.t + by.y, b: r.b + by.y }),
-    ))
-      arrowSpots[k] = [cl(x, f.l + h, f.r - h), cl(y, f.t + h, f.b - h)];
-  }
-  for (const b of c.children) {
-    const [x, y] = arrowSpots[b.dataset.n];
-    b.style.transform = `translate(${x - ARROW / 2}px, ${y - ARROW / 2}px)`;
-  }
-}
-addEventListener("resize", () => (taps.at = -1e4));
 // Snapshots for undo, and the current layout's name.
 
 const unsnap = (j) => {
@@ -7050,7 +6937,6 @@ function asSeen(x, y) {
     // the card is left alone until the end, because redrawing it would let go of the button
     if (view === "plan") {
       draw();
-      slidePlan();
     } else draw3();
     timer = setTimeout(step, EVERY, by);
   };
@@ -7345,14 +7231,31 @@ function drawWireSel(e, i) {
 }
 let cardFor = null,
   // what a selected piece shows: "act" for its arrows and actions, or "rules" for its Rules page
-  cardTab = "act";
+  cardTab = "act",
+  // whether its details are open. See .says in piece.css, which also shows them while the mouse is on the icon
+  detailsOpen = false;
+const INFO =
+  '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 11v6.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7" r="1.6" fill="#fff"/></svg>';
 const BACK =
   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const openDetails = (on) => {
+  detailsOpen = on;
+  $("sel").querySelector(".info")?.setAttribute("aria-expanded", on);
+};
+// a tap anywhere else closes the details, except on the arrows, so you can watch them change as you move the piece
+addEventListener(
+  "pointerdown",
+  (e) => detailsOpen && !e.target.closest("#says, .info, .compass button") && openDetails(false),
+  true,
+);
 function drawSel() {
   nudge = null;
   const kept = sel === cardFor ? $("sel").querySelector(".cbody")?.scrollTop : 0;
   $("sel").classList.remove("piece");
-  if (sel !== cardFor) cardTab = "act";
+  if (sel !== cardFor) {
+    cardTab = "act";
+    detailsOpen = false;
+  }
   // a card for something else starts at its top
   if (sel !== cardFor) $("sel").scrollTop = 0;
   cardFor = sel;
@@ -7382,15 +7285,7 @@ function drawSel() {
   e.hidden = !i;
   if (!i) return;
   const pair = pairOf(i),
-    which = pair
-      ? `<div class="seg which" role="group" aria-label="Which one">${[...pair]
-          .reverse()
-          .map(
-            (k, n) =>
-              `<button data-s="${k.id}" class="${k === i ? "on" : ""}" aria-pressed="${k === i}">${n ? "Bottom" : "Top"}</button>`,
-          )
-          .join("")}</div>`
-      : "",
+    other = pair?.find((k) => k !== i),
     rules = cardTab === "rules",
     kept3 = S.boxes.filter((x) => x.u === i.id);
   // the name is along the top, the actions stack at the side, and the arrows go around the piece. See compass.js
@@ -7399,7 +7294,9 @@ function drawSel() {
     cardHead(
       i.name,
       i.lock ? LK : "",
-      rules ? `<button data-tab="act" class="back">${BACK}Back</button>` : "",
+      rules
+        ? `<button data-tab="act" class="back">${BACK}Back</button>`
+        : `<button data-info class="info" aria-label="Details" aria-expanded="${detailsOpen}" aria-controls="says">${INFO}</button>`,
     ) +
     (rules
       ? `<div class="cbody"><h2>Rules</h2>${rulesForm(i)}${
@@ -7412,8 +7309,8 @@ function drawSel() {
                 .join("")}</div>`
             : ""
         }</div>`
-      : `${which}<div class="acts" role="group" aria-label="Actions">${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}<button data-a="t" ${i.lock ? "disabled" : ""}>Rotate</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-tab="rules">Rules</button><button data-a="s">Edit</button></div>
- <p class="says">${esc(itemSays(i))}${i.lock ? " Locked, so it can’t be moved." : ""}</p>${i.lock ? "" : COMPASS}`);
+      : `<div class="acts" role="group" aria-label="Actions">${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}<button data-a="t" ${i.lock ? "disabled" : ""}>Rotate</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-tab="rules">Rules</button><button data-a="s">Edit</button></div>
+ <p class="says" id="says">${other ? esc(itemSays(i)).replace(esc(midName(other)) + ".", (n) => `<span class="nb"><button data-s="${other.id}" aria-label="Select ${esc(other.name)}">${n.slice(0, -1)}</button>.</span>`) : esc(itemSays(i))}${i.lock ? " Locked, so it can’t be moved." : ""}</p>${i.lock ? "" : COMPASS}`);
   if (rules) e.querySelector(".cbody").scrollTop = kept || 0;
   // stacked pieces move and lock as one, so those buttons act on the bottom unit and the top one follows
   const m = pair?.[0] || i;
@@ -7430,14 +7327,13 @@ function drawSel() {
       e.querySelector(cardTab === "rules" ? ".back" : '[data-tab="rules"]').focus({ preventScroll: true });
       if (view === "plan") {
         draw();
-        slidePlan();
       } else ren();
-    } else if (b.dataset.s) {
+    } else if ("info" in b.dataset) openDetails(!detailsOpen);
+    else if (b.dataset.s) {
       sel = b.dataset.s;
       all();
     } else if (b.dataset.n) {
       const [x, y] = b.dataset.n.split(",").map(Number);
-      arrowTapped();
       act(() => nudge(x, y));
       e.querySelector(`[data-n="${b.dataset.n}"]`)?.focus({ preventScroll: true });
     } else if (b.dataset.b) boxEdit(S.boxes.find((x) => x.id === b.dataset.b));
@@ -10425,7 +10321,6 @@ function all() {
   if (tab !== "items") {
     if (view === "plan") {
       draw();
-      slidePlan();
     } else ren();
   }
   $("undo").disabled = !past.length;
