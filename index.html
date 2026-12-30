@@ -875,56 +875,6 @@ button.write {
   padding-left: 48px;
   text-align: center;
 }
-/* a piece's card has tabs under its name. They look like the ones along the top, and only what's below them scrolls */
-#sel.tabbed {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding-bottom: 0;
-}
-#sel.tabbed .hd {
-  flex: none;
-  background: var(--strip);
-  padding-bottom: 2px;
-}
-#sel.tabbed .hd > .ic {
-  background: none;
-}
-.ctabs {
-  flex: none;
-  display: flex;
-  gap: 2px;
-  margin: 0 -18px;
-  padding: 0 12px;
-  background: var(--strip);
-}
-.ctabs button {
-  flex: 1;
-  min-height: 44px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 10px 10px 0 0;
-  background: none;
-  color: var(--off);
-}
-.ctabs button.on {
-  background: var(--bg);
-  color: var(--ink);
-}
-.ctabs button:focus-visible {
-  outline-offset: -4px;
-}
-.cbody {
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0 -18px;
-  padding: 12px 18px 16px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.cbody > :first-child {
-  margin-top: 0;
-}
 /* in the space to the left of the name, so locking a piece doesn't push the name onto a second line */
 #sel .hd .pad {
   position: absolute;
@@ -1225,10 +1175,6 @@ button.write {
     max-height: 50%;
     padding-bottom: 14px;
   }
-  /* it stands on the bottom edge, so it keeps one height or its buttons would move with every tab */
-  #sel.tabbed {
-    height: 272px;
-  }
 }
 /* over the Layers panel there is only a little height, so the tips use the full width */
 @media (max-width: 819px) and (min-height: 521px) {
@@ -1332,6 +1278,11 @@ button.write {
   #tip {
     display: none;
   }
+  /* wide enough for a count of problems, so Undo and Redo hold still when one comes or goes */
+  #chk {
+    min-width: 104px;
+    justify-content: center;
+  }
   #chk i {
     display: none;
   }
@@ -1421,16 +1372,6 @@ button.write {
     border-radius: 14px;
     border-width: 1px;
   }
-  #sel.tabbed .hd {
-    padding-top: 2px;
-    padding-bottom: 0;
-  }
-  .ctabs button {
-    min-height: 38px;
-  }
-  #sel.tabbed {
-    height: auto;
-  }
   #right[data-on="lay"] {
     right: auto;
     left: var(--l);
@@ -1449,7 +1390,7 @@ button.write {
 /* the menu is tall enough here to reach Undo, so it opens to the left of that */
 @media (max-height: 340px) and (orientation: landscape) {
   #dmenu {
-    right: 204px;
+    right: 226px;
   }
 }
 /* an empty room's two extra buttons only fit with the menu beside them */
@@ -1765,7 +1706,6 @@ th {
 #sel .seg button {
   padding: 0 4px;
 }
-/* equal widths, so a button whose word changes doesn't push the others */
 .acts {
   display: grid;
   grid-auto-flow: column;
@@ -1784,7 +1724,8 @@ th {
   gap: 6px;
   margin: 10px 0;
 }
-.nudge button {
+.nudge button,
+.compass button {
   padding: 0;
   /* a long press is for moving, not for scrolling or selecting text */
   touch-action: none;
@@ -1858,9 +1799,278 @@ th {
   min-width: 0;
   font-weight: 600;
 }
-.holdtip {
-  margin: 8px 0 0;
-  font-size: 14px;
+</style>
+<style>
+/* A selected piece: its name along the top, its actions in a stack at the side, and arrows around it.
+   The layer covers the whole view and lets taps through to the room everywhere but on its buttons */
+#sel.piece {
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+#sel.piece > * {
+  pointer-events: auto;
+}
+/* nothing else on the screen but Undo, Redo and the check. What's hidden keeps its place, so the room doesn't move */
+#left:not(.open):has(#sel.piece:not([hidden])) :is(#lhead, #keep, #helpw, #reset) {
+  display: block;
+  visibility: hidden;
+}
+#left:not(.open):has(#sel.piece:not([hidden])) #lcap {
+  display: block;
+}
+#sel.piece .hd {
+  position: absolute;
+  top: var(--t);
+  left: var(--l);
+  width: 336px;
+  margin: 0;
+  padding: 2px;
+  box-sizing: border-box;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  box-shadow: 0 2px 10px #0000001f;
+}
+#sel.piece .hd h3 {
+  margin: 0 48px;
+  padding: 0;
+}
+#sel.piece .hd > button {
+  position: absolute;
+  top: 2px;
+  border: 0;
+  background: none;
+}
+#sel.piece .hd > .ic {
+  right: 2px;
+}
+.back {
+  left: 2px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 8px 0 4px;
+}
+#sel.piece .hd:has(.back) {
+  width: 376px;
+}
+#sel.piece .hd:has(.back) h3 {
+  margin: 0 86px;
+}
+#sel.piece .hd:has(.back) .pad {
+  display: none;
+}
+.which {
+  position: absolute;
+  top: calc(var(--t) + 58px);
+  left: var(--l);
+  width: 190px;
+  box-sizing: border-box;
+  box-shadow: 0 2px 10px #0000001f;
+}
+/* one group at the left, as in Showcase. It gets shorter if the screen does */
+#sel.piece .acts {
+  position: absolute;
+  left: var(--l);
+  bottom: var(--b);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 104px;
+  max-height: calc(100% - var(--t) - var(--b));
+  box-sizing: border-box;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 6px 24px #0000002e;
+}
+#sel.piece .acts button,
+.compass button {
+  padding: 0;
+  border-radius: 11px;
+  background: var(--bg);
+  box-shadow: 0 2px 10px #0000001f;
+  white-space: nowrap;
+}
+#sel.piece .acts button {
+  flex: 0 1 44px;
+  min-height: 0;
+  border: 0;
+  box-shadow: none;
+}
+/* over the room, so it's dimmed without being see-through */
+#sel.piece .acts button:disabled {
+  opacity: 1;
+  color: color-mix(in srgb, var(--ink) 38%, var(--bg));
+}
+#sel.piece .compass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.compass[hidden] {
+  display: none;
+}
+.compass button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  /* what's next to the piece shows through */
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  color: var(--blue);
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: auto;
+}
+.compass.glide button {
+  transition: transform 0.2s;
+}
+#sel.piece .says {
+  position: absolute;
+  left: calc(var(--l) + 114px);
+  bottom: var(--b);
+  width: 330px;
+  max-height: 40%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 7px 10px;
+  overflow: auto;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  font-size: 15px;
+  line-height: 1.3;
+}
+#sel.piece .cbody {
+  position: absolute;
+  top: calc(var(--t) + 168px);
+  right: var(--r);
+  width: 380px;
+  max-height: calc(100% - var(--t) - var(--b) - 168px);
+  box-sizing: border-box;
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 6px 24px #0000002e;
+}
+.cbody h2 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+/* phones: the name takes the place of the tabs, and Rules fills the screen under it */
+@media (max-width: 819px), (max-height: 520px) {
+  #sel.piece {
+    z-index: 6;
+  }
+  #sel.piece .hd {
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: var(--top);
+    padding: calc(var(--top) - var(--tabh)) var(--r) 0 var(--l);
+    border: 0;
+    border-radius: 0;
+    background: var(--strip);
+    box-shadow: none;
+    /* see #top in tabs.css */
+    opacity: 0.999;
+  }
+  #sel.piece .hd > button {
+    top: calc(var(--top) - var(--tabh));
+    height: var(--tabh);
+    min-height: 0;
+  }
+  #sel.piece .hd > .ic {
+    right: var(--r);
+  }
+  .back {
+    left: var(--l);
+  }
+  #sel.piece [data-ren] {
+    min-height: 0;
+    height: var(--tabh);
+  }
+  .which {
+    top: var(--t);
+    width: 170px;
+  }
+  #sel.piece .says {
+    width: calc(100% - var(--l) - var(--r) - 114px);
+    padding: 4px 6px;
+    font-size: 14px;
+  }
+  #sel.piece .cbody {
+    top: var(--top);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: none;
+    padding: 16px var(--r) max(24px, env(safe-area-inset-bottom)) var(--l);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .cbody > * {
+    max-width: 560px;
+    margin-inline: auto !important;
+  }
+}
+/* upright, the check, Undo and Redo share one row, which leaves the plan the height it needs */
+@media (max-width: 819px) and (min-height: 521px), (max-width: 819px) and (orientation: portrait) {
+  #left:not(.open):has(#sel.piece:not([hidden])) #tools {
+    flex-direction: row-reverse;
+    gap: 6px;
+  }
+  #left:not(.open):has(#sel.piece:not([hidden])) #reset {
+    display: none;
+  }
+  #left:has(#sel.piece:not([hidden])) #chk {
+    min-width: 100px;
+    justify-content: center;
+  }
+  .which {
+    top: auto;
+    left: calc(var(--l) + 114px);
+    bottom: calc(var(--b) + 70px);
+  }
+}
+/* sideways the details go in the opposite corner */
+@media (max-height: 520px) and (orientation: landscape) {
+  .which {
+    top: calc(var(--t) + 54px);
+    left: auto;
+    right: var(--r);
+  }
+  #sel.piece .says {
+    left: auto;
+    right: var(--r);
+    width: 186px;
+    max-height: calc(100% - var(--t) - var(--b) - 58px);
+    font-size: 14px;
+  }
+  #sel.piece:has(.which) .says {
+    max-height: calc(100% - var(--t) - var(--b) - 114px);
+  }
 }
 </style>
 <style>
@@ -2019,6 +2229,15 @@ th {
   max-height: 50vh;
   margin: 8px 0 14px;
   overflow: auto;
+}
+/* in a piece's Edit form: taking it out of the room */
+.outs {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.outs p {
+  margin: 8px 0 0;
 }
 </style>
 <style>
@@ -2296,7 +2515,7 @@ dialog label {
 </section>
 <section data-pane="chk"><div id="tres"></div><div class="slot"></div><div class="foot" id="fixrow"><button class="write" id="fix"></button></div></section>
 <section data-pane="arr"><p class="soft">Check what you care about. Everything that isn’t locked may move, and Undo brings it back.</p>
- <p class="soft">Each piece has its own rules, such as how much of it can be blocked, or whether it stays on the floor. Tap it, then <b>Placement rules</b>. Tap a window from the top down to set how clear it stays.</p>
+ <p class="soft">Each piece has its own rules, such as how much of it can be blocked, or whether it stays on the floor. Tap it, then <b>Rules</b>. Tap a window from the top down to set how clear it stays.</p>
  <h3>What matters to you</h3><div id="ogoals"></div><h3>Options</h3><div id="oopts"></div>
 <details id="locks"><summary></summary><p class="soft">Checked things stay put when you load a layout or rearrange.</p><div></div></details>
 
@@ -3589,7 +3808,7 @@ function drawWinSel(e, w) {
   };
   e.onchange = (v) => setWin([w], +v.target.value);
 }
-// What each piece allows in front of it, what can stand in the way, and the Placement rules form.
+// What each piece allows in front of it, what can stand in the way, and the form on its Rules page.
 //
 // Every kind starts with a sensible rule, and people can change it for one piece on its card. A rule belongs to
 // the piece, not to a layout: see keepNames in core/names.js.
@@ -4099,8 +4318,6 @@ function fitName(name, w, h, max, extra = []) {
 let bad = new Set();
 function draw() {
   sync();
-  const z = insets();
-  for (const k in z) $("left").style.setProperty("--in-" + k, z[k] + "px");
   const svg = $("plan"),
     l = L(),
     W = R().W,
@@ -4111,7 +4328,9 @@ function draw() {
     y0 = -cd - WALL - 3,
     vw = lx + 34,
     vh = W + 17 - y0,
-    k = Math.min((svg.clientWidth || 360) / vw, svg.clientHeight ? svg.clientHeight / vh : 99),
+    z = planOverActions(vw, vh, W + WALL - y0) || insets();
+  for (const e in z) $("left").style.setProperty("--in-" + e, z[e] + "px");
+  const k = Math.min((svg.clientWidth || 360) / vw, svg.clientHeight ? svg.clientHeight / vh : 99),
     fs = cl(12.5 / k, 3.6, 6);
   svg.setAttribute("preserveAspectRatio", "xMidYMid");
   svg.setAttribute("viewBox", `${x0} ${y0} ${vw} ${vh}`);
@@ -4355,6 +4574,14 @@ function draw() {
         ).f > tol;
     outs += `<rect id="frontz" class="${over ? "over" : ""}" pointer-events="none" x="${x}" y="${y}" width="${Math.max(0, Math.min(L(), z.x + z.w) - x)}" height="${Math.max(0, Math.min(R().W, z.y + z.h) - y)}" fill="none" stroke="var(--${over ? "red" : "blue"})" stroke-width=".8" stroke-dasharray="2.4 1.8"/>`;
   }
+  // the picked piece's outline again, over the pieces beside it, so all four sides of it show
+  const picked = !room && fur !== "none" && S.items.find((i) => i.id === sel && i.on);
+  if (picked) {
+    const b = box(picked),
+      f = front(picked, 0),
+      c = `stroke="var(--${bad.has(picked.id) ? "red" : "blue"})"`;
+    outs += `<g id="picked" pointer-events="none"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" ${c} stroke-width="1.5"/><line x1="${f.x}" y1="${f.y}" x2="${f.x + f.w}" y2="${f.y + f.h}" ${c} stroke-width="1.8"/></g>`;
+  }
   if (!room && fur !== "none" && cfg("loose") && S.items.some((i) => i.on)) {
     const z = shoePatch(S.items),
       v = z.h > z.w;
@@ -4395,6 +4622,7 @@ function draw() {
   }
   const foc = document.activeElement?.dataset?.i;
   svg.innerHTML = h + outs;
+  putArrows();
   if (foc) svg.querySelector(`[data-i="${foc}"]`)?.focus({ preventScroll: true });
 }
 // Fits the room to the part of the view that buttons and cards don't cover.
@@ -4424,7 +4652,7 @@ function insets() {
     },
     // in 3D the card floats over the room, which keeps its size and slides only if it must. See keep-in-sight.js
     fixed = view === "3d",
-    card = at("right") || (!fixed && at("sel")) || null,
+    card = at("right") || (!fixed && !pickedPiece() && at("sel")) || null,
     dock = at("dock"),
     top = at("lname");
   if (short.matches) {
@@ -5830,6 +6058,20 @@ function drawRoom3() {
           o.position.y = h / 2;
           o.raycast = () => {};
           g.add(o);
+          // and fainter where something stands in front of it, so the whole outline shows
+          const thru = new T.LineSegments(
+            o.geometry,
+            new T.LineBasicMaterial({
+              color: o.material.color,
+              depthTest: false,
+              transparent: true,
+              opacity: 0.45,
+            }),
+          );
+          thru.position.y = h / 2;
+          thru.renderOrder = 7;
+          thru.raycast = () => {};
+          g.add(thru);
         }
       }
       if (all3) {
@@ -5957,30 +6199,45 @@ function freeOfCard(card, at, w, h) {
     b: h,
   };
 }
+// how far to slide something that spans lo to hi so it lies between from and end. It stays at d if it can
+function along(lo, hi, from, end, d, fresh) {
+  if (lo + d >= from && hi + d <= end) return d;
+  if (fresh || hi - lo > end - from) return (from + end - lo - hi) / 2;
+  return lo + d < from ? from - lo : end - hi;
+}
 function slideTo(c, w, h, z) {
   const e = $("sel"),
     b = sel && !bare && !pane && page === "room" && !e.hidden && selBox3(),
-    card = b && e.getBoundingClientRect();
-  if (!card?.width) {
+    piece = b && pickedPiece(),
+    card = b && !piece && e.getBoundingClientRect();
+  if (!piece && !card?.width) {
     slide.id = null;
     return { x: 0, y: 0 };
   }
-  const at = onScreen(b, c, w, h),
-    free = freeOfCard(card, at, w, h),
-    key = [card.left, card.top, card.width].map(Math.round).join(),
-    // a newly picked piece, or a card that changed size, goes to the middle. After that it only moves if it must
-    fresh = slide.id !== sel || slide.card !== key,
+  let at = onScreen(b, c, w, h),
+    free,
+    key;
+  if (piece) {
+    // the arrows sit closer than the edge of a card would
+    at = { l: at.l + 8, r: at.r - 8, t: at.t + 18, b: at.b - 8 };
+    slide.at = at;
+    if (rulesCover()) return slide.to;
+    at = withArrows(at);
+    free = freeOfPiece(at.b - at.t);
+    key = [free.r, free.t, free.b].map(Math.round).join();
+  } else {
+    free = freeOfCard(card, at, w, h);
+    key = [card.left, card.top, card.width].map(Math.round).join();
+  }
+  // a newly picked piece, or a card that changed size, goes to the middle. After that it only moves if it must
+  const fresh = slide.id !== sel || slide.card !== key,
     // on a sideways phone the whole room moves to the middle of what the card leaves
-    home = short.matches ? (free.l + free.r - z.l - w + z.r) / 2 : 0,
-    was = slide.id === sel ? slide.to : { x: home, y: 0 },
-    along = (lo, hi, from, end, d) => {
-      if (lo + d >= from && hi + d <= end) return d;
-      if (fresh || hi - lo > end - from) return (from + end - lo - hi) / 2;
-      return lo + d < from ? from - lo : end - hi;
-    };
+    home = short.matches && !piece ? (free.l + free.r - z.l - w + z.r) / 2 : 0,
+    was = slide.id === sel ? slide.to : { x: home, y: 0 };
   slide.id = sel;
   slide.card = key;
-  return { x: along(at.l, at.r, free.l, free.r, was.x), y: along(at.t, at.b, free.t, free.b, was.y) };
+  const y = along(at.t, at.b, free.t, free.b, was.y, fresh);
+  return { x: along(at.l, at.r, free.l, free.r, was.x, fresh), y };
 }
 // Call it once the camera is aimed at the room's usual place. It gives the edges to aim with instead
 function slid(c, w, h, z) {
@@ -5994,6 +6251,7 @@ function slid(c, w, h, z) {
     if (Math.abs(slide.to[a] - slide[a]) < 0.5) slide[a] = slide.to[a];
   }
   if (slide.x !== slide.to.x || slide.y !== slide.to.y) renSoon();
+  putArrows();
   return { l: z.l + slide.x, r: z.r - slide.x, t: z.t + slide.y, b: z.b - slide.y };
 }
 // Renders 3D and handles turning, zooming and tapping.
@@ -6122,6 +6380,202 @@ function renSoon() {
     { passive: false },
   );
 }
+// A selected piece gets the screen to itself: arrows around it, and the picture slid so it's clear of the buttons.
+//
+// The room keeps its size, except that an upright phone may need the plan a little smaller. While you tap an arrow the arrows stay under your finger, and catch up with the piece
+// when you pause. While you hold one they travel with the piece.
+
+const ARROW = 46;
+const COMPASS = `<div class="compass" role="group" aria-label="Move it">${[
+  ["0,-1", "↑", "up"],
+  ["-1,0", "←", "left"],
+  ["1,0", "→", "right"],
+  ["0,1", "↓", "down"],
+]
+  .map(([n, s, w]) => `<button data-n="${n}" aria-label="Move ${w} 1 inch">${s}</button>`)
+  .join("")}</div>`;
+// the piece whose name, actions and arrows are showing
+const pickedPiece = () =>
+  sel && page === "room" && !pane && !bare && view !== "inv"
+    ? S.items.find((i) => i.id === sel && i.on)
+    : null;
+// on a phone the Rules page covers the room, so there's nothing to keep in sight
+const rulesCover = () => cardTab === "rules" && small.matches;
+// the middle of each arrow around a piece. A small piece still has them far enough apart not to touch
+function spotsAround(r) {
+  const x = (r.l + r.r) / 2,
+    y = (r.t + r.b) / 2,
+    across = Math.max((r.r - r.l) / 2 + 6 + ARROW / 2, ARROW + 2),
+    up = Math.max((r.b - r.t) / 2 + 6 + ARROW / 2, ARROW + 2);
+  return { "0,-1": [x, y - up], "0,1": [x, y + up], "-1,0": [x - across, y], "1,0": [x + across, y] };
+}
+// the space a piece takes with its arrows
+const withArrows = (r) => {
+  const s = spotsAround(r),
+    h = ARROW / 2 + 2;
+  return { l: s["-1,0"][0] - h, r: s["1,0"][0] + h, t: s["0,-1"][1] - h, b: s["0,1"][1] + h };
+};
+
+// In 3D, the part of the view for the piece and its arrows. It stays the same as the piece moves. tall = how much height
+// they need: on an upright phone they go above the actions if they fit there, and otherwise to the right of them
+function freeOfPiece(tall = 1e4) {
+  const s = $("stage").getBoundingClientRect(),
+    e = $("sel"),
+    at = (k) => e.querySelector(k)?.getBoundingClientRect(),
+    acts = at(".acts"),
+    left = acts ? acts.right - s.left + 4 : 4,
+    undo = $("undo").getBoundingClientRect(),
+    pair = at(".which"),
+    top = (small.matches ? at(".hd") : $("top").getBoundingClientRect()).bottom - s.top + 4;
+  // the row of buttons at the top right of a sideways phone changes width, so that side is given a fixed space
+  if (short.matches) return { l: left, r: s.width - 230, t: top, b: s.height - 6 };
+  if (small.matches) {
+    const t = undo.bottom - s.top + 4,
+      over = acts ? acts.top - s.top - 4 : 0,
+      fits = tall <= over - t;
+    return { l: fits ? 4 : left, r: s.width - 4, t, b: fits ? over : s.height - 90 };
+  }
+  return {
+    l: left,
+    r: (at(".cbody") || undo).left - s.left - 4,
+    t: pair ? pair.bottom - s.top + 4 : top,
+    b: s.height - 100,
+  };
+}
+// Upright, the whole plan goes between the name and the actions, so no button covers the room. It's made smaller only
+// if it has to be. vw and vh are the size of the drawing, and out is how far down it the outer walls end, in inches
+function planOverActions(vw, vh, out) {
+  const acts = $("sel").querySelector(".acts")?.getBoundingClientRect();
+  if (!acts || cardFor !== sel || !pickedPiece() || !small.matches || short.matches) return null;
+  const s = $("stage").getBoundingClientRect(),
+    undo = $("undo").getBoundingClientRect().bottom - s.top + 4,
+    top = $("sel").querySelector(".hd").getBoundingClientRect().bottom - s.top + 5,
+    end = acts.top - s.top - 4;
+  // the closet can stand beside the buttons at the top right, but the rest of the room is as wide as the screen
+  for (let k = s.width / vw; ; k *= 0.98) {
+    const t = Math.max(top, undo - (R().cd + 3) * k),
+      spare = end - t - out * k;
+    if (spare >= 0 || k < 0.5) return { l: 0, r: 0, t: t + spare / 2, b: s.height - t - spare / 2 - vh * k };
+  }
+}
+// where the piece is on the plan, on the screen, when the plan is in its usual place
+const planSlide = { x: 0, y: 0, id: null };
+function onPlan(i) {
+  const m = $("plan").getScreenCTM(),
+    s = $("stage").getBoundingClientRect(),
+    b = box(i),
+    p = new DOMPoint(b.x, b.y).matrixTransform(m),
+    q = new DOMPoint(b.x + b.w, b.y + b.h).matrixTransform(m),
+    dx = s.left + planSlide.x,
+    dy = s.top + planSlide.y;
+  return { l: p.x - dx, r: q.x - dx, t: p.y - dy, b: q.y - dy };
+}
+// Slides the plan the shortest way that keeps the piece and its arrows clear of every button. Not while dragging, or
+// the plan would slip away
+function slidePlan() {
+  const i = pickedPiece();
+  let to = { x: 0, y: 0 };
+  if (i && !rulesCover()) {
+    const s = $("stage").getBoundingClientRect(),
+      r = onPlan(i),
+      h = ARROW / 2,
+      parts = [
+        r,
+        ...Object.values(spotsAround(r)).map(([x, y]) => ({ l: x - h, r: x + h, t: y - h, b: y + h })),
+      ],
+      top = (small.matches ? $("sel").querySelector(".hd") : $("top")).getBoundingClientRect().bottom - s.top,
+      busy = [
+        ...$("sel").querySelectorAll(".hd, .acts, .says, .which, .cbody"),
+        $("undo"),
+        $("redo"),
+        $("chk"),
+      ].map((e) => {
+        const q = e.getBoundingClientRect(),
+          // room for the longest text it's likely to have, so the plan stays put when that changes
+          t = e.matches(".says") ? Math.min(q.top, q.bottom - 62) : q.top;
+        return { l: q.left - s.left - 3, r: q.right - s.left + 3, t: t - s.top - 3, b: q.bottom - s.top + 3 };
+      }),
+      // how much of the piece and its arrows is covered or off the screen
+      hidden = (x, y) => {
+        let n = 0;
+        for (const p of parts) {
+          n += Math.max(0, 2 - p.l - x) + Math.max(0, p.r + x - s.width + 2);
+          n += Math.max(0, top + 2 - p.t - y) + Math.max(0, p.b + y - s.height + 2);
+          for (const q of busy)
+            n += Math.max(
+              0,
+              Math.min(
+                Math.min(p.r + x, q.r) - Math.max(p.l + x, q.l),
+                Math.min(p.b + y, q.b) - Math.max(p.t + y, q.t),
+              ),
+            );
+        }
+        return n;
+      },
+      was = planSlide.id === sel ? planSlide : to;
+    if (hidden(was.x, was.y) < 1) to = was;
+    else {
+      let best = Infinity;
+      for (let x = -160; x <= 160; x += 4)
+        for (let y = -160; y <= 160; y += 4) {
+          const far = Math.abs(x) + Math.abs(y);
+          if (far >= best) continue;
+          const n = far + 100 * hidden(x, y);
+          if (n < best) {
+            best = n;
+            to = { x, y };
+          }
+        }
+    }
+  } else if (i) to = planSlide;
+  Object.assign(planSlide, { x: to.x, y: to.y, id: i ? sel : null });
+  $("plan").style.transform = to.x || to.y ? `translate(${to.x}px, ${to.y}px)` : "";
+  putArrows();
+}
+
+const taps = { at: -1e4, timer: 0 };
+function arrowTapped() {
+  taps.at = performance.now();
+  clearTimeout(taps.timer);
+  taps.timer = setTimeout(() => {
+    taps.at = -1e4;
+    const c = $("sel").querySelector(".compass");
+    c?.classList.add("glide");
+    putArrows();
+    setTimeout(() => c?.classList.remove("glide"), 250);
+  }, 900);
+}
+// where the arrows were last put, so a card that's drawn again has them in the same place
+let arrowSpots = null;
+function putArrows() {
+  const c = $("sel").querySelector(".compass"),
+    i = pickedPiece();
+  if (!c) return;
+  // another piece was just picked, and its own card is still to come
+  c.hidden = !i || cardFor !== sel;
+  if (c.hidden) return;
+  if (performance.now() - taps.at > 900 || arrowSpots?.id !== sel) {
+    const plan = view === "plan",
+      r = plan ? onPlan(i) : slide.at,
+      by = plan ? planSlide : slide;
+    if (!r) return;
+    const s = $("stage").getBoundingClientRect(),
+      at = withArrows(r),
+      f = plan ? { l: 2, r: s.width - 2, t: 2, b: s.height - 2 } : freeOfPiece(at.b - at.t),
+      h = ARROW / 2;
+    arrowSpots = { id: sel };
+    // always in the free part of the view, even if the piece is too big for it
+    for (const [k, [x, y]] of Object.entries(
+      spotsAround({ l: r.l + by.x, r: r.r + by.x, t: r.t + by.y, b: r.b + by.y }),
+    ))
+      arrowSpots[k] = [cl(x, f.l + h, f.r - h), cl(y, f.t + h, f.b - h)];
+  }
+  for (const b of c.children) {
+    const [x, y] = arrowSpots[b.dataset.n];
+    b.style.transform = `translate(${x - ARROW / 2}px, ${y - ARROW / 2}px)`;
+  }
+}
+addEventListener("resize", () => (taps.at = -1e4));
 // Snapshots for undo, and the current layout's name.
 
 const unsnap = (j) => {
@@ -6498,8 +6952,8 @@ const PENCIL =
 const CARD_X =
   '<button data-a="d" class="ic" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 // the top of every card: the name, which opens for editing when tapped, and the X
-const cardHead = (name, extra = "") =>
-  `<div class="hd"><h3><button data-ren aria-label="Rename ${esc(name)}"><span>${esc(name)}</span>${PENCIL}</button>${extra}</h3>${CARD_X}</div>`;
+const cardHead = (name, extra = "", before = "") =>
+  `<div class="hd">${before}<h3><button data-ren aria-label="Rename ${esc(name)}"><span>${esc(name)}</span>${PENCIL}</button>${extra}</h3>${CARD_X}</div>`;
 function renameTargets() {
   if (sel === "bb") return [S.board];
   if (/^[wf]:/.test(sel)) return S.inv.filter((i) => i.id === sel.slice(2));
@@ -6594,7 +7048,10 @@ function asSeen(x, y) {
       moved = true;
     }
     // the card is left alone until the end, because redrawing it would let go of the button
-    view === "plan" ? draw() : draw3();
+    if (view === "plan") {
+      draw();
+      slidePlan();
+    } else draw3();
     timer = setTimeout(step, EVERY, by);
   };
   const stop = (e) => {
@@ -6645,7 +7102,6 @@ function asSeen(x, y) {
   );
   card.addEventListener("contextmenu", (e) => e.target.closest("[data-n]") && e.preventDefault());
 }
-const HOLD = '<p class="soft holdtip">Tap for 1 inch, or hold to keep moving.</p>';
 // Outlets: where they are, moving them along the walls, and their card.
 //
 // p = distance along the wall: from the closet wall on the far and door walls, and from the door wall on the others.
@@ -6888,13 +7344,14 @@ function drawWireSel(e, i) {
   };
 }
 let cardFor = null,
-  // the open tab on a piece's card. Picking another piece goes back to Actions
+  // what a selected piece shows: "act" for its arrows and actions, or "rules" for its Rules page
   cardTab = "act";
-const CARD_TABS = { act: "Actions", rules: "Rules", edit: "Edit" };
+const BACK =
+  '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 function drawSel() {
   nudge = null;
   const kept = sel === cardFor ? $("sel").querySelector(".cbody")?.scrollTop : 0;
-  $("sel").classList.remove("tabbed");
+  $("sel").classList.remove("piece");
   if (sel !== cardFor) cardTab = "act";
   // a card for something else starts at its top
   if (sel !== cardFor) $("sel").scrollTop = 0;
@@ -6926,7 +7383,7 @@ function drawSel() {
   if (!i) return;
   const pair = pairOf(i),
     which = pair
-      ? `<div class="seg" role="group" aria-label="Which one">${[...pair]
+      ? `<div class="seg which" role="group" aria-label="Which one">${[...pair]
           .reverse()
           .map(
             (k, n) =>
@@ -6934,34 +7391,30 @@ function drawSel() {
           )
           .join("")}</div>`
       : "",
-    stays = i.lock ? '<p class="soft">Locked: it can’t be dragged, and Organize won’t move it.</p>' : "",
-    // what changes as the piece moves goes below the buttons, so they stay where they are
-    body = {
-      act: () => `${which}<div class="acts"><button data-a="t" ${i.lock ? "disabled" : ""}>Rotate</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-a="x" aria-label="Remove from the room">Remove</button>${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}</div>
- <p class="soft says">${esc(itemSays(i))}</p>${stays}${S.boxes
-   .filter((x) => x.u === i.id)
-   .map(
-     (x) => `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
-   )
-   .join("")}`,
-      rules: () => rulesForm(i),
-      edit: () =>
-        `${
-          i.lock
-            ? stays
-            : `<div class="nudge"><button data-n="-1,0" aria-label="Move left 1 inch">←</button><button data-n="1,0" aria-label="Move right 1 inch">→</button><button data-n="0,-1" aria-label="Move up 1 inch">↑</button><button data-n="0,1" aria-label="Move down 1 inch">↓</button></div>`
-        }<button data-a="s">Edit or delete</button>${i.lock ? "" : HOLD}`,
-    };
-  e.classList.add("tabbed");
-  e.innerHTML = `${cardHead(i.name, i.lock ? LK : "")}<div class="ctabs" role="group" aria-label="What to show">${Object.entries(
-    CARD_TABS,
-  )
-    .map(
-      ([k, t]) =>
-        `<button data-tab="${k}" class="${k === cardTab ? "on" : ""}" aria-pressed="${k === cardTab}">${t}</button>`,
-    )
-    .join("")}</div><div class="cbody">${body[cardTab]()}</div>`;
-  e.querySelector(".cbody").scrollTop = kept || 0;
+    rules = cardTab === "rules",
+    kept3 = S.boxes.filter((x) => x.u === i.id);
+  // the name is along the top, the actions stack at the side, and the arrows go around the piece. See compass.js
+  e.classList.add("piece");
+  e.innerHTML =
+    cardHead(
+      i.name,
+      i.lock ? LK : "",
+      rules ? `<button data-tab="act" class="back">${BACK}Back</button>` : "",
+    ) +
+    (rules
+      ? `<div class="cbody"><h2>Rules</h2>${rulesForm(i)}${
+          kept3.length
+            ? `<div class="use">On it${kept3
+                .map(
+                  (x) =>
+                    `<p><b>${esc(x.name)}</b>, ${esc(spotName(x))} <button data-b="${esc(x.id)}">Edit</button></p>`,
+                )
+                .join("")}</div>`
+            : ""
+        }</div>`
+      : `${which}<div class="acts" role="group" aria-label="Actions">${view === "3d" ? `<button data-a="f">${alone ? "Show all" : "Focus"}</button>` : ""}<button data-a="t" ${i.lock ? "disabled" : ""}>Rotate</button><button data-a="l">${i.lock ? "Unlock" : "Lock"}</button><button data-tab="rules">Rules</button><button data-a="s">Edit</button></div>
+ <p class="says">${esc(itemSays(i))}${i.lock ? " Locked, so it can’t be moved." : ""}</p>${i.lock ? "" : COMPASS}`);
+  if (rules) e.querySelector(".cbody").scrollTop = kept || 0;
   // stacked pieces move and lock as one, so those buttons act on the bottom unit and the top one follows
   const m = pair?.[0] || i;
   nudge = (x, y) => {
@@ -6972,18 +7425,21 @@ function drawSel() {
     const b = v.target.closest("button");
     if (!b) return;
     if (b.dataset.tab) {
-      if (b.dataset.tab === cardTab) return;
       cardTab = b.dataset.tab;
       drawSel();
-      e.querySelector(".cbody").scrollTop = 0;
-      e.querySelector(".ctabs .on").focus({ preventScroll: true });
-      view === "plan" ? draw() : ren();
+      e.querySelector(cardTab === "rules" ? ".back" : '[data-tab="rules"]').focus({ preventScroll: true });
+      if (view === "plan") {
+        draw();
+        slidePlan();
+      } else ren();
     } else if (b.dataset.s) {
       sel = b.dataset.s;
       all();
     } else if (b.dataset.n) {
       const [x, y] = b.dataset.n.split(",").map(Number);
+      arrowTapped();
       act(() => nudge(x, y));
+      e.querySelector(`[data-n="${b.dataset.n}"]`)?.focus({ preventScroll: true });
     } else if (b.dataset.b) boxEdit(S.boxes.find((x) => x.id === b.dataset.b));
     else if (b.dataset.a === "d") {
       sel = null;
@@ -6999,17 +7455,13 @@ function drawSel() {
       if (alone) alone = null;
       else focusOn(i.id);
       all();
-    } else if (b.dataset.a === "x")
-      act(() => {
-        i.on = false;
-        sel = null;
-      });
-    else unit(i);
+    } else unit(i);
   };
 }
 // The form for adding or resizing a unit.
 
-function unit(i) {
+// A piece is deleted from the Inventory page. Anywhere else, it's only taken out of the room
+function unit(i, inventory) {
   const n = !i;
   dlg(
     n ? "Add a piece to try" : "Edit " + i.name,
@@ -7060,12 +7512,20 @@ function unit(i) {
       save();
       all();
     },
-    n ? null : () => deleteFurniture(i),
+    inventory ? () => deleteFurniture(i) : null,
+    i?.on && !inventory
+      ? () =>
+          act(() => {
+            i.on = false;
+            if (sel === i.id) sel = null;
+          })
+      : null,
   );
 }
 // The pop-up form the other forms use.
 
-function dlg(title, fs, ok, del) {
+// del deletes the thing. out, if there is one, only takes it out of the room
+function dlg(title, fs, ok, del, out) {
   const f = $("dform");
   popUp(
     `<h2>${esc(title)}</h2>` +
@@ -7083,7 +7543,11 @@ function dlg(title, fs, ok, del) {
             }</label>`,
         )
         .join("") +
-      `<p id="derr" role="alert" style="color:var(--red)"></p><div class="row"><button class="main" type="submit">Save</button><button type="button" id="dno">Cancel</button>${del ? '<button type="button" id="ddel">Delete</button>' : ""}</div>`,
+      `<p id="derr" role="alert" style="color:var(--red)"></p><div class="row"><button class="main" type="submit">Save</button><button type="button" id="dno">Cancel</button>${del ? '<button type="button" id="ddel">Delete</button>' : ""}</div>${
+        out
+          ? '<div class="outs"><button type="button" id="dout">Remove from the room</button><p class="soft">It stays in your inventory, and you can put it back from Add a piece.</p></div>'
+          : ""
+      }`,
   );
   f.onsubmit = (e) => {
     e.preventDefault();
@@ -7091,6 +7555,11 @@ function dlg(title, fs, ok, del) {
     if (er) $("derr").textContent = er;
     else $("dlg").close();
   };
+  if (out)
+    $("dout").onclick = () => {
+      out();
+      $("dlg").close();
+    };
   if (del)
     $("ddel").onclick = () => {
       del();
@@ -8975,13 +9444,13 @@ $("furn").onclick = (e) => {
   const d = e.target.closest("button")?.dataset;
   if (!d || running) return;
   const of = (id) => S.items.find((i) => i.id === id);
-  if (d.fe) unit(of(d.fe));
+  if (d.fe) unit(of(d.fe), true);
   else if (d.bx) boxEdit(S.boxes.find((x) => x.id === d.bx));
   else if (d.put) {
     setPage("room");
     putInRoom(of(d.put));
   } else if (of(d.f).on) showFurniture(d.f);
-  else unit(of(d.f));
+  else unit(of(d.f), true);
 };
 $("addfur").onclick = () => {
   setPage("room");
@@ -9953,7 +10422,12 @@ function all() {
   drawSheet();
   if (page === "inv") drawInv();
   // the selected item's card and the open panel change how much of the view is free
-  if (tab !== "items") view === "plan" ? draw() : ren();
+  if (tab !== "items") {
+    if (view === "plan") {
+      draw();
+      slidePlan();
+    } else ren();
+  }
   $("undo").disabled = !past.length;
   $("redo").disabled = !fut.length;
   $("reset").hidden = !canReset();
@@ -10367,7 +10841,7 @@ function viewTips() {
     "Tap a window to say how much of it can be blocked.",
     "Tap a blue measurement to change the size of the room.",
     ...(UI.show.out ? ["Yellow plugs are outlets. Drag one along the walls, or tap it for its height."] : []),
-    "Linked pieces are ones Organize tries to keep together. Tap a piece, then Placement rules, to link it.",
+    "Linked pieces are ones Organize tries to keep together. Tap a piece, then Rules, to link it.",
     "A heavier edge is an item’s front. Ovals are 4 loose shoes.",
     ...(S.boxes.length ? ["A yellow number counts the boxes you added."] : []),
     ...(UI.show.det || tab === "room"
